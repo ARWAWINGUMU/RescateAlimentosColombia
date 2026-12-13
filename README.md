@@ -41,6 +41,37 @@ docker compose up -d db
 DATABASE_URL=postgresql+psycopg://rescate:rescate@localhost:5432/rescate uv run pytest
 ```
 
+## Evaluación de artefactos generados
+
+El grader determinista valida compilación, Ruff, arquitectura, contratos OpenAPI y
+pruebas. La cobertura se calcula sobre `domain/` y `application/` de los cuatro
+contextos y debe alcanzar el 80 %.
+
+```bash
+uv sync --locked
+uv run --locked --with coverage==7.8.2 python evals/graders/determinista.py \
+  --reporte evals/reports/grader.json \
+  --reporte-cobertura evals/reports/cobertura.json
+```
+
+Para calificar una tarea, preparar el artefacto en un worktree con el mismo
+commit de partida. Usar el SHA completo de la base y ejecutar desde el
+repositorio que contiene el grader y el dataset.
+
+```bash
+uv run --locked --with coverage==7.8.2 python evals/run_evals.py \
+  --tarea T-RES-01 --raiz ../candidato --commit-base "$BASE_SHA" \
+  --reporte evals/reports/T-RES-01.json \
+  --reporte-cobertura evals/reports/cobertura-T-RES-01.json \
+  --base-cobertura evals/reports/cobertura-base-19d098d.json
+```
+
+Definir `BASE_SHA` con el SHA completo de la base antes de ejecutar el comando.
+El worktree candidato debe contener también los scripts del grader. El reporte
+base de cobertura debe corresponder a la revisión contra la que se evalúa el
+artefacto. Los resultados anteriores corresponden al grader determinista. La
+evaluación con Gemini y la calibración humana se registran por separado.
+
 ## Dónde está cada cosa
 
 | Ruta | Contenido |
