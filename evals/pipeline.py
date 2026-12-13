@@ -32,6 +32,36 @@ def proceso(args, cwd, entrada=None, timeout=900):
     ).stdout
 
 
+def evaluar_juez(args, t, diff, tmp):
+    i = t["id"]
+    solicitud = {
+        "tarea": t,
+        "parche": diff.decode(),
+        "rubrica": args.rubrica.read_text(encoding="utf8"),
+    }
+    respuesta = subprocess.run(
+        ([sys.executable] if args.juez.suffix == ".py" else []) + [str(args.juez.resolve())],
+        input=json.dumps(solicitud).encode(),
+        timeout=180,
+        capture_output=True,
+        check=True,
+        cwd=REPO,
+    )
+    nota = json.loads(respuesta.stdout)
+    if (
+        not isinstance(nota, dict)
+        or nota.get("id") != i
+        or str(nota.get("evaluador")).lower() != "gemini"
+    ):
+        raise ValueError("Juez incompatible")
+    nota["sha256"] = hashlib.sha256(diff.replace(b"\r\n", b"\n")).hexdigest()
+    ruta = Path(tmp) / "nota.json"
+    escribir(ruta, [nota])
+    if not leer(ruta, {i: nota["sha256"]}, "gemini")[i]:
+        raise ValueError("Juez sin notas")
+    return nota
+
+
 def ejecutar(t, ctx, base, dataset, destino, args):
     i = t["id"]
     reporte = destino / f"{i}.json"
@@ -93,28 +123,7 @@ def ejecutar(t, ctx, base, dataset, destino, args):
         if resultado.get("aprobado") is not True:
             return None
         if args.juez:
-            solicitud = {
-                "tarea": t,
-                "parche": diff.decode(),
-                "rubrica": args.rubrica.read_text(encoding="utf8"),
-            }
-            respuesta = subprocess.run(
-                [str(args.juez.resolve())],
-                input=json.dumps(solicitud).encode(),
-                timeout=180,
-                capture_output=True,
-                check=True,
-                cwd=REPO,
-            )
-            nota = json.loads(respuesta.stdout)
-            if nota["id"] != i or nota["evaluador"].lower() != "gemini":
-                raise ValueError("Juez incompatible")
-            nota["sha256"] = hashlib.sha256(diff.replace(b"\r\n", b"\n")).hexdigest()
-            ruta = Path(tmp) / "nota.json"
-            escribir(ruta, [nota])
-            if not leer(ruta, {i: nota["sha256"]}, "gemini")[i]:
-                raise ValueError("Juez sin notas")
-            return nota
+            return evaluar_juez(args, t, diff, tmp)
     return None
 
 

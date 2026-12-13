@@ -75,3 +75,28 @@ def test_reporte_incompleto_no_aprueba():
 
     with pytest.raises(ValueError):
         dictamen({"aprobado": True, "controles": {}}, ["nodo"])
+
+
+def test_contrato_juez_sin_proveedor(tmp_path):
+    from argparse import Namespace
+
+    from evals.pipeline import evaluar_juez
+
+    juez = tmp_path / "doble.py"
+    rubrica = tmp_path / "rubrica.txt"
+    rubrica.write_text("criterios", encoding="utf8")
+    args = Namespace(juez=juez, rubrica=rubrica)
+    juez.write_text(
+        """import json, sys
+entrada=json.load(sys.stdin)
+assert entrada["rubrica"]=="criterios" and entrada["parche"]=="cambio"
+print(json.dumps(dict(id=entrada["tarea"]["id"], evaluador="Gemini",
+ calidad_legibilidad=4,casos_borde=3,pruebas_no_enganosas=4,motivo="Simulacion")))
+""",
+        encoding="utf8",
+    )
+    nota = evaluar_juez(args, {"id": "demo"}, b"cambio", tmp_path)
+    assert nota["id"] == "demo" and len(nota["sha256"]) == 64
+    juez.write_text("print('{}')", encoding="utf8")
+    with pytest.raises(ValueError, match="incompatible"):
+        evaluar_juez(args, {"id": "demo"}, b"cambio", tmp_path)

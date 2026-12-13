@@ -1,10 +1,10 @@
 {
   "minimo": 20,
-  "faltan": 15,
+  "faltan": 14,
   "total": {
-    "tareas": 5,
+    "tareas": 6,
     "determinista": {
-      "aprobadas": 5,
+      "aprobadas": 6,
       "rechazadas": 0,
       "pendientes": 0,
       "tasa": 1.0
@@ -12,25 +12,25 @@
     "gemini": {
       "aprobadas": 0,
       "rechazadas": 0,
-      "pendientes": 5,
+      "pendientes": 6,
       "tasa": null
     },
     "humano": {
       "aprobadas": 0,
       "rechazadas": 0,
-      "pendientes": 5,
+      "pendientes": 6,
       "tasa": null
     },
     "codex": {
       "aprobadas": 5,
       "rechazadas": 0,
-      "pendientes": 0,
+      "pendientes": 1,
       "tasa": 1.0
     },
     "conjunta": {
       "aprobadas": 0,
       "rechazadas": 0,
-      "pendientes": 5,
+      "pendientes": 6,
       "tasa": null
     }
   },
@@ -65,6 +65,39 @@
         "aprobadas": 0,
         "rechazadas": 0,
         "pendientes": 5,
+        "tasa": null
+      }
+    },
+    "refactorizacion": {
+      "tareas": 1,
+      "determinista": {
+        "aprobadas": 1,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
         "tasa": null
       }
     }
@@ -137,9 +170,9 @@
       }
     },
     "res": {
-      "tareas": 5,
+      "tareas": 6,
       "determinista": {
-        "aprobadas": 5,
+        "aprobadas": 6,
         "rechazadas": 0,
         "pendientes": 0,
         "tasa": 1.0
@@ -147,25 +180,25 @@
       "gemini": {
         "aprobadas": 0,
         "rechazadas": 0,
-        "pendientes": 5,
+        "pendientes": 6,
         "tasa": null
       },
       "humano": {
         "aprobadas": 0,
         "rechazadas": 0,
-        "pendientes": 5,
+        "pendientes": 6,
         "tasa": null
       },
       "codex": {
         "aprobadas": 5,
         "rechazadas": 0,
-        "pendientes": 0,
+        "pendientes": 1,
         "tasa": 1.0
       },
       "conjunta": {
         "aprobadas": 0,
         "rechazadas": 0,
-        "pendientes": 5,
+        "pendientes": 6,
         "tasa": null
       }
     },
@@ -242,6 +275,14 @@
       "humano": null,
       "gemini": null,
       "codex": true,
+      "conjunta": null
+    },
+    "T-RES-06": {
+      "determinista": true,
+      "tipo": "refactorizacion",
+      "humano": null,
+      "gemini": null,
+      "codex": null,
       "conjunta": null
     }
   },

@@ -1,4 +1,4 @@
-# Revisión independiente de los cinco artefactos RES
+# Revisión independiente de los seis artefactos RES
 
 José revisa los cambios antes de conocer el dictamen del modelo. Usar la misma rúbrica
 que Kelly confirme para el juez. La escala y el umbral de esta interfaz proceden
@@ -12,6 +12,7 @@ Una fila sin puntuar sigue pendiente. Las notas no son resultados del grader det
 | [03](reports/artefactos-res/T-RES-03.patch) | ¿Se distinguen el rechazo en el instante límite y la posterior liberación por expiración? |
 | [04](reports/artefactos-res/T-RES-04.patch) | ¿El fallo de emisión deja todo intacto y la misma clave permite recuperar la operación una sola vez? |
 | [05](reports/artefactos-res/T-RES-05.patch) | ¿Distingue la cantidad reservada, la entregada y la recibida sin perder el faltante anterior? |
+| [06](reports/artefactos-res/T-RES-06.patch) | ¿La extracción conserva la huella con escalas equivalentes y distingue valores diferentes? |
 
 Guardar una copia de [la plantilla](reports/revision-res.plantilla.json) por evaluador.
 Asignar tres enteros de 1 a 5 y justificar en motivo citando una aserción del parche.

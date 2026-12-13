@@ -92,3 +92,7 @@
 
 ### E3 - 13 de diciembre, cierre RES
 - Jose solicito terminar los pendientes independientes. Codex agrego pruebas HTTP de IAM y expiracion, audito dos series k6 y midio dos cortes de la BD sintetica. Se conserva la desviacion del 503 y se separa el calculo mensual de las observaciones reales.
+
+### E3 · Revisión del PR #32
+
+José pidió contrastar los comentarios de David. Codex añadió una tarea de refactorización aislada, comparó cuatro controles HTTP con IAM en E2 y E3, probó el contrato del juez sin proveedor y separó la síntesis de la sección 3 de su anexo. La comparación de cobertura requirió la versión 7.8.2 de CI.

@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def actualizar():
-    doc = Path("docs/plan/e3-seccion-3-borrador.md")
+    doc = Path("docs/plan/e3-seccion-3-anexo.md")
     inicio = "<!-- inicio nfr12 -->"
     fin = "<!-- fin nfr12 -->"
     lineas = [

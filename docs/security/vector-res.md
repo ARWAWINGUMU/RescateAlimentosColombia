@@ -45,3 +45,16 @@ Estos controles ya funcionaban en E2. La comparación usa persistencia en memori
 y actores de prueba. El ensayo PostgreSQL de solapamiento es evidencia aparte.
 No se acredita protección contra intentos repetidos de adivinar códigos ni se
 atribuye una fase RED a los controles preexistentes.
+
+## Comparación HTTP con IAM
+
+Codex generó y ejecutó [cuatro pruebas](../../tests/security/test_res_iam.py) en copias aisladas de [E2](../../evals/reports/seguridad-res/19d098d.txt) y [E3](../../evals/reports/seguridad-res/877ac13.txt). La segunda línea de cada salida identifica el archivo por SHA-256 con finales LF. Ejecutar con python -m pytest tests/security/test_res_iam.py -v --no-header tras copiar el mismo archivo en cada revisión.
+
+| Control en POST /reservas | E2 | E3 |
+|---|---:|---:|
+| Sesión cerrada | 401 | 401 |
+| Sin membresía | 403 | 403 |
+| Cantidad cero | 422 | 422 |
+| Misma clave con cantidad diferente | 409 | 409 |
+
+Todos conservaron el inventario previo al rechazo. Son controles preexistentes. FastAPI TestClient ejecutó la ruta y autenticación IAM en proceso con sesiones emitidas por el servicio y persistencia en memoria. Esta comparación no cubre el transporte de red, PostgreSQL ni el ciclo completo de recogida.

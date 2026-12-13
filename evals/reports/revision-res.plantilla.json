@@ -38,5 +38,13 @@
     "casos_borde": null,
     "pruebas_no_enganosas": null,
     "motivo": ""
+  },
+  {
+    "id": "T-RES-06",
+    "sha256": "67a9fcc7c6db85af11e4c74214b92a6d96b797e09995f3e5491aa353b989917d",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
   }
 ]
