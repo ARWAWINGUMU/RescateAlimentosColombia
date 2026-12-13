@@ -1,8 +1,8 @@
 id,tipo,descripcion,bounded_context,reglas_negocio,escenarios_bdd,archivo_feature,responsable,estado
 RF-CUM-01,RF,Registrar en auditoría las operaciones de los demás contextos,CUM,RN-07;RN-08,ESC-CUM-01;ESC-CUM-02,docs/specs/compliance-traceability/scenarios.feature,David,borrador
-RF-CUM-02,RF,Consultar el historial auditable y verificar su integridad,CUM,RN-08,ESC-CUM-03;ESC-CUM-04,docs/specs/compliance-traceability/scenarios.feature,David,borrador
+RF-CUM-02,RF,Consultar el historial auditable y verificar su integridad,CUM,RN-08,ESC-CUM-03;ESC-CUM-04;ESC-CUM-32,docs/specs/compliance-traceability/scenarios.feature,David,borrador
 RF-CUM-03,RF,Emitir el soporte de donación de cada entrega cerrada,CUM,RN-06;RN-07;RN-11;RN-12,ESC-CUM-05;ESC-CUM-06;ESC-CUM-07;ESC-CUM-19;ESC-CUM-20;ESC-CUM-21;ESC-CUM-22;ESC-CUM-23;ESC-CUM-24;ESC-CUM-25;ESC-CUM-26;ESC-CUM-27;ESC-CUM-28;ESC-CUM-29;ESC-CUM-31,docs/specs/compliance-traceability/scenarios.feature,David,borrador
-RF-CUM-04,RF,Prevalidar un lote con IA (GenAI + agente + RAG + MCP),CUM,RN-03;RN-10;RN-12,ESC-CUM-08;ESC-CUM-09;ESC-CUM-10,docs/specs/compliance-traceability/scenarios.feature,David,borrador
+RF-CUM-04,RF,Prevalidar un lote con IA (GenAI + agente + RAG + MCP),CUM,RN-03;RN-10;RN-12,ESC-CUM-08;ESC-CUM-09;ESC-CUM-10;ESC-CUM-33,docs/specs/compliance-traceability/scenarios.feature,David,borrador
 RF-CUM-05,RF,Prevalidar con reglas deterministas cuando la IA no está disponible,CUM,RN-03;RN-09;RN-10,ESC-CUM-11;ESC-CUM-12;ESC-CUM-30,docs/specs/compliance-traceability/scenarios.feature,David,borrador
 RF-CUM-06,RF,Calcular indicadores simples de impacto,CUM,RN-11,ESC-CUM-13,docs/specs/compliance-traceability/scenarios.feature,David,borrador
 RF-CUM-07,RF,Anular y reemitir un soporte de donación (Posterior),CUM,RN-08;RN-11,ESC-CUM-14,docs/specs/compliance-traceability/scenarios.feature,David,borrador

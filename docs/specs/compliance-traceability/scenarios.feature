@@ -46,6 +46,13 @@ Característica: Cumplimiento y trazabilidad de las donaciones
     Entonces la consulta devuelve los 5 registros
     Y indica "cadena no íntegra" a partir del registro 3
 
+  @RF-CUM-02 @RN-08 @ESC-CUM-32
+  Escenario: Un identificador mal formado se rechaza sin entrar en la cadena
+    Dado que la cadena de auditoría tiene 40 registros
+    Cuando un usuario de "Fundación Pan Compartido" consulta el historial con un identificador de 4000 caracteres, con un byte nulo o con un salto de línea
+    Entonces la consulta se rechaza como dato inválido, sin error interno
+    Y la cadena de auditoría sigue teniendo 40 registros
+
   # ---------- RF-CUM-03: soporte de donación ----------
 
   @RF-CUM-03 @RN-11 @RN-12 @ESC-CUM-05
@@ -230,6 +237,13 @@ Característica: Cumplimiento y trazabilidad de las donaciones
     Entonces el resultado contiene solo el hallazgo con cita del corpus
     Y la traza de IA registra 1 hallazgo descartado por cita inválida
     Y el resultado no tiene estado "aprobado" ni "rechazado"
+
+  @RF-CUM-04 @RN-12 @ESC-CUM-33
+  Escenario: Un texto declarado con caracteres de control o desmedido se rechaza sin error interno
+    Dado que el donante declara un lote de "Pan tajado" cuya descripción tiene un byte nulo o más de 500 caracteres
+    Cuando el donante solicita la prevalidación del lote
+    Entonces la solicitud se rechaza como dato inválido, sin error interno
+    Y no se guarda ninguna prevalidación
 
   # ---------- RF-CUM-05: fallback a reglas ----------
 

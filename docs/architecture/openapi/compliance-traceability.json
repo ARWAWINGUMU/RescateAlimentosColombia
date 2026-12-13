@@ -19,6 +19,9 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$",
               "title": "Identificador"
             }
           },
@@ -200,6 +203,9 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$",
               "title": "Prevalidacionid"
             }
           },
@@ -622,7 +628,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "minLength": 1
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9._:-]+$"
               },
               {
                 "type": "null"
@@ -632,11 +639,13 @@
           },
           "categoria": {
             "type": "string",
+            "maxLength": 20,
             "minLength": 1,
             "title": "Categoria"
           },
           "descripcion": {
             "type": "string",
+            "maxLength": 500,
             "minLength": 1,
             "title": "Descripcion"
           },
@@ -653,6 +662,7 @@
           },
           "unidad": {
             "type": "string",
+            "maxLength": 20,
             "minLength": 1,
             "title": "Unidad"
           },
@@ -667,7 +677,8 @@
           "conservacion": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 200
               },
               {
                 "type": "null"
