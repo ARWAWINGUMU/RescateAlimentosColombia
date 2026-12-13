@@ -1,0 +1,63 @@
+# Ensayo local de Entrega 3
+
+Escenario aislado de un solo uso. Aplicación 43899c6. No usar con datos reales.
+El controlador supone que ya se inició la primera serie. No lanzarlo dos veces.
+El proyecto Compose exclusivo es rescatenfr12, sin archivos .env ni clave de Gemini.
+Las rutas /sonda solo existen en la red de la prueba, sin puerto HTTP publicado.
+
+## Preparación en Windows
+
+1. Guardar en .venv/activos-nfr.txt los nombres de los contenedores previos activos
+   y detener solo los proyectos acordados. Verificar que no queden competidores.
+2. Configurar POSTGRES_PUERTO=127.0.0.1:55433, API_PUERTO=127.0.0.1:18080,
+   AUTENTICACION=iam, NIVEL_LOG=WARNING. Ejecutar desde la raíz
+   `docker compose -p rescatenfr12 up -d --build --wait` sobre volumen nuevo.
+3. Registrar por POST /iam/usuarios al usuario de prueba nfr0@example.org con
+   nombre Carga y la clave sintética de login() en carga.js. Ejecutar iam.sql
+   por psql dentro de rescatenfr12-db-1. Verificar 1000 usuarios, 100 organizaciones
+   verificadas y 1000 membresías. Ninguna identidad corresponde a datos reales.
+4. Lanzar desde PowerShell la primera serie y el controlador con acceso a Docker.
+
+~~~powershell
+$dir=(Resolve-Path evals/nfr).Path
+docker run -d --name nfr-sesion --network rescatenfr12_default --mount "type=bind,source=$dir,target=/nfr,readonly" -e CASO=sesion grafana/k6:0.57.0 run -q --out json=/tmp/raw.json /nfr/carga.js
+.venv/Scripts/python.exe evals/nfr/ejecutar.py
+~~~
+
+Las muestras en .venv/nfr12 se conservan fuera de Git. El controlador agrega JSON
+en evals/reports/nfr12 y actualiza la sección 3 al terminar cada serie.
+Al completar la secuencia detiene el Compose dedicado y arranca los contenedores
+anteriores registrados de Grupo 7, Chatwoot y la base de integración. Si se interrumpe
+el proceso, comprobar el estado de los contenedores antes de restaurar. No elimina volúmenes.
+
+## Lectura
+
+- k6, llegadas constantes, 12 VU preasignados y hasta 50. Latencia del cliente
+  entre inicio y retorno HTTP con resolución de 1 ms. Timeout 5 s. La tasa es
+  respuestas por 600 s de llegadas, con hasta 8 s de gracia para completar.
+  Verificar omitidas, códigos, conteo y primera/última respuesta antes de acreditar.
+- IAM sesión rota 1000 cuentas y habilitación reparte 100 sesiones entre las
+  100 organizaciones, alternando PUBLICAR y RESERVAR. Se exige PERMITIDO.
+- Catálogo pide 20 lotes en Funza con CAT-01 sobre 2000 lotes en tres municipios.
+- Historial usa 100 eventos de una referencia. Se eligieron 5/s sin meta oficial
+  de caudal. Valida integridad y presencia de registros.
+- RES añade lotes hasta cubrir 80 % de referencias individuales y 20 % compartidas
+  entre 100 lotes. La duración de compromiso se toma dentro de RES antes del log.
+  Solo se calcula si aparecen 13200 tramos y 12000 respuestas esperadas,
+  excluyendo los primeros 1200 tramos por orden de terminación.
+- Reglas sin imagen ni proveedor. Eventos usa el servicio de auditoría con
+  ReservaCreada sintética y sesión real, sin medir el retraso del outbox.
+  Los tiempos incluyen autenticación y transporte. Las series comparten BD
+  acumulativa. No se ensaya IA externa ni disponibilidad mensual.
+- Para el dictamen contrastar los resultados con docs/specs de cada contexto.
+  No equiparar el ritmo programado al caudal efectivamente conseguido.
+
+## Control de solicitudes adicionales
+
+Ejecutar `uv run python evals/nfr/verificar.py` desde la raíz para contrastar
+las series cerradas con las muestras k6. La columna iniciadas del JSON cuenta
+operaciones evaluadas. En sesión se incluyeron 1201. En habilitación se observaron
+12001 HTTP 200, con 12000 evaluadas por contenido y tiempo. El último HTTP 200
+no tiene validación funcional y se excluye de los percentiles. En catálogo
+rige el mismo filtro posterior al envío. Desde historial, el límite se aplica
+antes del envío en ambas fases, para impedir solicitudes adicionales.

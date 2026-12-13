@@ -1,0 +1,21 @@
+{
+  "caso": "catalogo",
+  "previo_s": 60,
+  "medicion_s": 600,
+  "objetivo": 9000,
+  "iniciadas": 9000,
+  "recibidas": 9000,
+  "omitidas": 0,
+  "estados": {
+    "200": 9000
+  },
+  "esperadas": 9000,
+  "porcentaje": 100.0,
+  "rps": 15.0,
+  "p95_p99_ms": [
+    12,
+    13
+  ],
+  "primera": "2026-12-13T04:37:59.892725441Z",
+  "ultima": "2026-12-13T04:47:59.826062944Z"
+}

@@ -1,0 +1,21 @@
+{
+  "caso": "reglas",
+  "previo_s": 60,
+  "medicion_s": 600,
+  "objetivo": 12000,
+  "iniciadas": 12000,
+  "recibidas": 12000,
+  "omitidas": 0,
+  "estados": {
+    "201": 12000
+  },
+  "esperadas": 12000,
+  "porcentaje": 100.0,
+  "rps": 20.0,
+  "p95_p99_ms": [
+    13,
+    15
+  ],
+  "primera": "2026-12-13T05:11:06.592528856Z",
+  "ultima": "2026-12-13T05:21:06.542835726Z"
+}

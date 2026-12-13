@@ -22,6 +22,10 @@ jobs:
         run: |
           python -m pip install uv
           uv sync --locked
+      - name: Verificar calibración y artefactos de RES
+        run: |
+          uv run --locked python -m pytest evals/test_calibracion.py -q
+          uv run --locked python -m evals.consolidar > calibracion.json
       - name: Ejecutar grader
         run: >-
           uv run --locked --with coverage==7.8.2 python evals/graders/determinista.py
@@ -34,3 +38,35 @@ jobs:
           path: |
             grader.json
             cobertura.json
+            calibracion.json
+
+  integracion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: rescate_ci
+          POSTGRES_USER: rescate_ci
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U rescate_ci -d rescate_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar dependencias
+        run: |
+          python -m pip install uv
+          uv sync --locked
+      - name: Validar integración con PostgreSQL efímero
+        env:
+          DATABASE_URL: postgresql+psycopg://rescate_ci:ci-${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:${{ job.services.postgres.ports[5432] }}/rescate_ci
+        run: uv run --locked python -m pytest -m integracion --strict-markers -q --tb=short

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "T-RES-01",
+    "sha256": "630123846548aef7f7bd1e439a120cc3cd42ea0a5bbd006d46420f1cf2d3236f",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "El reloj se fija un microsegundo antes del vencimiento. Comprueba saldo 34 y luego 40, estado cancelada y secuencia exacta de dos eventos. Detectaría una liberación duplicada.",
+    "evaluador": "Codex - revisión IA auxiliar, sin calificación humana ni Gemini"
+  },
+  {
+    "id": "T-RES-02",
+    "sha256": "25b836ff4cf641f72a14d1fd2ef1e5b180f7bc832072b652fde5dfa52446dcd6",
+    "calidad_legibilidad": 4,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Verifica novedad_requerida ante espacios, conserva la reserva recogida, saldo y ambos eventos. Las claves r, g y f y los argumentos posicionales dificultan leer la operación.",
+    "evaluador": "Codex - revisión IA auxiliar, sin calificación humana ni Gemini"
+  },
+  {
+    "id": "T-RES-03",
+    "sha256": "2e089c403107b95c33176b20cb7f17d872d3bea15310a9074f2440d6230d89d2",
+    "calidad_legibilidad": 4,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "En el límite exacto exige reserva_no_activa, conserva 34 y un solo evento, y al expirar recupera 40. El nombre omite la segunda fase de expiración.",
+    "evaluador": "Codex - revisión IA auxiliar, sin calificación humana ni Gemini"
+  },
+  {
+    "id": "T-RES-04",
+    "sha256": "af24cef97e5fdef1f5c9ded3cc392e4bba1844411ebed4d900fadff20b27e983",
+    "calidad_legibilidad": 4,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Sustituye solo el emisor. Verifica saldo 40 y ausencia de reservas, reintentos y eventos tras fallar. Con la misma clave logra saldo 34 y una sola creación. Separar las aserciones encadenadas aclararía el diagnóstico.",
+    "evaluador": "Codex - revisión IA auxiliar, sin calificación humana ni Gemini"
+  },
+  {
+    "id": "T-RES-05",
+    "sha256": "4ff37dc12ca83cb74c81616769535f9e46246a4c6558d71454e5dd187cef0370",
+    "calidad_legibilidad": 4,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 4,
+    "motivo": "Verifica cierre, entrega y recepción de 6, novedades vacías y faltante de 2. Las claves abreviadas dificultan la lectura. Solo mira el último evento, por lo que una confirmación duplicada podría pasar inadvertida.",
+    "evaluador": "Codex - revisión IA auxiliar, sin calificación humana ni Gemini"
+  }
+]
