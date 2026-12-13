@@ -17,6 +17,14 @@ METAS = {
 }
 
 
+def ventana(resumen):
+    from datetime import datetime
+
+    return (
+        datetime.fromisoformat(resumen["ultima"]) - datetime.fromisoformat(resumen["primera"])
+    ).total_seconds()
+
+
 def verificar(caso, resumen):
     tasa, p95, p99 = METAS[caso]
     valores = []
@@ -28,7 +36,7 @@ def verificar(caso, resumen):
                 (
                     '{"metric":"latencia"',
                     '{"metric":"correctas"',
-                    '{"metric":"dropped_http_reqs"',
+                    '{"metric":"dropped_iterations"',
                     '{"metric":"http_reqs"',
                 )
             ):
@@ -52,7 +60,7 @@ def verificar(caso, resumen):
         recibidas=n,
         iniciadas=sum(estados.values()),
         esperadas=totales["correctas"],
-        omitidas=totales["dropped_http_reqs"],
+        omitidas=totales["dropped_iterations"],
         estados=dict(estados),
         p95_p99_ms=percentiles,
         medicion_s=600,
@@ -65,12 +73,15 @@ def verificar(caso, resumen):
         errores.append("iteraciones sin validación")
     if errores:
         raise ValueError(f"{caso}: revisar {errores}")
+    intervalo = ventana(resumen)
+    if abs(intervalo - 600) > 5:
+        print(f"REPETIR {caso}: intervalo de {intervalo:.2f} s incompatible con 600 s")
     latencia = bool(n and percentiles[0] <= p95 and percentiles[1] <= p99)
     print(
         f"{caso}: {n}/{objetivo}, P95/P99 {percentiles} ms, "
         f"latencia dentro de meta: {latencia}, esperadas {totales['correctas']}, "
-        f"omitidas {totales['dropped_http_reqs']}, "
-        f"desvío de llegadas {totales['http_reqs'] + totales['dropped_http_reqs'] - objetivo:+}"
+        f"omitidas {totales['dropped_iterations']}, "
+        f"desvío de llegadas {totales['http_reqs'] + totales['dropped_iterations'] - objetivo:+}"
     )
 
 

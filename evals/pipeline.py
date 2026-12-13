@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from time import monotonic
 
 from evals.calibracion import leer
 from evals.consolidar import CONTEXTOS, consolidar
@@ -140,6 +141,8 @@ def main():
     datasets = salida / "dataset"
     datasets.mkdir(parents=True, exist_ok=False)
     errores = {}
+    duraciones = {}
+    dataset_unico = []
     seleccion = set(args.tarea or [])
     for ctx in CONTEXTOS:
         archivo = ROOT / "dataset" / f"tareas-{ctx}.jsonl"
@@ -153,6 +156,7 @@ def main():
         tareas = [t for t in tareas if not args.tarea or t["id"] in seleccion]
         if not tareas:
             continue
+        dataset_unico.extend(tareas)
         dataset = datasets / archivo.name
         dataset.write_text("".join(json.dumps(t) + "\n" for t in tareas), encoding="utf8")
         destino = salida / "reports" / f"artefactos-{ctx}"
@@ -162,6 +166,7 @@ def main():
         for t in tareas:
             i = t["id"]
             seleccion.discard(i)
+            inicio = monotonic()
             print(i, flush=True)
             try:
                 nota = ejecutar(t, ctx, base, dataset, destino, args)
@@ -170,9 +175,20 @@ def main():
                     escribir(destino.parent / f"revision-{ctx}-gemini.json", notas)
             except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as exc:
                 errores[i] = type(exc).__name__
+            finally:
+                duraciones[i] = round(monotonic() - inicio, 3)
     if seleccion or not list(datasets.iterdir()):
         parser.error("Selección de tareas inválida")
+    (datasets / "tareas.jsonl").write_text(
+        "".join(json.dumps(t, ensure_ascii=False) + "\n" for t in dataset_unico), encoding="utf8"
+    )
     resumen = consolidar(salida)
+    resumen.update(
+        segundos_por_tarea=duraciones,
+        costo=None,
+        generador="codex" if args.generar else None,
+        compara_cobertura=bool(args.cobertura),
+    )
     resumen.update(
         base=base, errores=errores, modo="reproduccion" if args.reproducir else "generacion"
     )

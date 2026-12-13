@@ -38,10 +38,16 @@ def actualizar():
         if not archivo.exists():
             continue
         r = json.loads(archivo.read_text())
+        from datetime import datetime
+
+        segundos = (
+            datetime.fromisoformat(r["ultima"]) - datetime.fromisoformat(r["primera"])
+        ).total_seconds()
+        tasa = f"{r['rps']:.3f}" if abs(segundos - 600) <= 5 else "Repetir"
         p, q = r["p95_p99_ms"]
         lineas.append(
             f"| [{caso}](../../{archivo.as_posix()}) | {r['objetivo'] // 600}"
-            f" | {r['rps']:.3f} | {r['recibidas']} / {r['objetivo']} | "
+            f" | {tasa} | {r['recibidas']} / {r['objetivo']} | "
             f"{r['porcentaje']:.3f}% | {p} / {q} | {meta} |"
         )
         if "don_ms" in r:

@@ -1,0 +1,247 @@
+{
+  "minimo": 20,
+  "faltan": 19,
+  "total": {
+    "tareas": 1,
+    "determinista": {
+      "aprobadas": 1,
+      "rechazadas": 0,
+      "pendientes": 0,
+      "tasa": 1.0
+    },
+    "gemini": {
+      "aprobadas": 0,
+      "rechazadas": 0,
+      "pendientes": 1,
+      "tasa": null
+    },
+    "humano": {
+      "aprobadas": 0,
+      "rechazadas": 0,
+      "pendientes": 1,
+      "tasa": null
+    },
+    "codex": {
+      "aprobadas": 0,
+      "rechazadas": 0,
+      "pendientes": 1,
+      "tasa": null
+    },
+    "conjunta": {
+      "aprobadas": 0,
+      "rechazadas": 0,
+      "pendientes": 1,
+      "tasa": null
+    }
+  },
+  "por_tipo": {
+    "casos_borde": {
+      "tareas": 1,
+      "determinista": {
+        "aprobadas": 1,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      }
+    }
+  },
+  "contextos": {
+    "iam": {
+      "tareas": 0,
+      "determinista": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      }
+    },
+    "don": {
+      "tareas": 0,
+      "determinista": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      }
+    },
+    "res": {
+      "tareas": 1,
+      "determinista": {
+        "aprobadas": 1,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      }
+    },
+    "cum": {
+      "tareas": 0,
+      "determinista": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      }
+    }
+  },
+  "tareas": {
+    "T-RES-01": {
+      "determinista": true,
+      "tipo": "casos_borde",
+      "humano": null,
+      "gemini": null,
+      "codex": null,
+      "conjunta": null
+    }
+  },
+  "calibracion": {
+    "calidad_legibilidad": {
+      "n": 0,
+      "acuerdo": null,
+      "kappa": null
+    },
+    "casos_borde": {
+      "n": 0,
+      "acuerdo": null,
+      "kappa": null
+    },
+    "pruebas_no_enganosas": {
+      "n": 0,
+      "acuerdo": null,
+      "kappa": null
+    },
+    "aprueba": {
+      "n": 0,
+      "acuerdo": null,
+      "kappa": null
+    }
+  },
+  "segundos_por_tarea": {
+    "T-RES-01": 41.734
+  },
+  "costo": null,
+  "generador": null,
+  "compara_cobertura": true,
+  "base": "43899c6b61737ca6b2ba01a358d92ba04da67b9c",
+  "errores": {},
+  "modo": "reproduccion"
+}

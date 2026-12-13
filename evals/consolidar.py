@@ -47,7 +47,7 @@ def consolidar(raiz):
             ids.append(i)
             parche = artefactos / f"{i}.patch"
             reporte = artefactos / f"{i}.json"
-            filas[i] = {"determinista": None}
+            filas[i] = {"determinista": None, "tipo": tarea.get("tipo", "sin_clasificar")}
             if parche.exists():
                 datos = parche.read_bytes().replace(b"\r\n", b"\n")
                 if not datos.strip():
@@ -88,6 +88,10 @@ def consolidar(raiz):
         "minimo": 20,
         "faltan": max(0, 20 - len(filas)),
         "total": resumen(list(filas.values())),
+        "por_tipo": {
+            tipo: resumen([v for v in filas.values() if v["tipo"] == tipo])
+            for tipo in sorted({f["tipo"] for f in filas.values()})
+        },
         "contextos": {
             c: resumen([v for i, v in filas.items() if i.startswith(f"T-{c.upper()}-")])
             for c in CONTEXTOS

@@ -34,6 +34,41 @@
       "tasa": null
     }
   },
+  "por_tipo": {
+    "casos_borde": {
+      "tareas": 5,
+      "determinista": {
+        "aprobadas": 5,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 5,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 5,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 5,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 5,
+        "tasa": null
+      }
+    }
+  },
   "contextos": {
     "iam": {
       "tareas": 0,
@@ -171,6 +206,7 @@
   "tareas": {
     "T-RES-01": {
       "determinista": true,
+      "tipo": "casos_borde",
       "humano": null,
       "gemini": null,
       "codex": true,
@@ -178,6 +214,7 @@
     },
     "T-RES-02": {
       "determinista": true,
+      "tipo": "casos_borde",
       "humano": null,
       "gemini": null,
       "codex": true,
@@ -185,6 +222,7 @@
     },
     "T-RES-03": {
       "determinista": true,
+      "tipo": "casos_borde",
       "humano": null,
       "gemini": null,
       "codex": true,
@@ -192,6 +230,7 @@
     },
     "T-RES-04": {
       "determinista": true,
+      "tipo": "casos_borde",
       "humano": null,
       "gemini": null,
       "codex": true,
@@ -199,6 +238,7 @@
     },
     "T-RES-05": {
       "determinista": true,
+      "tipo": "casos_borde",
       "humano": null,
       "gemini": null,
       "codex": true,

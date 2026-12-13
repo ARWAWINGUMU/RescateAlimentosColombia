@@ -24,7 +24,7 @@ jobs:
           uv sync --locked
       - name: Verificar calibración y artefactos de RES
         run: |
-          uv run --locked python -m pytest evals/test_calibracion.py -q
+          uv run --locked python -m pytest evals/test_calibracion.py evals/test_trazabilidad.py -q
           uv run --locked python -m evals.consolidar > calibracion.json
       - name: Ejecutar grader
         run: >-

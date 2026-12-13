@@ -25,3 +25,8 @@ Este adaptador queda pendiente de prueba con el proveedor. Sin juez el éxito
 del comando certifica únicamente la fase determinista. Ver resultado.json y
 reports/artefactos-CTX. Una tarea rechazada o un error devuelve estado no cero.
 El reporte separa ausencia de juez, rechazo y fallos técnicos.
+
+Cada ejecución conserva el subconjunto seleccionado en dataset/tareas.jsonl.
+resultado.json incluye segundos de ejecución por tarea (incluida preparación),
+tipo y tasas por tipo, modo y uso de comparación de cobertura. Costo nulo indica
+que el proveedor no reportó el importe. En reproducción no se infiere el modelo.

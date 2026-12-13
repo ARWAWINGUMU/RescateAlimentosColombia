@@ -85,3 +85,38 @@ evaluación con Gemini y la calibración humana se registran por separado.
 | `tests/` | Pruebas automáticas |
 | `skills/` | Skills de E2 (arquitectura y programación) y registro de revisión humana |
 | `.opencode/skills/` | Skills de E1 (especificación) |
+
+## Entrega 3 · verificación reproducible
+
+Desde la raíz, con Python 3.12, uv y Docker Desktop. Usar una base de pruebas
+aislada y un puerto libre. Para iniciar los servicios seguir la configuración
+de PostgreSQL de este README. No usar datos de producción.
+
+~~~sh
+uv sync --locked
+docker compose up --build -d --wait
+uv run --locked python -m pytest -m "not integracion" -q
+uv run --locked python -m pytest evals/test_calibracion.py evals/test_trazabilidad.py -q
+uv run --locked python evals/verificar_res.py
+uv run --locked python -m evals.consolidar
+~~~
+
+Para integración configurar DATABASE_URL en la terminal según la sección de PostgreSQL.
+La cuenta de pruebas debe poder crear bases temporales. Ejecutar
+`uv run --locked python -m pytest -m integracion --strict-markers -q`.
+El contraste V3 requiere el historial con 19d098d. Ejecuta los mismos siete
+controles en memoria en dos copias y actualiza evals/reports/v3-res.txt.
+Consultar [límites de la evidencia de seguridad](docs/security/vector-res.md)
+y [trazabilidad de Reservas](docs/specs/reservations-logistics/evidencia-e3.md).
+
+Para reproducir los artefactos RES en clones temporales con comparación de cobertura:
+
+~~~sh
+uv run --locked --with coverage==7.8.2 python -m evals.pipeline --reproducir --base 43899c6 --salida .venv/corrida-res --cobertura evals/reports/cobertura-base-19d098d.json
+~~~
+
+Usar un directorio de salida nuevo en cada ejecución. Revisar resultado.json y reports/.
+El [pipeline](evals/PIPELINE.md) distingue generación, reproducción y juez externo.
+Sin juez solo se valida el grader determinista. Ver [calibración](evals/revision-res.md),
+[mediciones de carga](evals/nfr/README.md) e [integración de las vistas](docs/plan/e3-vistas-res.md).
+Compose levanta la API y la base. El frontend aún requiere la SPA compartida.

@@ -1,5 +1,9 @@
 # 3. Estrategia de pruebas y pipeline de evals del desarrollo
 
+## Resultado del corte 99bf4e4
+
+[GitHub Actions](https://github.com/kellysolanomt/RescateAlimentosColombia/actions/runs/49103476135) registró 410 pruebas sin integración, 43 con PostgreSQL y cuatro de calibración. La cobertura fue 1.404/1.460 (96,16 %), con 94,87 % en RES. La [matriz RES](../specs/reservations-logistics/evidencia-e3.md) distingue los 19 escenarios y sus límites. La [repetición del piloto](../../evals/reports/piloto-res/resultado.json) en 41,734 s completó las cinco comparaciones de cobertura sin regresión.
+
 ## Línea base de pruebas
 
 En el commit `19d098d` se ejecutó la suite con Python 3.12 y el selector `not integracion`. Pasaron 406 pruebas y quedaron fuera de esa ejecución 42 pruebas de integración con PostgreSQL. La cobertura se calculó sobre las capas `domain/` y `application/` de los cuatro contextos. Se cubrieron 1.399 de 1.455 líneas ejecutables, equivalentes al **96,15 %**, frente al mínimo del 80 %.

@@ -84,3 +84,8 @@
 - Se reprodujeron los cinco parches con base 43899c6 en dos lotes (1 y 4). El proceso de Git requirió permiso de Windows para clonar. No se generaron nuevas notas Gemini ni se repitió la comparación de cobertura.
 - La demo usa datos sintéticos y el componente React. En jsdom se verificó reserva de 2 kg, recogida y recepción hasta cerrada. El proxy real sigue pendiente.
 - Durante la serie de reservas hubo trabajo local adicional de pytest y compilación y se ejecutó un contenedor temporal de Node limitado a media CPU. Considerar esta serie con interferencia y repetir en aislamiento para certificar el NFR.
+
+### E3 · Cierre de evidencia independiente
+- José solicitó cerrar los pendientes independientes. Codex vinculó 19 escenarios con sus pruebas o límites y añadió verificación automática de la matriz.
+- Se corrigió la lectura de dropped_iterations de k6 y se marca para repetir una serie cuyo intervalo entre respuestas difiere más de cinco segundos de 600 s. Es una comprobación diagnóstica, no un criterio del enunciado.
+- Se añadió el dataset de corrida unificado, duración y desglose por tipo. La revisión humana permanece abierta.
