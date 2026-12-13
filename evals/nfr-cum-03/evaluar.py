@@ -47,6 +47,7 @@ from rescate.compliance_traceability.application.prevalidacion import (
 )
 from rescate.compliance_traceability.application.puertos import (
     ExtractorEtiquetas,
+    FallaIA,
     IASalidaInvalida,
 )
 from rescate.compliance_traceability.domain.prevalidacion import (
@@ -158,8 +159,45 @@ class ExtractorFake:
         return DatosExtraidos(producto=None, fecha_limite=fecha, tipo_fecha=tipo)
 
 
+def describir_falla(falla: FallaIA) -> dict[str, Any]:
+    """Tipo de la falla y de su causa, con el código y el estado HTTP si el SDK los da.
+
+    No se guarda el mensaje del proveedor: podría traer datos de la solicitud."""
+    causa = falla.__cause__
+    codigo = getattr(causa, "code", None)
+    estado = getattr(causa, "status", None)
+    return {
+        "falla": type(falla).__name__,
+        "causa": type(causa).__name__ if causa is not None else None,
+        "codigo": codigo if isinstance(codigo, int) else None,
+        "estado": estado if isinstance(estado, str) else None,
+    }
+
+
+class ConDiagnostico:
+    """Envuelve el extractor para registrar por qué falló cada caso; el caso de uso solo
+    conserva el motivo de degradación. Relanza la falla sin cambiarla."""
+
+    def __init__(self, extractor: ExtractorEtiquetas):
+        self._extractor = extractor
+        self.modelo = extractor.modelo
+        self.version_prompt = extractor.version_prompt
+        self.ultima_falla: dict[str, Any] | None = None
+
+    def extraer(self, imagen: bytes, mime: str) -> DatosExtraidos:
+        self.ultima_falla = None
+        try:
+            return self._extractor.extraer(imagen, mime)
+        except FallaIA as falla:
+            self.ultima_falla = describir_falla(falla)
+            raise
+
+
 def resultado_de(
-    caso: Caso, p: Prevalidacion, citas_validas: frozenset[str] = CITAS_VALIDAS_SIN_CORPUS
+    caso: Caso,
+    p: Prevalidacion,
+    citas_validas: frozenset[str] = CITAS_VALIDAS_SIN_CORPUS,
+    falla: dict[str, Any] | None = None,
 ) -> ResultadoCaso:
     extraidos = p.datos_extraidos
     return ResultadoCaso(
@@ -179,6 +217,7 @@ def resultado_de(
         hallazgos_ia_sin_cita=sum(sin_cita_valida(h, citas_validas) for h in p.hallazgos),
         latencia_ms=p.traza.latencia_ms,
         producto_extraido=extraidos.producto if extraidos else None,
+        falla=falla,
     )
 
 
@@ -186,12 +225,13 @@ def evaluar(
     casos: list[Caso], extractor: ExtractorEtiquetas, pausa_s: float = 0.0
 ) -> list[ResultadoCaso]:
     almacen = AlmacenEnMemoria()
+    diagnostico = ConDiagnostico(extractor)
     servicio = ServicioPrevalidacion(
         lambda: UnidadDeTrabajoEnMemoria(almacen),
         RepositorioPrevalidacionesEnMemoria(),
         AutorizacionFake(),
         lambda: AHORA,
-        extractor,
+        diagnostico,
     )
     resultados = []
     for i, caso in enumerate(casos):
@@ -199,12 +239,13 @@ def evaluar(
             time.sleep(pausa_s)
         imagen = Imagen(leer_imagen(caso), caso.mime)
         p = servicio.prevalidar(DONANTE, caso.lote, lote_id=caso.id, imagen=imagen)
-        r = resultado_de(caso, p)
+        r = resultado_de(caso, p, falla=diagnostico.ultima_falla)
         resultados.append(r)
         marca = "ok" if r.acierto_fecha else "FALLO"
         print(
             f"{caso.id} {marca:5} esperada={r.fecha_esperada} extraida={r.fecha_extraida} "
             f"estado={r.estado} motivo={r.motivo_degradacion} {r.latencia_ms} ms"
+            + (f" causa={r.falla}" if r.falla else "")
         )
     return resultados
 

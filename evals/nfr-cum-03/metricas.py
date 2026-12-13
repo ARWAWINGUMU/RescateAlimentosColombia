@@ -80,6 +80,7 @@ class ResultadoCaso:
     hallazgos_ia_sin_cita: int
     latencia_ms: int | None
     producto_extraido: str | None = None
+    falla: dict[str, Any] | None = None  # causa de la degradación, sin mensajes del proveedor
 
     @property
     def acierto_fecha(self) -> bool:

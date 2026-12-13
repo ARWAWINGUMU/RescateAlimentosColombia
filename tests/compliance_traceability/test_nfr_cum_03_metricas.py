@@ -173,3 +173,36 @@ def test_evaluador_sin_clave_queda_pendiente(modulos, monkeypatch, tmp_path):
     [reporte] = tmp_path.glob("pendiente-*.json")
     assert '"estado": "pendiente"' in reporte.read_text(encoding="utf-8")
     assert "metricas" not in reporte.read_text(encoding="utf-8")
+
+
+def test_el_reporte_guarda_la_causa_de_la_falla_sin_el_mensaje(modulos):
+    """Si el proveedor falla, el caso queda degradado y el reporte dice por qué."""
+    _, evaluar = modulos
+    from rescate.compliance_traceability.application.puertos import IAErrorProveedor
+
+    class ErrorDelSdk(Exception):
+        code, status = 429, "RESOURCE_EXHAUSTED"
+
+    class ExtractorQueFalla:
+        modelo, version_prompt = "doble", "prueba"
+
+        def extraer(self, imagen, mime):
+            try:
+                raise ErrorDelSdk("detalle-que-no-debe-guardarse")
+            except ErrorDelSdk as error:
+                raise IAErrorProveedor(type(error).__name__) from error
+
+    casos = evaluar.cargar_casos()[:1]
+    [r] = evaluar.evaluar(casos, ExtractorQueFalla())
+    assert (r.estado, r.motivo_degradacion, r.acierto_fecha) == (
+        "Degradada",
+        "ErrorProveedor",
+        False,
+    )
+    assert r.falla == {
+        "falla": "IAErrorProveedor",
+        "causa": "ErrorDelSdk",
+        "codigo": 429,
+        "estado": "RESOURCE_EXHAUSTED",
+    }
+    assert "detalle-que-no-debe-guardarse" not in str(r.como_dict())
