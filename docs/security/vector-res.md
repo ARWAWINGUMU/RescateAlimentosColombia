@@ -2,11 +2,46 @@
 
 El contexto RES administra el inventario comprometido, el estado de la reserva y los eventos de entrega. Los controles deben mantener asociados la organización titular, la asignación de inventario y el evento registrado, incluso ante reintentos y operaciones simultáneas. El registro pierde valor como soporte de entrega si esos datos dejan de corresponder a una misma operación.
 
-| Riesgo | Control observado en `19d098d` | Evidencia pendiente |
+| Riesgo | Control observado en `19d098d` | Validación y seguimiento |
 | --- | --- | --- |
 | Cambio de estado sin autorización sobre el recurso | El servicio verifica la organización titular antes de efectuar la transición. La recogida consulta a IAM con la organización receptora asociada. | Verificar los resultados y la ausencia de efectos persistentes en el entorno integrado. |
 | Código de recogida inválido o uso posterior a la transición | Se compara la huella del código y la transición exitosa elimina la huella de la reserva. | Obtener evidencia de que el estado, el inventario y los eventos se preservan cuando se rechaza una operación. |
 | Duplicación de efectos por un reintento | El reintento se asocia a organización, operación y clave. Una solicitud con huella diferente produce conflicto. | Comprobar que una repetición válida devuelve el resultado previo y conserva el número de eventos. |
-| Autorización desactualizada durante una recogida | IAM autoriza en una unidad de trabajo y RES escribe en otra. La revisión del código identifica un intervalo entre ambas operaciones. | Acordar con IAM el orden esperado cuando ambas operaciones se solapan y verificarlo con PostgreSQL. |
+| Autorización desactualizada durante una recogida | IAM autoriza en una unidad de trabajo y RES escribe en otra. La revisión del código identifica un intervalo entre ambas operaciones. | Solapamiento verificado con PostgreSQL. Pendiente acordar con IAM si se exige una garantía más fuerte. |
 
-El análisis corresponde a una revisión estática de `ServicioReservas` y sus pruebas existentes. La carrera suspensión/recogida permanece pendiente de validación integrada. La evidencia antes/después debe distinguir los controles presentes en la línea base de los cambios introducidos en E3.
+## Evidencia de ejecución
+
+| Control y ubicación | Resultado e impacto | Siguiente decisión |
+| --- | --- | --- |
+| RES, ServicioReservas._operar, 43899c6 | El [ensayo PostgreSQL](../../tests/reservations_logistics/diagnostico_res.py) detuvo la recogida después de autorizar y antes de escribir. La suspensión confirmó con 201 y la recogida previa finalizó con 200. Otra recogida y otra reserva dieron 403. Se permite terminar una operación ya autorizada. | Revisar con Yeiner si la autorización o la escritura fija el orden. El contrato actual no garantiza serialización entre contextos. |
+| RES, ServicioReservas.confirmar, misma corrida | Cierre 200, estado cerrada. De 10 unidades quedaron 6 disponibles, 2 comprometidas y 2 entregadas. Expediente íntegro con recogida y recepción. | El saldo se conserva en este orden. No se probó todo orden concurrente ni se verificó la cardinalidad exacta de cada evento. |
+| RES, crear_router, cambios locales sobre 43899c6 | [Prueba HTTP](../../tests/reservations_logistics/test_contrato_e3.py) en memoria. Creación 201, repetición 200 sin código, conflicto 409 y cantidad inválida 422. Disponible 8 tras reservar 2 de 10, y 10 tras cancelar. | El ajuste de OpenAPI documenta errores. No modifica autorización ni constituye remediación de la carrera. |
+
+Reproducir el solapamiento solo con DATABASE_URL de prueba y permiso de crear bases temporales mediante
+`uv run pytest tests/reservations_logistics/diagnostico_res.py -q`. Reescribe el JSON de diagnóstico.
+Las pruebas HTTP de contrato se ejecutan con `uv run pytest tests/reservations_logistics/test_contrato_e3.py -q`.
+
+## Comparación V3 reproducible
+
+Ejecutar `uv run python evals/verificar_res.py` desde la raíz con el commit
+19d098d disponible. El verificador extrae src, tests y pyproject.toml a una carpeta
+temporal, copia exclusivamente la prueba nueva y selecciona los mismos siete nodos
+en ambas versiones. [Salida de pytest](../../evals/reports/v3-res.txt).
+
+| Invariante | 19d098d | Copia local sobre 43899c6 |
+| --- | --- | --- |
+| Autorización previa y titularidad | 2 pasan | 2 pasan |
+| Código vinculado a la reserva y límite temporal | 2 pasan | 2 pasan |
+| Sin sobreventa y reversión ante fallo de evento | 2 pasan | 2 pasan |
+| Reintento HTTP sin duplicar efectos | 1 pasa | 1 pasa |
+
+La nueva prueba de regresión parte de diez unidades, reserva dos y registra la
+recogida dos veces con la misma clave. El saldo disponible, comprometido y entregado
+pasa de (8, 2, 0) a (8, 0, 2). Al repetir, la respuesta coincide, el saldo y los
+eventos permanecen iguales y solo hay una RecogidaRegistrada. La repetición de la
+creación omite el código y marca no-store.
+
+Estos controles ya funcionaban en E2. La comparación usa persistencia en memoria
+y actores de prueba. El ensayo PostgreSQL de solapamiento es evidencia aparte.
+No se acredita protección contra intentos repetidos de adivinar códigos ni se
+atribuye una fase RED a los controles preexistentes.
