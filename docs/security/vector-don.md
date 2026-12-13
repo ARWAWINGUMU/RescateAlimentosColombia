@@ -24,7 +24,7 @@ uv run pytest tests/security/test_don_iam.py -v
 | `test_perfil_receptora_no_publica_ni_lista_lotes_propios` | PASA — 403 `perfil_incompatible` en ambos endpoints |
 | `test_filtro_del_catalogo_rechaza_parametros_fuera_de_forma` | PASA — 422 en los tres payloads fuera de forma (inyección, negativo, municipio fuera del piloto) |
 
-Ejecutado el 2026-12-13 sobre `4244aa3` (`develop` con la base del equipo para E3, commit `19d098d`, sin cambios de código productivo): `uv run pytest tests/security/test_don_iam.py -v` → **4 passed**. `uv run ruff check`/`ruff format --check` sobre el archivo: limpio.
+Ejecutado el 2026-12-13 sobre `develop` (`7e05888`, la base del equipo para E3 desde el commit `19d098d`), sin cambios de código productivo en ese momento: `uv run pytest tests/security/test_don_iam.py -v` → **4 passed**. `uv run ruff check`/`ruff format --check` sobre el archivo: limpio.
 
 Los 4 controles ya estaban vigentes en `19d098d` (commit base del equipo al iniciar E3): esta tabla no escenifica una falla que no existe, confirma con pruebas automatizadas con agentes de IA — como exige el enunciado — que el diseño (filtrar por actor autenticado, nunca por parámetro; validar el esquema antes de construir la consulta) sostiene las invariantes de DON bajo entradas adversarias. Si alguna prueba fallara contra `develop`, se documentaría aquí como hallazgo real con su remediación, siguiendo el mismo formato antes/después de `vector-res.md`.
 
