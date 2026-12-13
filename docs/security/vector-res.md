@@ -74,3 +74,17 @@ Todos conservaron el inventario previo al rechazo. Son controles preexistentes. 
 | /donaciones · lotes[0].alimento | 500 | 422 | 422 |
 
 Los tres campos admiten de 1 a 255 caracteres sin controles C0, DEL ni C1. El máximo es una decisión de implementación para estos campos de una línea. Se comprueba el campo, datos_invalidos y la concordancia de requestId con la cabecera. En el manejador común, los errores de longitud y representación de texto con SQLSTATE 22001 y 22021 reciben 422 sin exponer detalles de persistencia. Se conservan los 503 de conexión y el tratamiento de otros errores internos.
+
+## Segunda revisión de texto en IAM, DON y RES
+
+En 16cc277 la validación inicial cubría tres campos. Se amplió la misma [prueba HTTP](../../tests/security/test_textos_http.py) antes de modificar los modelos. Se usaron FastAPI TestClient, actores de prueba y una base PostgreSQL temporal en cada ejecución.
+
+| Entrada con U+0000 | 16cc277 | Con validación común |
+|---|---:|---:|
+| IAM registro y sesión, correo | 500 | 422 |
+| DON dirección, categoría, unidad y conservación | 500 | 422 |
+| DON municipio, alimento, IAM nombre y RES loteId | 422 | 422 |
+
+Las diez combinaciones de ruta y campo también devolvieron 422 con texto de al menos 1 MiB. La prueba verifica el campo y el requestId. Los casos de correo desconocido o vacío sin caracteres de control siguen devolviendo 401 en login.
+
+La validación ocurre antes de la persistencia y no depende de que el controlador entregue un SQLSTATE. Se conserva el manejo previo para errores de BD sin clasificación. Los textos de una línea, claves de idempotencia y reservaId admiten hasta 255 caracteres. Las referencias admiten 2048. Motivos y descripciones admiten 2048 y conservan tabulaciones y saltos de línea. Son límites de implementación. Las contraseñas conservan su contrato independiente de 1024 caracteres. La prueba de esquemas recorre 14 modelos de entrada y es complementaria a las diez comprobaciones HTTP.

@@ -105,3 +105,6 @@ José pidió avanzar con las tareas independientes de Kelly. Codex preparó la s
 
 ### E3 · Hallazgo de texto inválido del PR #32
 José pidió revisar y resolver el comentario de David. Se reprodujeron tres respuestas 500 en PostgreSQL temporal sobre ca5a5f4, se corrigieron los modelos y contratos de IAM, DON y RES y se acotó el manejo común de errores. Pasaron 424 pruebas sin integración y 44 con PostgreSQL.
+
+### E3 · Segunda revisión de validaciones
+José pidió revisar a fondo la observación sobre campos no cubiertos. Se reprodujo el 500 en seis entradas adicionales, se unificaron las restricciones de texto de IAM, DON y RES y se ajustó la recolección de pytest. Ambas formas de ejecutar la suite sin integración aprobaron las mismas 426 pruebas. Las 44 de PostgreSQL se ejecutaron por separado.

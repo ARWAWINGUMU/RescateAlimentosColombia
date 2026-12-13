@@ -13,28 +13,32 @@ from rescate.shared.migraciones import aplicar
 
 
 def comprobar(cliente, valor):
+    registro = dict(nombre="Prueba", correo="prueba@example.org", contrasena="sintetica")
     casos = [
         ("/reservas", RECEPTORA, dict(loteId=valor, cantidad="1"), "body.loteId"),
+        ("/iam/usuarios", {}, dict(registro, nombre=valor), "body.nombre"),
+        ("/iam/usuarios", {}, dict(registro, correo=valor + "@example.org"), "body.correo"),
         (
-            "/iam/usuarios",
+            "/iam/sesiones",
             {},
-            dict(nombre=valor, correo="prueba@example.org", contrasena="sintetica"),
-            "body.nombre",
-        ),
-        (
-            "/donaciones",
-            DONANTE,
-            dict(
-                puntoRecogida=dict(direccion="Calle 1", municipio="Funza"),
-                lotes=[lote(alimento=valor)],
-            ),
-            "body.lotes.0.alimento",
+            dict(correo=valor + "@example.org", contrasena="sintetica"),
+            "body.correo",
         ),
     ]
+    for campo in ("alimento", "categoria", "unidad", "conservacion", "direccion", "municipio"):
+        punto = dict(direccion="Calle 1", municipio="Funza")
+        datos = lote()
+        if campo in punto:
+            punto[campo] = valor
+            ubicacion = "body.puntoRecogida." + campo
+        else:
+            datos[campo] = valor
+            ubicacion = "body.lotes.0." + campo
+        casos.append(("/donaciones", DONANTE, dict(puntoRecogida=punto, lotes=[datos]), ubicacion))
     resultados = {}
     for ruta, h, datos, campo in casos:
         r = cliente.post(ruta, headers={**h, "Idempotency-Key": str(uuid4())}, json=datos)
-        resultados[ruta] = r.status_code
+        resultados[ruta + " " + campo] = r.status_code
         if r.status_code == 422:
             assert r.json()["codigo"] == "datos_invalidos"
             assert r.json()["requestId"] == r.headers["X-Request-ID"]
@@ -61,3 +65,49 @@ def test_textos_postgres(cfg, url_bd):
             comprobar(cliente, "x" * 1_048_576)
     finally:
         motor.dispose()
+
+
+def test_contratos_texto_de_entrada(cfg):
+    """Evita que un nuevo campo de texto quede sin política de entrada."""
+    from pydantic import TypeAdapter, ValidationError
+
+    from rescate.shared.textos import TextoLargo, TextoLinea
+
+    esquemas = create_app(cfg).openapi()["components"]["schemas"]
+    for nombre in (
+        "Registro",
+        "Credenciales",
+        "Solicitud",
+        "Correccion",
+        "EvidenciaEntrada",
+        "DecisionEntrada",
+        "Suspension",
+        "RepresentanteEntrada",
+        "LoteEntrada",
+        "PuntoRecogidaEntrada",
+        "CrearReserva",
+        "RegistrarRecogida",
+        "Novedad",
+        "ConfirmarRecepcion",
+    ):
+        for campo, regla in esquemas[nombre]["properties"].items():
+            if regla.get("type") != "string" or "format" in regla or "enum" in regla:
+                continue
+            if campo == "contrasena":
+                assert regla["maxLength"] == 1024 and regla["writeOnly"]
+                continue
+            assert "maxLength" in regla and "pattern" in regla, (nombre, campo)
+    linea = TypeAdapter(TextoLinea)
+    assert linea.validate_python("ñ" * 255) == "ñ" * 255
+    largo = TypeAdapter(TextoLargo)
+    assert largo.validate_python("línea\n" + "á" * 2042).endswith("á")
+    for valor in ("a\x00b", "a\x7fb", "a\x85b", "x" * 2049):
+        with pytest.raises(ValidationError):
+            largo.validate_python(valor)
+
+
+def test_login_con_credenciales_incorrectas_sigue_en_401(cfg):
+    with TestClient(create_app(cfg)) as c:
+        for correo in ("", "desconocido@example.org"):
+            r = c.post("/iam/sesiones", json={"correo": correo, "contrasena": "sintetica"})
+            assert r.status_code == 401

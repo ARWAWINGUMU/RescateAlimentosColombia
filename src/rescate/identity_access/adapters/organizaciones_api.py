@@ -14,6 +14,7 @@ from rescate.identity_access.domain.organizaciones import (
     PerfilOrganizacion,
 )
 from rescate.shared.errores import NoAutenticado
+from rescate.shared.textos import Referencia, TextoLargo, TextoLinea
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -23,12 +24,12 @@ class Estricto(BaseModel):
 
 
 class Solicitud(Estricto):
-    nombre: str = Field(min_length=1)
+    nombre: TextoLinea
     perfil: PerfilOrganizacion
-    identificacionTipo: str = Field(min_length=1)
-    identificacionValor: str = Field(min_length=1)
-    municipio: str = Field(min_length=1)
-    contacto: str = Field(min_length=1)
+    identificacionTipo: TextoLinea
+    identificacionValor: TextoLinea
+    municipio: TextoLinea
+    contacto: TextoLinea
 
 
 class Version(Estricto):
@@ -36,16 +37,16 @@ class Version(Estricto):
 
 
 class Correccion(Version):
-    nombre: str = Field(min_length=1)
-    municipio: str = Field(min_length=1)
-    contacto: str = Field(min_length=1)
+    nombre: TextoLinea
+    municipio: TextoLinea
+    contacto: TextoLinea
 
 
 class EvidenciaEntrada(Version):
     criterio: Criterio
-    referencia: str = Field(min_length=1)
-    tipo: str = Field(min_length=1)
-    emisor: str = Field(min_length=1)
+    referencia: Referencia
+    tipo: TextoLinea
+    emisor: TextoLinea
     fechaEmision: date
     resultado: Literal["Pendiente", "Aceptada", "Rechazada"]
     usuarioRepresentadoId: UUID | None = None
@@ -54,17 +55,17 @@ class EvidenciaEntrada(Version):
 
 class DecisionEntrada(Version):
     aprobar: StrictBool
-    motivo: str = Field(min_length=1)
+    motivo: TextoLargo
     evidenciaIds: list[UUID]
 
 
 class Suspension(Version):
-    motivo: str = Field(min_length=1)
+    motivo: TextoLargo
 
 
 class RepresentanteEntrada(Version):
     usuarioId: UUID
-    motivo: str = Field(min_length=1)
+    motivo: TextoLargo
     evidenciaIds: list[UUID] = Field(min_length=2, max_length=2)
 
 
@@ -81,7 +82,13 @@ class EvidenciaRespuesta(Estricto):
     revisadaPor: UUID | None
 
 
-class OrganizacionRespuesta(Solicitud):
+class OrganizacionRespuesta(Estricto):
+    nombre: str = Field(min_length=1)
+    perfil: PerfilOrganizacion
+    identificacionTipo: str = Field(min_length=1)
+    identificacionValor: str = Field(min_length=1)
+    municipio: str = Field(min_length=1)
+    contacto: str = Field(min_length=1)
     id: UUID
     estado: Literal["Pendiente", "Verificada", "Rechazada", "Suspendida"]
     version: int

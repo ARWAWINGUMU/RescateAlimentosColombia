@@ -494,7 +494,9 @@
         "required": true,
         "schema": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
         },
         "description": "Acotada a la organización autenticada y al tipo de operación."
       },
@@ -504,7 +506,9 @@
         "required": true,
         "schema": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
         }
       }
     },
@@ -543,7 +547,9 @@
             "type": "string",
             "description": "Código de uso único de la reserva.",
             "minLength": 1,
-            "writeOnly": true
+            "writeOnly": true,
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "cantidadEntregada": {
             "type": "number",
@@ -569,11 +575,15 @@
           "tipo": {
             "type": "string",
             "description": "Identificador de dominio.",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "descripcion": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 2048,
+            "pattern": "^[^\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F-\\x9F]+$"
           }
         }
       },
@@ -598,7 +608,9 @@
           "versionAvisoAceptada": {
             "type": "string",
             "description": "Versión vigente del aviso que la receptora acepta al confirmar.",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "novedad": {
             "$ref": "#/components/schemas/Novedad"

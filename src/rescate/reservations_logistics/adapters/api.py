@@ -13,6 +13,7 @@ from rescate.reservations_logistics.application.service import (
     ServicioReservas,
 )
 from rescate.reservations_logistics.domain.reserva import EstadoReserva, Reserva
+from rescate.shared.textos import PATRON_LINEA, TextoLargo, TextoLinea
 
 
 class ErrorReserva(BaseModel):
@@ -23,25 +24,25 @@ class ErrorReserva(BaseModel):
 
 
 class CrearReserva(BaseModel):
-    loteId: str = Field(min_length=1, max_length=255, pattern=r"^[^\x00-\x1F\x7F-\x9F]+$")
+    loteId: TextoLinea
     cantidad: Decimal = Field(gt=0)
 
 
 class RegistrarRecogida(BaseModel):
-    codigo: str = Field(min_length=1)
+    codigo: TextoLinea
     cantidadEntregada: Decimal = Field(gt=0)
     condicionesConfirmadas: Literal[True]
 
 
 class Novedad(BaseModel):
-    tipo: str = Field(min_length=1)
-    descripcion: str = Field(min_length=1)
+    tipo: TextoLinea
+    descripcion: TextoLargo
 
 
 class ConfirmarRecepcion(BaseModel):
     cantidadRecibida: Decimal = Field(ge=0)
     costoTransporte: Decimal = Field(ge=0)
-    versionAvisoAceptada: str = Field(min_length=1)
+    versionAvisoAceptada: TextoLinea
     novedad: Novedad | None = None
 
 
@@ -91,7 +92,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
     errores = {estado: {"model": ErrorReserva} for estado in (401, 403, 409, 422, 503)}
     router = APIRouter(prefix="/reservas", tags=["Reservas"], responses=errores)
     actor_dep = Depends(obtener_actor)
-    clave_dep = Header(alias="Idempotency-Key", min_length=1)
+    clave_dep = Header(alias="Idempotency-Key", min_length=1, max_length=255, pattern=PATRON_LINEA)
 
     @router.get(
         "",
@@ -144,7 +145,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
         response_model=RespuestaReserva,
         response_model_exclude_none=True,
     )
-    def cancelar(reservaId: str, actor: Actor = actor_dep, clave: str = clave_dep):
+    def cancelar(reservaId: TextoLinea, actor: Actor = actor_dep, clave: str = clave_dep):
         return respuesta(servicio.cancelar(actor, clave, reservaId))
 
     @router.post(
@@ -155,7 +156,10 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
         response_model_exclude_none=True,
     )
     def recoger(
-        reservaId: str, entrada: RegistrarRecogida, actor: Actor = actor_dep, clave: str = clave_dep
+        reservaId: TextoLinea,
+        entrada: RegistrarRecogida,
+        actor: Actor = actor_dep,
+        clave: str = clave_dep,
     ):
         return respuesta(
             servicio.recoger(
@@ -176,7 +180,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
         response_model_exclude_none=True,
     )
     def confirmar(
-        reservaId: str,
+        reservaId: TextoLinea,
         entrada: ConfirmarRecepcion,
         actor: Actor = actor_dep,
         clave: str = clave_dep,
