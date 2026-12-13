@@ -75,3 +75,9 @@ uv run python evals/nfr-cum-03/generar.py               # reescribe imagenes/ y 
 ```
 
 Cambiar un caso, el *prompt*, el modelo o el corpus exige una nueva corrida (NFR-CUM-03). El reporte guarda la huella (`sha256`) de `anotaciones.jsonl`, que identifica la versión del conjunto.
+
+## Mediciones
+
+| Fecha (UTC) | Reporte | Modelo · *prompt* | Resultado |
+|---|---|---|---|
+| 2026-12-13 | `evals/reports/nfr-cum-03/medicion-gemini-3.8-flash-20261213T155706Z.json` | `gemini-3.8-flash` · `etiqueta-v1` | **No mide la calidad del modelo.** 33 de 34 prevalidaciones quedaron `Degradada` con motivo `ErrorProveedor` (latencias de 0,2 a 19 s); solo `NFR03-002` respondió, y acertó la fecha. Exactitud 2,9 % y detección 0 de 6 son consecuencia de las fallas del proveedor, no de lecturas erradas. Las metas de cita y de estado se cumplen (0 y 0), como en cualquier corrida degradada. Esa corrida no guardaba la causa de cada falla; el evaluador ahora la registra (`falla`: tipo, código y estado HTTP del SDK, sin el mensaje). `[PENDIENTE: diagnosticar el ErrorProveedor y repetir la medición]` |
