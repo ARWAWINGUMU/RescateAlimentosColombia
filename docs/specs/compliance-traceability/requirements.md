@@ -112,7 +112,7 @@ Modelo de dominio: `domain.md`. Escenarios: `scenarios.feature` (cada escenario 
 
 ### NFR-CUM-03 — Calidad verificable de la IA
 
-Medida sobre un conjunto de evaluación versionado de al menos 30 lotes con imagen de etiqueta y valores esperados anotados a mano (`[PENDIENTE: construir en E3]`), en cada cambio de modelo, *prompt* o corpus.
+Medida sobre un conjunto de evaluación versionado de al menos 30 lotes con imagen de etiqueta y valores esperados, en cada cambio de modelo, *prompt* o corpus. El conjunto está en `evals/nfr-cum-03/` (34 lotes, con 6 discrepancias de fecha sembradas y 3 etiquetas con *prompt injection* impresa) y lo mide `evals/nfr-cum-03/evaluar.py`, que corre la prevalidación real y deja el reporte en `evals/reports/nfr-cum-03/`. Las etiquetas son sintéticas y su valor esperado sale del generador; el equipo revisa a mano una muestra y lo registra en las anotaciones (ver el README del conjunto). Mientras no exista el corpus normativo, "cita válida" se mide contra las reglas de negocio RN-01 a RN-12 `[PENDIENTE: medir contra el corpus cuando exista el RAG]`.
 
 | Métrica | Objetivo |
 |---|---|
