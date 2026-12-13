@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, Response
+from fastapi import APIRouter, Depends, Header, Query, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -12,7 +12,14 @@ from rescate.reservations_logistics.application.service import (
     Actor,
     ServicioReservas,
 )
-from rescate.reservations_logistics.domain.reserva import Reserva
+from rescate.reservations_logistics.domain.reserva import EstadoReserva, Reserva
+
+
+class ErrorReserva(BaseModel):
+    codigo: str
+    mensaje: str
+    requestId: str
+    detalles: dict | list | None = None
 
 
 class CrearReserva(BaseModel):
@@ -50,6 +57,13 @@ class RespuestaReserva(BaseModel):
     cantidadRecibida: Decimal | None = None
 
 
+class PaginaReservas(BaseModel):
+    reservas: list[RespuestaReserva]
+    total: int
+    pagina: int
+    tamanoPagina: int
+
+
 class ReservaCreadaRespuesta(RespuestaReserva):
     codigo: str
 
@@ -74,9 +88,32 @@ def respuesta(reserva: Reserva) -> dict:
 
 
 def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
-    router = APIRouter(prefix="/reservas", tags=["Reservas"])
+    errores = {estado: {"model": ErrorReserva} for estado in (401, 403, 409, 422, 503)}
+    router = APIRouter(prefix="/reservas", tags=["Reservas"], responses=errores)
     actor_dep = Depends(obtener_actor)
     clave_dep = Header(alias="Idempotency-Key", min_length=1)
+
+    @router.get(
+        "",
+        operation_id="listarMisReservas",
+        response_model=PaginaReservas,
+        response_model_exclude_none=True,
+    )
+    def listar(
+        salida: Response,
+        actor: Actor = actor_dep,
+        estado: EstadoReserva | None = None,
+        pagina: int = Query(1, ge=1, le=1000000),
+        tamanoPagina: int = Query(20, ge=1, le=100),
+    ):
+        registros, total = servicio.listar(actor, estado, pagina, tamanoPagina)
+        salida.headers["Cache-Control"] = "private, no-store"
+        return {
+            "reservas": [respuesta(r) for r in registros],
+            "total": total,
+            "pagina": pagina,
+            "tamanoPagina": tamanoPagina,
+        }
 
     @router.post(
         "",
@@ -102,6 +139,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
 
     @router.post(
         "/{reservaId}/cancelaciones",
+        responses={404: {"model": ErrorReserva}},
         operation_id="cancelarReserva",
         response_model=RespuestaReserva,
         response_model_exclude_none=True,
@@ -111,6 +149,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
 
     @router.post(
         "/{reservaId}/recogidas",
+        responses={404: {"model": ErrorReserva}},
         operation_id="registrarRecogida",
         response_model=RespuestaReserva,
         response_model_exclude_none=True,
@@ -131,6 +170,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
 
     @router.post(
         "/{reservaId}/confirmaciones",
+        responses={404: {"model": ErrorReserva}},
         operation_id="confirmarRecepcion",
         response_model=RespuestaReserva,
         response_model_exclude_none=True,

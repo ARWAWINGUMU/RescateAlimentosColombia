@@ -3,7 +3,7 @@
   "info": {
     "title": "Reservas y logística",
     "version": "0.1.0-draft",
-    "description": "Contrato HTTP de Reservas para la entrega 2. Las cantidades se devuelven como cadenas decimales."
+    "description": "Reservas y logística. Las cantidades se devuelven como cadenas decimales."
   },
   "security": [
     {
@@ -99,6 +99,98 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CrearReserva"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listarMisReservas",
+        "summary": "Reservas de la receptora verificada en orden descendente de vencimiento e identificador",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "activa",
+                "cancelada",
+                "expirada",
+                "recogida",
+                "cerrada"
+              ]
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "tamanoPagina",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de reservas sin códigos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaReservas"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad sin autenticar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Actor sin habilitación o titularidad.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos inválidos para la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -621,6 +713,32 @@
             }
           }
         ]
+      },
+      "PaginaReservas": {
+        "type": "object",
+        "required": [
+          "reservas",
+          "total",
+          "pagina",
+          "tamanoPagina"
+        ],
+        "properties": {
+          "reservas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reserva"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "pagina": {
+            "type": "integer"
+          },
+          "tamanoPagina": {
+            "type": "integer"
+          }
+        }
       }
     }
   }
