@@ -61,3 +61,9 @@ operaciones evaluadas. En sesión se incluyeron 1201. En habilitación se observ
 no tiene validación funcional y se excluye de los percentiles. En catálogo
 rige el mismo filtro posterior al envío. Desde historial, el límite se aplica
 antes del envío en ambas fases, para impedir solicitudes adicionales.
+
+## ESC-RES-16 tras el ajuste
+
+En un Compose de ensayo con IAM, usar la imagen reconstruida con el cambio de shared/bd.py, sin dns_opt y con un lote sintético libre (nfr-14 en rep13). Desde la red de prueba iniciar sesión y reservar una unidad. Conservar el ID para el contraste, simulando que el cliente perdió la respuesta. Detener solo la BD de ensayo durante 30 s. Cronometrar tres POST consecutivos con el mismo cuerpo, sesión, organización y clave. Reiniciar la BD y reintentar hasta 60 s. Confirmar dos respuestas 200 con el mismo ID y verificar count(*) y sum(cantidad) en don.asignacion para ese lote. Ver [resultado](../reports/rep13/recuperacion-corregida.json).
+
+La espera de apertura se limita a 1,25 s o al valor configurado si es inferior. El controlador puede terminar en segundo plano. Se permiten 20 aperturas concurrentes por proceso y se cierran las conexiones tardías. El límite no cubre la espera en el pool, consultas lentas ni el tiempo total de cualquier solicitud. Las series k6 publicadas son anteriores al cambio.

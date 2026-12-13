@@ -19,7 +19,7 @@ El vínculo identifica la regla ejercitada, no una ejecución literal de cada ej
 | ESC-RES-13 · Recepción con faltante y reintento | [test_recogida_parcial_y_recepcion_idempotente](../../../tests/reservations_logistics/test_service.py) | Prueba automatizada |
 | ESC-RES-14 · Faltante sin novedad | [test_rechazos_en_recogida_y_recepcion](../../../tests/reservations_logistics/test_service.py) | Prueba automatizada |
 | ESC-RES-15 · Rendimiento bajo carga sostenida | [k6](../../../evals/reports/rep13/reserva.json) | Cumple en rep13 |
-| ESC-RES-16 · Recuperación ante caída de persistencia | [Corte](../../../evals/reports/rep13/recuperacion.json) | Incumple tiempo de 503, conserva idempotencia |
+| ESC-RES-16 · Recuperación ante caída de persistencia | [Corte](../../../evals/reports/rep13/recuperacion-corregida.json) | Tres 503 en menos de 2 s, recuperación en 0,453 s sin duplicar |
 | ESC-RES-17 · Disponibilidad mensual de reservas | [Consolidacion](../../../evals/nfr/disponibilidad.py) | Falta mes completo de sondas reales |
 | ESC-RES-18 · Confirmación sin aceptar el aviso de responsabilidad | [test_rechazos_en_recogida_y_recepcion](../../../tests/reservations_logistics/test_service.py) | Prueba automatizada |
 | ESC-RES-19 · Listado de reservas propias | [test_mis_reservas](../../../tests/reservations_logistics/test_mis_reservas.py) | Memoria y test_mis_reservas_postgres |

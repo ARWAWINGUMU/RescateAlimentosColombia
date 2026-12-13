@@ -96,3 +96,6 @@
 ### E3 · Revisión del PR #32
 
 José pidió contrastar los comentarios de David. Codex añadió una tarea de refactorización aislada, comparó cuatro controles HTTP con IAM en E2 y E3, probó el contrato del juez sin proveedor y separó la síntesis de la sección 3 de su anexo. La comparación de cobertura requirió la versión 7.8.2 de CI.
+
+### E3 - Corrección de ESC-RES-16
+José solicitó solucionar la demora observada por David. Codex acotó la apertura de conexiones en el motor compartido y verificó el cierre de conexiones tardías, la recuperación del cupo, el corte local y las 43 pruebas de integración.
