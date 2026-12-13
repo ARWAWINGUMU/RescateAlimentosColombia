@@ -8,6 +8,10 @@ Spec, plan y tareas: `specs/004-compliance-traceability/`. Dominio de E1: `docs/
 - **Expediente (RF-CUM-02):** `GET /auditoria/expedientes/{id}`, con cualquier identificador (lote, reserva, organización, asignación). El administrador ve todo; una organización ve solo los registros en que participa. Una consulta negada también queda en la cadena. La respuesta dice si la cadena está íntegra y, si no, desde qué registro.
 - **Prevalidación (RF-CUM-04, RF-CUM-05):** `POST /prevalidaciones`. Las reglas R-PRE-1..4 corren siempre. Si se adjunta la imagen de la etiqueta y hay `GEMINI_API_KEY`, Gemini extrae producto, fecha y tipo de fecha, y CUM los compara con lo declarado. Ante cualquier falla de la IA, la respuesta es `Degradada` en modo `Reglas`, con código 201: nunca bloquea y nunca aprueba ni rechaza.
 
+## Servidor MCP (Entrega 3)
+
+`adapters/mcp/` expone por MCP, solo lectura, el expediente (RF-CUM-02) y la consulta de una prevalidación (RF-CUM-04, RF-CUM-05), sobre los mismos casos de uso. Está deshabilitado por defecto (`CUM_MCP_HABILITADO=1`) y consulta como un administrador fijo que IAM autoriza. Uso, autorización y modelo de amenaza: `docs/architecture/mcp-cum.md`.
+
 ## Cómo probar
 
 ```bash
