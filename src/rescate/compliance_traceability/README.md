@@ -16,6 +16,10 @@ Spec, plan y tareas: `specs/004-compliance-traceability/`. Dominio de E1: `docs/
 - R-PRE-3 cita el art. 8 num. 2 de la Ley 1990 (ESC-CUM-09).
 - Decisión y límites: ADR-004 §3.1 y §4.1. Cómo indexar y probar con clave: `specs/004-compliance-traceability/quickstart.md` §4.
 
+## Servidor MCP (Entrega 3)
+
+`adapters/mcp/` expone por MCP, solo lectura, el expediente (RF-CUM-02) y la consulta de una prevalidación (RF-CUM-04, RF-CUM-05), sobre los mismos casos de uso. Está deshabilitado por defecto (`CUM_MCP_HABILITADO=1`) y consulta como un administrador fijo que IAM autoriza. Uso, autorización y modelo de amenaza: `docs/architecture/mcp-cum.md`.
+
 ## Cómo probar
 
 ```bash
