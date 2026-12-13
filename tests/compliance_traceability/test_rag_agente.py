@@ -505,3 +505,13 @@ def test_dominio_y_aplicacion_no_cargan_langgraph_ni_el_sdk():
         [sys.executable, "-c", codigo], capture_output=True, text=True, check=True
     ).stdout.strip()
     assert salida == ""
+
+
+def test_plazo_http_nunca_es_menor_que_el_minimo_del_servidor():
+    """Gemini rechaza con 400 un plazo de servidor menor de 10 s; el límite real del paso
+    lo impone llamar_con_limite."""
+    from rescate.compliance_traceability.adapters.ia.limite import plazo_http_ms
+
+    assert plazo_http_ms(8.0) == 10_000
+    assert plazo_http_ms(10.0) == 10_000
+    assert plazo_http_ms(20.0) == 20_000

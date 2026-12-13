@@ -15,6 +15,7 @@ from concurrent.futures import TimeoutError as FuturoAgotado
 from datetime import date
 from typing import Any
 
+from rescate.compliance_traceability.adapters.ia.limite import plazo_http_ms
 from rescate.compliance_traceability.application.puertos import (
     AgentePrevalidacion,
     AnalisisIA,
@@ -62,7 +63,7 @@ def _crear_cliente(api_key: str, tiempo_limite_s: float) -> Any:
     from google.genai import types
 
     return genai.Client(
-        api_key=api_key, http_options=types.HttpOptions(timeout=int(tiempo_limite_s * 1000))
+        api_key=api_key, http_options=types.HttpOptions(timeout=plazo_http_ms(tiempo_limite_s))
     )
 
 

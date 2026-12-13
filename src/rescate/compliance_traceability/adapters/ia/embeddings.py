@@ -14,7 +14,7 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from rescate.compliance_traceability.adapters.ia.limite import llamar_con_limite
+from rescate.compliance_traceability.adapters.ia.limite import llamar_con_limite, plazo_http_ms
 from rescate.compliance_traceability.application.puertos import (
     IADeshabilitada,
     IASalidaInvalida,
@@ -50,7 +50,7 @@ class EmbeddingsGemini:
 
             self._cliente = genai.Client(
                 api_key=api_key,
-                http_options=types.HttpOptions(timeout=int(tiempo_limite_s * 1000)),
+                http_options=types.HttpOptions(timeout=plazo_http_ms(tiempo_limite_s)),
             )
         self._hilos = ThreadPoolExecutor(max_workers=2, thread_name_prefix="cum-emb")
 

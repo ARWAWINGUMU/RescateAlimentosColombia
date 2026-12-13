@@ -11,6 +11,16 @@ from rescate.compliance_traceability.application.puertos import (
     IATiempoAgotado,
 )
 
+# La API de Gemini rechaza con 400 INVALID_ARGUMENT un plazo de servidor menor de 10 s
+# ("Minimum allowed deadline is 10s"); el SDK lo envía en la cabecera X-Server-Timeout.
+PLAZO_MINIMO_SERVIDOR_S = 10.0
+
+
+def plazo_http_ms(limite_s: float) -> int:
+    """Plazo para el cliente HTTP del SDK: nunca menor que el mínimo del servidor. El límite
+    real del paso lo impone `llamar_con_limite`, que puede ser menor."""
+    return int(max(limite_s, PLAZO_MINIMO_SERVIDOR_S) * 1000)
+
 
 def llamar_con_limite(
     hilos: ThreadPoolExecutor, llamada: Callable[[], Any], limite_s: float
