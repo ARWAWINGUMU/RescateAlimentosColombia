@@ -48,4 +48,5 @@ def registrar(app, deps) -> None:
     )
     deps.bus.suscribir(TODOS, auditoria.asentar_evento)
     deps.extras["cum.auditoria"] = auditoria  # para pruebas y diagnósticos
+    deps.extras["cum.prevalidacion"] = prevalidacion  # lo reutiliza el servidor MCP
     app.include_router(crear_router(auditoria, prevalidacion, deps.obtener_actor))
