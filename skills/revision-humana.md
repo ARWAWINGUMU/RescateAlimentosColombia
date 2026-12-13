@@ -301,3 +301,15 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Corrección:** conservar solicitante_id desde sesión y comprobarlo junto con membresías en revisión, decisión y asignación de representación; migración 005 recupera historial disponible sin inventar solicitantes.
 - **Categoría:** regla-negocio-rota.
 - **Evidencia:** pruebas de servicio y recarga PostgreSQL, ESC-IAM-42, PL-IAM-19. Revisar el arreglo por Kelly; no marcarlo aprobado por la revisión del defecto.
+
+### RH-DON-01 — `ruff --select S` marcó 9 falsos positivos de inyección SQL por concatenar constantes
+
+- **Fecha / autor:** 2026-12-13 · Kelly
+- **Herramienta y modelo:** Claude Code (Sonnet 5)
+- **Qué se pidió:** análisis estático complementario de seguridad para el vector V2 (`uv run ruff check --select S src/rescate/donations_inventory`), parte del checklist de Entrega 3.
+- **Qué generó mal:** no fue una generación nueva de la IA, sino código de E2 que la IA había escrito armando las consultas SQL de `adapters/persistence/sql.py` concatenando con `+` listas de columnas compartidas (`_COLUMNAS_LOTE`, `_CONDICION_CATALOGO`, `_COLUMNAS_ASIGNACION`, `_FILTRO_AVISOS`) para no repetirlas. Todas las consultas ya usaban parámetros con *bind* (`:municipio`, `:donante`, etc.), así que no había inyección real, pero el patrón de concatenación disparó 9 avisos `S608` de Ruff/Bandit, que no distingue "concateno datos" de "concateno constantes".
+- **Categoría:** `seguridad` (hallazgo del analizador, no vulnerabilidad confirmada).
+- **Cómo se detectó:** ejecución de `ruff check --select S` como parte de la evidencia del vector V2, antes de cerrar `docs/security/vector-don.md`.
+- **Corrección:** se reescribió cada consulta como un único literal estático (sin concatenación en tiempo de importación), duplicando el texto de columnas entre consultas en vez de compartirlo. Mismo SQL resultante; verificado con la suite completa de DON sin PostgreSQL (199 pruebas) y con 240 pruebas (DON + RES + seguridad) contra PostgreSQL real levantado con `docker compose up -d db`.
+- **Evidencia:** `uv run ruff check --select S src/rescate/donations_inventory` → `All checks passed!`; `docs/security/vector-don.md` §"Análisis estático complementario".
+- **Lección / límite de la IA:** el análisis estático de seguridad puede marcar como vulnerable un patrón de reutilización de texto que es seguro en la práctica; verificar a mano cada hallazgo (qué se concatena, si es dato o constante) antes de aceptar o descartar un aviso de `ruff --select S`, en vez de silenciarlo con `# noqa` o darlo por bueno sin mirar.
