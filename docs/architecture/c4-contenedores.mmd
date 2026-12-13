@@ -9,10 +9,12 @@ C4Container
         Container(web, "Frontend web mínimo", "Por definir (E3)", "Interfaz para los tres perfiles")
         Container(api, "API - monolito modular", "Python 3.12, FastAPI, LangGraph", "Contextos IAM, DON, RES y CUM en paquetes hexagonales; se comunican por puertos en proceso. CUM orquesta la prevalidación con un agente LangGraph (extraer, recuperar normativa, redactar, validar citas). Logs JSON con requestId")
         Container(publicador, "Publicador del outbox", "Tarea en segundo plano de la API", "Entrega eventos al menos una vez a los suscriptores en proceso; reintenta con el mismo idEvento")
+        Container(mcp, "Servidor MCP de CUM", "Python 3.12, SDK mcp 2.x (stdio)", "Solo lectura: expediente de auditoría y prevalidación; deshabilitado por defecto")
         ContainerDb(bd, "Base de datos", "PostgreSQL 16 + pgvector", "Un esquema por contexto (iam, don, res, cum) y shared.outbox; pgvector guarda el corpus normativo del RAG de CUM (cum.fragmento_normativo)")
     }
 
     System_Ext(gemini, "Google Gemini", "Prevalidación consultiva (CUM): lectura de etiquetas, embeddings y redacción de hallazgos citados")
+    System_Ext(clienteMcp, "Cliente MCP con LLM", "p. ej. Claude Code del administrador")
     System_Ext(correo, "Servicio de correo", "Alertas RN-10")
 
     Rel(donante, web, "Usa", "HTTPS")
@@ -22,6 +24,9 @@ C4Container
     Rel(api, bd, "Lee y escribe en una transacción por caso de uso, eventos incluidos; busca fragmentos normativos por similitud (RAG)", "SQL, timeout 2 s, pgvector")
     Rel(publicador, bd, "Lee eventos pendientes", "SQL, FOR UPDATE SKIP LOCKED")
     Rel(api, gemini, "Extrae, embebe y redacta en la prevalidación", "HTTPS, límite de 20 s por prevalidación + fallback a reglas")
+    Rel(admin, clienteMcp, "Consulta en lenguaje natural")
+    Rel(clienteMcp, mcp, "Lanza y llama herramientas", "MCP por stdio, local")
+    Rel(mcp, bd, "Lee por los casos de uso de CUM", "SQL")
     Rel(api, correo, "Envía alertas", "SMTP/API")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
