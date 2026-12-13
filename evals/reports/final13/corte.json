@@ -1,0 +1,178 @@
+{
+  "series": {
+    "sesion": {
+      "caso": "sesion",
+      "previo_s": 60,
+      "medicion_s": 600,
+      "objetivo": 1200,
+      "iniciadas": 1200,
+      "recibidas": 1200,
+      "omitidas": 0,
+      "estados": {
+        "201": 1200
+      },
+      "esperadas": 1200,
+      "porcentaje": 100.0,
+      "rps": 2.0,
+      "p95_p99_ms": [
+        71,
+        85
+      ],
+      "primera": "2026-12-13T16:33:28.209950202Z",
+      "ultima": "2026-12-13T16:43:27.690295474Z",
+      "intervalo_s": 599.48,
+      "latencia_en_meta": true
+    },
+    "habilitacion": {
+      "caso": "habilitacion",
+      "previo_s": 60,
+      "medicion_s": 600,
+      "objetivo": 12000,
+      "iniciadas": 12000,
+      "recibidas": 12000,
+      "omitidas": 0,
+      "estados": {
+        "200": 12000
+      },
+      "esperadas": 12000,
+      "porcentaje": 100.0,
+      "rps": 20.0,
+      "p95_p99_ms": [
+        10,
+        11
+      ],
+      "primera": "2026-12-13T16:44:37.949362578Z",
+      "ultima": "2026-12-13T16:54:37.899810124Z",
+      "intervalo_s": 599.95,
+      "latencia_en_meta": true
+    },
+    "catalogo": {
+      "caso": "catalogo",
+      "previo_s": 60,
+      "medicion_s": 600,
+      "objetivo": 9000,
+      "iniciadas": 9000,
+      "recibidas": 9000,
+      "omitidas": 0,
+      "estados": {
+        "200": 9000
+      },
+      "esperadas": 9000,
+      "porcentaje": 100.0,
+      "rps": 15.0,
+      "p95_p99_ms": [
+        11,
+        12
+      ],
+      "primera": "2026-12-13T16:55:39.84499236Z",
+      "ultima": "2026-12-13T17:05:39.778403721Z",
+      "intervalo_s": 599.933,
+      "latencia_en_meta": true
+    },
+    "historial": {
+      "caso": "historial",
+      "previo_s": 60,
+      "medicion_s": 600,
+      "objetivo": 3000,
+      "iniciadas": 3000,
+      "recibidas": 3000,
+      "omitidas": 0,
+      "estados": {
+        "200": 3000
+      },
+      "esperadas": 3000,
+      "porcentaje": 100.0,
+      "rps": 5.0,
+      "p95_p99_ms": [
+        14,
+        16
+      ],
+      "primera": "2026-12-13T17:06:42.89762679Z",
+      "ultima": "2026-12-13T17:16:42.696553257Z",
+      "intervalo_s": 599.799,
+      "latencia_en_meta": true
+    },
+    "reserva": {
+      "caso": "reserva",
+      "previo_s": 60,
+      "medicion_s": 600,
+      "objetivo": 12000,
+      "iniciadas": 12000,
+      "recibidas": 12000,
+      "omitidas": 0,
+      "estados": {
+        "201": 12000
+      },
+      "esperadas": 12000,
+      "porcentaje": 100.0,
+      "rps": 20.0,
+      "p95_p99_ms": [
+        17,
+        18
+      ],
+      "primera": "2026-12-13T17:17:44.348215674Z",
+      "ultima": "2026-12-13T17:27:44.299202859Z",
+      "don_ms": [
+        2.391,
+        2.74
+      ],
+      "tramos_totales": 13200,
+      "intervalo_s": 599.951,
+      "latencia_en_meta": true
+    },
+    "reglas": {
+      "caso": "reglas",
+      "previo_s": 60,
+      "medicion_s": 600,
+      "objetivo": 12000,
+      "iniciadas": 12000,
+      "recibidas": 12000,
+      "omitidas": 0,
+      "estados": {
+        "201": 12000
+      },
+      "esperadas": 12000,
+      "porcentaje": 100.0,
+      "rps": 20.0,
+      "p95_p99_ms": [
+        13,
+        15
+      ],
+      "primera": "2026-12-13T17:28:46.148476032Z",
+      "ultima": "2026-12-13T17:38:46.098325669Z",
+      "intervalo_s": 599.95,
+      "latencia_en_meta": true
+    },
+    "eventos": {
+      "caso": "eventos",
+      "previo_s": 60,
+      "medicion_s": 600,
+      "objetivo": 30000,
+      "iniciadas": 30000,
+      "recibidas": 30000,
+      "omitidas": 0,
+      "estados": {
+        "200": 30000
+      },
+      "esperadas": 30000,
+      "porcentaje": 100.0,
+      "rps": 50.0,
+      "p95_p99_ms": [
+        12,
+        13
+      ],
+      "primera": "2026-12-13T17:39:48.030779328Z",
+      "ultima": "2026-12-13T17:49:48.01399396Z",
+      "intervalo_s": 599.983,
+      "latencia_en_meta": true
+    }
+  },
+  "piloto": {
+    "inicio": "2026-12-13T16:33:00+00:00",
+    "fin": "2026-12-13T17:42:00+00:00",
+    "minutos": 70,
+    "ausentes": 0,
+    "exitos": 69,
+    "fallos": 1
+  }
+}

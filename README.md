@@ -41,6 +41,37 @@ docker compose up -d db
 DATABASE_URL=postgresql+psycopg://rescate:rescate@localhost:5432/rescate uv run pytest
 ```
 
+## Evaluación de artefactos generados
+
+El grader determinista valida compilación, Ruff, arquitectura, contratos OpenAPI y
+pruebas. La cobertura se calcula sobre `domain/` y `application/` de los cuatro
+contextos y debe alcanzar el 80 %.
+
+```bash
+uv sync --locked
+uv run --locked --with coverage==7.8.2 python evals/graders/determinista.py \
+  --reporte evals/reports/grader.json \
+  --reporte-cobertura evals/reports/cobertura.json
+```
+
+Para calificar una tarea, preparar el artefacto en un worktree con el mismo
+commit de partida. Usar el SHA completo de la base y ejecutar desde el
+repositorio que contiene el grader y el dataset.
+
+```bash
+uv run --locked --with coverage==7.8.2 python evals/run_evals.py \
+  --tarea T-RES-01 --raiz ../candidato --commit-base "$BASE_SHA" \
+  --reporte evals/reports/T-RES-01.json \
+  --reporte-cobertura evals/reports/cobertura-T-RES-01.json \
+  --base-cobertura evals/reports/cobertura-base-19d098d.json
+```
+
+Definir `BASE_SHA` con el SHA completo de la base antes de ejecutar el comando.
+El worktree candidato debe contener también los scripts del grader. El reporte
+base de cobertura debe corresponder a la revisión contra la que se evalúa el
+artefacto. Los resultados anteriores corresponden al grader determinista. La
+evaluación con Gemini y la calibración humana se registran por separado.
+
 ## Dónde está cada cosa
 
 | Ruta | Contenido |
@@ -54,3 +85,38 @@ DATABASE_URL=postgresql+psycopg://rescate:rescate@localhost:5432/rescate uv run 
 | `tests/` | Pruebas automáticas |
 | `skills/` | Skills de E2 (arquitectura y programación) y registro de revisión humana |
 | `.opencode/skills/` | Skills de E1 (especificación) |
+
+## Entrega 3 · verificación reproducible
+
+Desde la raíz, con Python 3.12, uv y Docker Desktop. Usar una base de pruebas
+aislada y un puerto libre. Para iniciar los servicios seguir la configuración
+de PostgreSQL de este README. No usar datos de producción.
+
+~~~sh
+uv sync --locked
+docker compose up --build -d --wait
+uv run --locked python -m pytest -m "not integracion" -q
+uv run --locked python -m pytest evals/test_calibracion.py evals/test_trazabilidad.py -q
+uv run --locked python evals/verificar_res.py
+uv run --locked python -m evals.consolidar
+~~~
+
+Para integración configurar DATABASE_URL en la terminal según la sección de PostgreSQL.
+La cuenta de pruebas debe poder crear bases temporales. Ejecutar
+`uv run --locked python -m pytest -m integracion --strict-markers -q`.
+El contraste V3 requiere el historial con 19d098d. Ejecuta los mismos siete
+controles en memoria en dos copias y actualiza evals/reports/v3-res.txt.
+Consultar [límites de la evidencia de seguridad](docs/security/vector-res.md)
+y [trazabilidad de Reservas](docs/specs/reservations-logistics/evidencia-e3.md).
+
+Para reproducir los artefactos RES en clones temporales con comparación de cobertura:
+
+~~~sh
+uv run --locked --with coverage==7.8.2 python -m evals.pipeline --reproducir --base 43899c6 --salida .venv/corrida-res --cobertura evals/reports/cobertura-base-19d098d.json
+~~~
+
+Usar un directorio de salida nuevo en cada ejecución. Revisar resultado.json y reports/.
+El [pipeline](evals/PIPELINE.md) distingue generación, reproducción y juez externo.
+Sin juez solo se valida el grader determinista. Ver [calibración](evals/revision-res.md),
+[mediciones de carga](evals/nfr/README.md) e [integración de las vistas](docs/plan/e3-vistas-res.md).
+Compose levanta la API y la base. El frontend aún requiere la SPA compartida.

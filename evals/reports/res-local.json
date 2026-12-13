@@ -1,0 +1,82 @@
+{
+  "catalogo": {
+    "n": 30,
+    "segundos": 0.4717,
+    "rps": 63.6,
+    "p95": 18.94,
+    "p99": 19.48,
+    "resultados": {
+      "200": 30
+    }
+  },
+  "reglas": {
+    "n": 30,
+    "segundos": 0.5814,
+    "rps": 51.6,
+    "p95": 24.4,
+    "p99": 26.32,
+    "resultados": {
+      "201": 30
+    }
+  },
+  "reserva": {
+    "n": 30,
+    "segundos": 0.8171,
+    "rps": 36.71,
+    "p95": 30.0,
+    "p99": 31.51,
+    "resultados": {
+      "201": 30
+    }
+  },
+  "compromiso": {
+    "n": 30,
+    "segundos": 0.8171,
+    "rps": 36.71,
+    "p95": 5.67,
+    "p99": 6.39,
+    "resultados": {
+      "retornos": 30
+    }
+  },
+  "autorizacion": {
+    "n": 30,
+    "segundos": 0.8171,
+    "rps": 36.71,
+    "p95": 5.98,
+    "p99": 6.69,
+    "resultados": {
+      "retornos": 30
+    }
+  },
+  "eventos": {
+    "n": 70,
+    "segundos": 0.4852,
+    "rps": 144.27,
+    "p95": 7.16,
+    "p99": 21.95,
+    "resultados": {
+      "retornos": 70
+    }
+  },
+  "historial": {
+    "n": 30,
+    "segundos": 0.5297,
+    "rps": 56.64,
+    "p95": 20.22,
+    "p99": 22.02,
+    "resultados": {
+      "200": 30
+    }
+  },
+  "sesion": {
+    "n": 30,
+    "segundos": 1.8876,
+    "rps": 15.89,
+    "p95": 73.79,
+    "p99": 80.45,
+    "resultados": {
+      "201": 30
+    }
+  }
+}

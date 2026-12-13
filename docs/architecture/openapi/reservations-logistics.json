@@ -3,7 +3,7 @@
   "info": {
     "title": "Reservas y logística",
     "version": "0.1.0-draft",
-    "description": "Contrato HTTP de Reservas para la entrega 2. Las cantidades se devuelven como cadenas decimales."
+    "description": "Reservas y logística. Las cantidades se devuelven como cadenas decimales."
   },
   "security": [
     {
@@ -99,6 +99,98 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CrearReserva"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listarMisReservas",
+        "summary": "Reservas de la receptora verificada en orden descendente de vencimiento e identificador",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "activa",
+                "cancelada",
+                "expirada",
+                "recogida",
+                "cerrada"
+              ]
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "tamanoPagina",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de reservas sin códigos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaReservas"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identidad sin autenticar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Actor sin habilitación o titularidad.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos inválidos para la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -402,7 +494,9 @@
         "required": true,
         "schema": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
         },
         "description": "Acotada a la organización autenticada y al tipo de operación."
       },
@@ -412,7 +506,9 @@
         "required": true,
         "schema": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
         }
       }
     },
@@ -427,6 +523,8 @@
           "loteId": {
             "type": "string",
             "description": "Identificador de dominio.",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$",
             "minLength": 1
           },
           "cantidad": {
@@ -449,7 +547,9 @@
             "type": "string",
             "description": "Código de uso único de la reserva.",
             "minLength": 1,
-            "writeOnly": true
+            "writeOnly": true,
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "cantidadEntregada": {
             "type": "number",
@@ -475,11 +575,15 @@
           "tipo": {
             "type": "string",
             "description": "Identificador de dominio.",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "descripcion": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 2048,
+            "pattern": "^[^\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F-\\x9F]+$"
           }
         }
       },
@@ -504,7 +608,9 @@
           "versionAvisoAceptada": {
             "type": "string",
             "description": "Versión vigente del aviso que la receptora acepta al confirmar.",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "novedad": {
             "$ref": "#/components/schemas/Novedad"
@@ -621,6 +727,32 @@
             }
           }
         ]
+      },
+      "PaginaReservas": {
+        "type": "object",
+        "required": [
+          "reservas",
+          "total",
+          "pagina",
+          "tamanoPagina"
+        ],
+        "properties": {
+          "reservas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reserva"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "pagina": {
+            "type": "integer"
+          },
+          "tamanoPagina": {
+            "type": "integer"
+          }
+        }
       }
     }
   }

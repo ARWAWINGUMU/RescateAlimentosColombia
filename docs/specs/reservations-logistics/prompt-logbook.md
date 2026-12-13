@@ -61,3 +61,50 @@
 - **Alcance:** las pruebas no acreditan suspensión concurrente con la recogida ni mediciones de NFR.
 
 - **Recorrido J2-04 con persistencia real:** sobre el código de `a855011`, se ejecutó una prueba puntual con PostgreSQL 16.16 y `AUTENTICACION=iam`. Con organizaciones verificadas de prueba, se publicó un lote de diez unidades y se crearon dos reservas de dos. Se recogió la primera y se suspendió la receptora. La segunda recogida devolvió 403 sin consumir lo comprometido. La recepción de la primera cerró la reserva con 200 y el expediente del lote devolvió ocho registros, incluidos los de recogida y recepción. Se eliminó la base temporal al terminar. Gemini quedó fuera de esta prueba.
+
+### 2026-12-12 · E3 · Integración y concurrencia
+- Solicitud a Codex: probar PostgreSQL, solapar suspensión y recogida y medir escenarios por contexto sin tocar otros proyectos.
+- Docker requirió aprobación y 5432 estaba ocupado. Se aisló db en 55432. Pasaron 42 pruebas. Se adaptó el recorrido de IAM en RES con una barrera posterior a la autorización. Pasó una prueba adicional. La suspensión no revoca una autorización ya concedida en el orden ensayado.
+- La primera instrumentación de eventos llegó después de la suscripción al bus. Se instaló antes de construir la app y se contaron solo registros asentados. Evidencia y límites en docs/plan/e3-seccion-3-borrador.md. Pendientes carga formal y revisión con Yeiner.
+
+### E3 · Contratos y calibración
+- Solicitud a Codex: adelantar trabajo independiente de carga. Se usó security-auditor para contrastar evidencia PostgreSQL y HTTP con el vector RES.
+- Antes, la prueba de concordancia fallaba en POST /reservas por cuatro códigos omitidos y el comparador señalaba 19 avisos RES. Se declararon las respuestas en el router. Después, cero avisos RES y 12 restantes de otros contextos. No cambia la lógica del producto.
+- Se agregó la evaluación de acuerdo y kappa sobre pares del mismo parche y CI de integración. Dos pruebas de calibración aprobadas. Quedan las notas humanas, Gemini y la validación remota del workflow.
+
+### E3 · Comparación V3 y cierre parcial de evals
+- José solicitó adelantar seguridad y consolidación durante la carga. Codex comparó siete pruebas en memoria sobre 19d098d y la copia actual. Pasaron en ambas. Se agregó evidencia de no duplicación de entrega y eventos sin afirmar una falla previa.
+- El consolidado separa procedencias y no calcula acuerdo sobre filas vacías. Se corrigió la posibilidad de clasificar una revisión etiquetada Codex como juez. Cuatro pruebas de calibración y consolidación aprobadas. Faltan revisiones humanas y resultados Gemini.
+
+### E3 · RF-RES-06
+- Solicitud de José a Codex: implementar Mis reservas y vistas mientras corre k6. Se amplió el contrato con GET paginado por organización, sin código ni huella. Se reutilizó RESERVAR para la consulta, pendiente acordar con IAM el alcance para suspendidas.
+- Se probó la separación entre organizaciones en memoria y el módulo React con HTTP simulado. La integración PostgreSQL se difirió al final de la carga. El módulo no sustituye el esqueleto compartido.
+
+### E3 · Orquestación y demo
+- Se reprodujeron los cinco parches con base 43899c6 en dos lotes (1 y 4). El proceso de Git requirió permiso de Windows para clonar. No se generaron nuevas notas Gemini ni se repitió la comparación de cobertura.
+- La demo usa datos sintéticos y el componente React. En jsdom se verificó reserva de 2 kg, recogida y recepción hasta cerrada. El proxy real sigue pendiente.
+- Durante la serie de reservas hubo trabajo local adicional de pytest y compilación y se ejecutó un contenedor temporal de Node limitado a media CPU. Considerar esta serie con interferencia y repetir en aislamiento para certificar el NFR.
+
+### E3 · Cierre de evidencia independiente
+- José solicitó cerrar los pendientes independientes. Codex vinculó 19 escenarios con sus pruebas o límites y añadió verificación automática de la matriz.
+- Se corrigió la lectura de dropped_iterations de k6 y se marca para repetir una serie cuyo intervalo entre respuestas difiere más de cinco segundos de 600 s. Es una comprobación diagnóstica, no un criterio del enunciado.
+- Se añadió el dataset de corrida unificado, duración y desglose por tipo. La revisión humana permanece abierta.
+
+### E3 - 13 de diciembre, cierre RES
+- Jose solicito terminar los pendientes independientes. Codex agrego pruebas HTTP de IAM y expiracion, audito dos series k6 y midio dos cortes de la BD sintetica. Se conserva la desviacion del 503 y se separa el calculo mensual de las observaciones reales.
+
+### E3 · Revisión del PR #32
+
+José pidió contrastar los comentarios de David. Codex añadió una tarea de refactorización aislada, comparó cuatro controles HTTP con IAM en E2 y E3, probó el contrato del juez sin proveedor y separó la síntesis de la sección 3 de su anexo. La comparación de cobertura requirió la versión 7.8.2 de CI.
+
+### E3 - Corrección de ESC-RES-16
+José solicitó solucionar la demora observada por David. Codex acotó la apertura de conexiones en el motor compartido y verificó el cierre de conexiones tardías, la recuperación del cupo, el corte local y las 43 pruebas de integración.
+
+### E3 · Verificación posterior al cambio de conexión
+José pidió avanzar con las tareas independientes de Kelly. Codex preparó la sonda local, el control HTTP con PostgreSQL, la auditoría de siete series y el adaptador opcional del juez. El cliente de prueba no genera dictámenes reales.
+
+### E3 · Hallazgo de texto inválido del PR #32
+José pidió revisar y resolver el comentario de David. Se reprodujeron tres respuestas 500 en PostgreSQL temporal sobre ca5a5f4, se corrigieron los modelos y contratos de IAM, DON y RES y se acotó el manejo común de errores. Pasaron 424 pruebas sin integración y 44 con PostgreSQL.
+
+### E3 · Segunda revisión de validaciones
+José pidió revisar a fondo la observación sobre campos no cubiertos. Se reprodujo el 500 en seis entradas adicionales, se unificaron las restricciones de texto de IAM, DON y RES y se ajustó la recolección de pytest. Ambas formas de ejecutar la suite sin integración aprobaron las mismas 426 pruebas. Las 44 de PostgreSQL se ejecutaron por separado.

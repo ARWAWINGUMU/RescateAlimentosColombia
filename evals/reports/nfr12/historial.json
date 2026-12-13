@@ -1,0 +1,21 @@
+{
+  "caso": "historial",
+  "previo_s": 60,
+  "medicion_s": 600,
+  "objetivo": 3000,
+  "iniciadas": 3000,
+  "recibidas": 3000,
+  "omitidas": 0,
+  "estados": {
+    "200": 3000
+  },
+  "esperadas": 3000,
+  "porcentaje": 100.0,
+  "rps": 5.0,
+  "p95_p99_ms": [
+    16,
+    21
+  ],
+  "primera": "2026-12-13T04:49:02.887181821Z",
+  "ultima": "2026-12-13T04:59:02.688646156Z"
+}

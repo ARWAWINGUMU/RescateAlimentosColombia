@@ -55,3 +55,11 @@ Objetivo propuesto en Docker Compose con FastAPI y PostgreSQL, API con 2 vCPU y 
 Objetivo propuesto de disponibilidad mensual de 99,5 %, medido con sondas HTTP cada minuto sobre el flujo de reserva en un lote de prueba. Se contabilizan como fallidas las sondas ausentes o con respuesta inesperada. Ante pérdida de PostgreSQL, responder 503 en hasta 2 s y recuperar el servicio en hasta 60 s desde el restablecimiento de la BD. Verificar atomicidad e idempotencia en Docker Compose.
 
 **Criterios de aceptación:** «Recuperación ante caída de persistencia» (`ESC-RES-16`); «Disponibilidad mensual de reservas» (`ESC-RES-17`).
+
+## RF-RES-06 — Mis reservas
+
+**Prioridad:** MVP E3. **Reglas:** RN-01, RN-08.
+
+La receptora verificada consulta únicamente las reservas de la organización activa, con autorización IAM RESERVAR. La consulta admite estado opcional, páginas desde 1 y tamaños de 1 a 100 (20 por defecto). Orden descendente por vencimiento y luego identificador. Se devuelve el estado almacenado sin ejecutar transiciones. La respuesta no expone código ni huella. La lectura usa el permiso existente de reserva. La política de consulta para organizaciones suspendidas queda por acordar con IAM, sin cambiar el permiso de confirmar entregas previas.
+
+**Criterio:** «Listado de reservas propias» (ESC-RES-19).

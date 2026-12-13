@@ -5,7 +5,7 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import DataError, OperationalError
 
 from rescate.shared.api import instalar_http_comun
 from rescate.shared.errores import (
@@ -40,6 +40,13 @@ def cliente() -> TestClient:
     @app.get("/error/{tipo}")
     def lanzar(tipo: str):
         raise errores[tipo]
+
+    @app.get("/texto/{estado}")
+    def texto(estado: str):
+        class ErrorTexto(Exception):
+            sqlstate = estado
+
+        raise DataError("consulta privada", {}, ErrorTexto("detalle privado"))
 
     @app.get("/bd")
     def bd():
@@ -146,3 +153,11 @@ def test_formato_json_incluye_extras_y_request_id():
     assert datos["mensaje"] == "suceso"
     assert datos["requestId"] == "rid-2"
     assert datos["loteId"] == "L9"
+
+
+@pytest.mark.parametrize("estado,codigo", [("22001", 422), ("22021", 422), ("22012", 500)])
+def test_error_de_texto_no_expone_detalles(cliente, estado, codigo):
+    r = cliente.get("/texto/" + estado)
+    assert r.status_code == codigo
+    assert "privad" not in r.text
+    assert r.json()["requestId"] == r.headers["X-Request-ID"]

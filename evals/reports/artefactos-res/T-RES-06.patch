@@ -1,0 +1,61 @@
+diff --git a/src/rescate/reservations_logistics/application/service.py b/src/rescate/reservations_logistics/application/service.py
+index 03d1ab4..9e24e3a 100644
+--- a/src/rescate/reservations_logistics/application/service.py
++++ b/src/rescate/reservations_logistics/application/service.py
+@@ -38,18 +38,19 @@ class Transaccion(Protocol):
+     def emitir(self, evento: EventoDominio) -> None: ...
+ 
+ 
++def _decimal_canonico(valor: Decimal) -> str:
++    if not valor.is_finite():
++        raise DatosInvalidos("cantidad_invalida")
++    if valor == 0:
++        return "0"
++    signo, digitos, exponente = valor.as_tuple()
++    cifras = "".join(map(str, digitos))
++    significativas = cifras.rstrip("0")
++    return f"{signo}:{significativas}:{exponente + len(cifras) - len(significativas)}"
++
++
+ def _huella_solicitud(solicitud):
+-    def decimal(valor):
+-        if not valor.is_finite():
+-            raise DatosInvalidos("cantidad_invalida")
+-        if valor == 0:
+-            return "0"
+-        signo, digitos, exponente = valor.as_tuple()
+-        cifras = "".join(map(str, digitos))
+-        significativas = cifras.rstrip("0")
+-        return f"{signo}:{significativas}:{exponente + len(cifras) - len(significativas)}"
+-
+-    forma = json.dumps(solicitud, default=decimal, separators=(",", ":"))
++    forma = json.dumps(solicitud, default=_decimal_canonico, separators=(",", ":"))
+     return sha256(forma.encode()).hexdigest()
+ 
+ 
+diff --git a/tests/reservations_logistics/test_service.py b/tests/reservations_logistics/test_service.py
+index 6ffe7f3..366bc8e 100644
+--- a/tests/reservations_logistics/test_service.py
++++ b/tests/reservations_logistics/test_service.py
+@@ -10,6 +10,8 @@ import pytest
+ from rescate.reservations_logistics.application.service import (
+     Asignacion,
+     ServicioReservas,
++    _decimal_canonico,
++    _huella_solicitud,
+ )
+ from rescate.shared.contratos.autorizacion import Actor, Perfil
+ from rescate.shared.errores import Conflicto, ErrorNegocio
+@@ -389,3 +391,12 @@ def test_recogida_si_la_ventana_abre_dos_horas_despues(sistema):
+     db.ahora = inicio
+     recogida = service.recoger(DONANTE, "g", reserva.id, codigo, D(6), True)
+     assert recogida.estado == "recogida"
++
++
++def test_decimal_canonico_y_huella():
++    assert _decimal_canonico(D("-0.00")) == "0"
++    assert _decimal_canonico(D("-120.00")) == "1:12:1"
++    assert _huella_solicitud([D("1.20")]) == _huella_solicitud([D("12e-1")])
++    assert _huella_solicitud([D("1.20")]) != _huella_solicitud([D("1.21")])
++    with pytest.raises(ErrorNegocio):
++        _decimal_canonico(D("NaN"))

@@ -12,7 +12,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import DBAPIError, OperationalError
+from sqlalchemy.exc import DataError, DBAPIError, OperationalError
 from sqlalchemy.exc import TimeoutError as TimeoutPool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -123,6 +123,16 @@ async def _error_http(_: Request, error: StarletteHTTPException) -> JSONResponse
 
 
 async def _error_base_datos(_: Request, error: Exception) -> JSONResponse:
+    # Solo longitud y codificacion de texto. Otros DataError pueden ser fallos internos.
+    if (
+        isinstance(error, DataError)
+        and not error.connection_invalidated
+        and getattr(error.orig, "sqlstate", None) in {"22001", "22021"}
+    ):
+        return JSONResponse(
+            cuerpo_error("datos_invalidos", "Texto fuera de longitud o codificación permitida"),
+            status_code=422,
+        )
     if isinstance(error, DBAPIError) and not isinstance(error, OperationalError):
         if not error.connection_invalidated:
             raise error

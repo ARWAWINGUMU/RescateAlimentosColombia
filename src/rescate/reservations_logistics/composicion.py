@@ -17,6 +17,7 @@ log = logging.getLogger(__name__)
 _INTERVALO_EXPIRACION_S = 60
 
 _ACCIONES = {
+    "listar": Accion.RESERVAR,
     "crear": Accion.RESERVAR,
     "cancelar": Accion.RESERVAR,
     "recoger": Accion.REGISTRAR_RECOGIDA,

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from rescate.identity_access.application.identidad import ServicioIdentidad
 from rescate.shared.errores import NoAutenticado
+from rescate.shared.textos import CorreoSesion, TextoLinea
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -23,8 +24,8 @@ RESPUESTAS_ERROR = {estado: {"model": ErrorRespuesta} for estado in (401, 403, 4
 
 class Registro(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    correo: str = Field(min_length=1)
-    nombre: str = Field(min_length=1)
+    correo: TextoLinea
+    nombre: TextoLinea
     contrasena: str = Field(
         min_length=1, max_length=1024, repr=False, json_schema_extra={"writeOnly": True}
     )
@@ -32,7 +33,7 @@ class Registro(BaseModel):
 
 class Credenciales(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    correo: str
+    correo: CorreoSesion
     contrasena: str = Field(max_length=1024, repr=False, json_schema_extra={"writeOnly": True})
 
 

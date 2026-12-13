@@ -30,6 +30,7 @@ from rescate.donations_inventory.domain.aviso import Aviso
 from rescate.donations_inventory.domain.donacion import MUNICIPIOS
 from rescate.donations_inventory.domain.lote import DatosLote, Lote, VentanaRecogida
 from rescate.shared.contratos.autorizacion import Actor
+from rescate.shared.textos import PATRON_LINEA, TextoLinea
 
 Municipio = Literal[MUNICIPIOS]  # type: ignore[valid-type]
 
@@ -40,16 +41,16 @@ class VentanaEntrada(BaseModel):
 
 
 class LoteEntrada(BaseModel):
-    alimento: str = Field(min_length=1)
-    categoria: str = Field(min_length=1)
+    alimento: TextoLinea
+    categoria: TextoLinea
     cantidad: Decimal
-    unidad: str = Field(min_length=1)
+    unidad: TextoLinea
     pesoUnitarioKg: Decimal
     fechaLimite: date
     tipoFecha: Literal["vencimiento", "duracionMinima", "estimada"]
     plazoAprovechamiento: AwareDatetime
     ventanaRecogida: VentanaEntrada
-    conservacion: str = Field(min_length=1)
+    conservacion: TextoLinea
     declaracionAptitud: bool = False
 
     def a_dominio(self) -> DatosLote:
@@ -69,7 +70,7 @@ class LoteEntrada(BaseModel):
 
 
 class PuntoRecogidaEntrada(BaseModel):
-    direccion: str = Field(min_length=1)
+    direccion: TextoLinea
     municipio: Municipio
 
 
@@ -186,7 +187,9 @@ def crear_router(
     def publicar(
         entrada: DonacionEntrada,
         actor: Actor = actor_dep,
-        clave: str = Header(alias="Idempotency-Key", min_length=1),
+        clave: str = Header(
+            alias="Idempotency-Key", min_length=1, max_length=255, pattern=PATRON_LINEA
+        ),
     ):
         solicitud = SolicitudDonacion(
             entrada.puntoRecogida.direccion,

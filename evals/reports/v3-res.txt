@@ -1,0 +1,19 @@
+19d098d + prueba V3
+tests/reservations_logistics/test_integridad_v3.py::test_integridad_reintentos_res PASSED [ 14%]
+tests/reservations_logistics/test_service.py::test_autorizacion_precede_al_compromiso PASSED [ 28%]
+tests/reservations_logistics/test_service.py::test_solo_las_organizaciones_titulares_pueden_recoger_y_confirmar PASSED [ 42%]
+tests/reservations_logistics/test_service.py::test_codigo_de_otra_reserva_no_modifica_ninguna PASSED [ 57%]
+tests/reservations_logistics/test_service.py::test_concurrencia_no_sobrevende PASSED [ 71%]
+tests/reservations_logistics/test_service.py::test_fallo_en_evento_de_recogida_permite_reintentar_sin_duplica_faltante PASSED [ 85%]
+tests/reservations_logistics/test_service.py::test_recogida_en_el_instante_de_expiracion_no_consume_inventario PASSED [100%]
+============================== 7 passed in 1.73s ==============================
+
+Worktree local
+tests/reservations_logistics/test_integridad_v3.py::test_integridad_reintentos_res PASSED [ 14%]
+tests/reservations_logistics/test_service.py::test_autorizacion_precede_al_compromiso PASSED [ 28%]
+tests/reservations_logistics/test_service.py::test_solo_las_organizaciones_titulares_pueden_recoger_y_confirmar PASSED [ 42%]
+tests/reservations_logistics/test_service.py::test_codigo_de_otra_reserva_no_modifica_ninguna PASSED [ 57%]
+tests/reservations_logistics/test_service.py::test_concurrencia_no_sobrevende PASSED [ 71%]
+tests/reservations_logistics/test_service.py::test_fallo_en_evento_de_recogida_permite_reintentar_sin_duplica_faltante PASSED [ 85%]
+tests/reservations_logistics/test_service.py::test_recogida_en_el_instante_de_expiracion_no_consume_inventario PASSED [100%]
+============================== 7 passed in 1.25s ==============================

@@ -1,0 +1,27 @@
+{
+  "adicionales": [
+    {
+      "estado": 503,
+      "segundos": 1.2685
+    },
+    {
+      "estado": 503,
+      "segundos": 1.2674
+    }
+  ],
+  "inicial": 201,
+  "corte_s": 30.0,
+  "durante": 503,
+  "respuesta_s": 1.2733,
+  "recuperacion_s": 0.453,
+  "reintentos": [
+    200,
+    200
+  ],
+  "misma_reserva": true,
+  "asignaciones_y_cantidad": "1|1",
+  "lote": "nfr-14",
+  "autenticacion": "iam",
+  "dns": "Compose sin dns_opt",
+  "limite_apertura_s": 1.25
+}
