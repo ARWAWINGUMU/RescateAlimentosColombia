@@ -57,12 +57,22 @@ class SolicitudPrevalidacion(BaseModel):
     imagen: ImagenEtiqueta | None = None
 
 
+class CitaRespuesta(BaseModel):
+    fragmentoId: str
+    norma: str
+    seccion: str
+    url: str
+
+
 class HallazgoRespuesta(BaseModel):
     codigo: str
     origen: str
     severidad: str
     mensaje: str
     regla: str | None
+    # Fragmentos del corpus normativo que sustentan el hallazgo (I-PRE-3). Todo hallazgo
+    # normativo de la IA trae al menos uno; los de reglas, el de su norma si la hay.
+    citas: list[CitaRespuesta] = []
 
 
 class DatosExtraidosRespuesta(BaseModel):
