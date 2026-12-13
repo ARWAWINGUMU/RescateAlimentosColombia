@@ -67,3 +67,22 @@ antes del envío en ambas fases, para impedir solicitudes adicionales.
 En un Compose de ensayo con IAM, usar la imagen reconstruida con el cambio de shared/bd.py, sin dns_opt y con un lote sintético libre (nfr-14 en rep13). Desde la red de prueba iniciar sesión y reservar una unidad. Conservar el ID para el contraste, simulando que el cliente perdió la respuesta. Detener solo la BD de ensayo durante 30 s. Cronometrar tres POST consecutivos con el mismo cuerpo, sesión, organización y clave. Reiniciar la BD y reintentar hasta 60 s. Confirmar dos respuestas 200 con el mismo ID y verificar count(*) y sum(cantidad) en don.asignacion para ese lote. Ver [resultado](../reports/rep13/recuperacion-corregida.json).
 
 La espera de apertura se limita a 1,25 s o al valor configurado si es inferior. El controlador puede terminar en segundo plano. Se permiten 20 aperturas concurrentes por proceso y se cierran las conexiones tardías. El límite no cubre la espera en el pool, consultas lentas ni el tiempo total de cualquier solicitud. Las series k6 publicadas son anteriores al cambio.
+
+## Piloto de disponibilidad y control HTTP
+
+Usar solo la instancia de ensayo con los usuarios de iam.sql y lotes nfr-19 y nfr-24 vigentes. Ejecutar dentro del contenedor API con el montaje de compose.yml. No mezclar con la instancia de k6.
+
+~~~text
+docker exec rep13-api-1 python /sonda/control_res.py
+docker exec rep13-api-1 python /sonda/sonda_res.py 70
+~~~
+
+Guardar la salida de la segunda orden en JSONL UTF-8. Cada minuto UTC se inicia sesión, se reserva una unidad de nfr-19 y se cancela con otra clave. Cuenta como éxito si se recibe 201 en estado activo y 200 al cancelar la misma reserva. El reloj del cliente asigna una clave por minuto. Reiniciar en el mismo minuto puede devolver un 200 de repetición. Las credenciales son sintéticas y la salida omite tokens e identificadores. Renovar los lotes de ensayo antes de su vencimiento para una observación prolongada.
+
+Para el corte e1df55b se usó final13 con una base nueva, ambos puertos sin publicar, API instrumentada desde el arranque y las siete series consecutivas en el orden de ejecutar.py. El piloto en rep13 y la BD de integración compartieron el host. Cada servicio de la carga tuvo 2 vCPU y 2 GiB. El directorio de entrada contiene los siete resúmenes y las muestras k6 en raw/. La salida debe ser nueva.
+
+~~~text
+python -m evals.nfr.corte .venv/final13 .venv/sondas13.jsonl evals/reports/final13
+~~~
+
+El piloto informa minutos observados, ausentes, fallidos y correctos. Solo disponibilidad.consolidar permite calcular el indicador de un mes calendario cerrado en Colombia.

@@ -58,3 +58,7 @@ Codex generó y ejecutó [cuatro pruebas](../../tests/security/test_res_iam.py) 
 | Misma clave con cantidad diferente | 409 | 409 |
 
 Todos conservaron el inventario previo al rechazo. Son controles preexistentes. FastAPI TestClient ejecutó la ruta y autenticación IAM en proceso con sesiones emitidas por el servicio y persistencia en memoria. Esta comparación no cubre el transporte de red, PostgreSQL ni el ciclo completo de recogida.
+
+## Control HTTP persistente sobre e1df55b
+
+[Resultados](../../evals/reports/seguridad-res/http-postgres-e1df55b.json) de [control_res.py](../../evals/nfr/control_res.py) sobre la API local de rep13, con IAM y PostgreSQL. La API devolvió 401 sin sesión, 422 con cantidad cero y 409 al cambiar la cantidad bajo la misma clave. La creación respondió 201 y el reintento 200 con el mismo identificador sin volver a exponer el código. Tras cancelar, la consulta de don.lote confirmó 100 unidades disponibles y cero comprometidas. don.asignacion pasó de cero a un registro histórico para nfr-24. Los otros controles de sesión revocada y membresía conservan su alcance en memoria.

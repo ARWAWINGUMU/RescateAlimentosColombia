@@ -99,3 +99,6 @@ José pidió contrastar los comentarios de David. Codex añadió una tarea de re
 
 ### E3 - Corrección de ESC-RES-16
 José solicitó solucionar la demora observada por David. Codex acotó la apertura de conexiones en el motor compartido y verificó el cierre de conexiones tardías, la recuperación del cupo, el corte local y las 43 pruebas de integración.
+
+### E3 · Verificación posterior al cambio de conexión
+José pidió avanzar con las tareas independientes de Kelly. Codex preparó la sonda local, el control HTTP con PostgreSQL, la auditoría de siete series y el adaptador opcional del juez. El cliente de prueba no genera dictámenes reales.

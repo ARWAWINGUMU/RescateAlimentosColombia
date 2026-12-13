@@ -100,3 +100,27 @@ print(json.dumps(dict(id=entrada["tarea"]["id"], evaluador="Gemini",
     juez.write_text("print('{}')", encoding="utf8")
     with pytest.raises(ValueError, match="incompatible"):
         evaluar_juez(args, {"id": "demo"}, b"cambio", tmp_path)
+
+
+def test_adaptador_gemini_local():
+    from types import SimpleNamespace
+
+    from evals.juez_gemini import evaluar
+
+    datos = dict(tarea={"id": "demo"}, parche="texto", rubrica="criterios")
+    salida = dict.fromkeys(CAMPOS, 4)
+    salida.update(motivo="Prueba local", id="otro")
+
+    def generar(**kwargs):
+        assert kwargs["model"] == "simulado"
+        assert "criterios" in kwargs["config"].system_instruction
+        assert json.loads(kwargs["contents"])["parche"] == "texto"
+        return SimpleNamespace(text=json.dumps(salida))
+
+    cliente = SimpleNamespace(models=SimpleNamespace(generate_content=generar))
+    assert evaluar(cliente, "simulado", datos)["id"] == "demo"
+    salida[CAMPOS[0]] = True
+    with pytest.raises(ValueError):
+        evaluar(cliente, "simulado", datos)
+    with pytest.raises(ValueError):
+        evaluar(cliente, "simulado", dict(datos, rubrica=""))

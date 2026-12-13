@@ -36,3 +36,13 @@ que el proveedor no reportó el importe. En reproducción no se infiere el model
 Usar dataset/tareas-<ctx>.jsonl y reports/artefactos-<ctx>/ con iam, don, res o cum en minúsculas. Cada línea requiere id T-CTX-NN, tipo, prompt, archivos_permitidos, criterios_aceptacion y pytest_nodes. El pipeline produce dataset/tareas.jsonl en la salida de cada ejecución. Para reproducir la cobertura de 19d098d usar coverage==7.8.2. Con 7.18.0 cambió el denominador de 1.455 a 1.405 líneas y la comparación marcó una regresión en IAM.
 
 El juez admite también un archivo .py ejecutado con el intérprete del pipeline. La prueba test_contrato_juez_sin_proveedor usa un doble sin red y no genera calificaciones reales. Para el corte final conservar dataset, parches, reportes por tarea y cobertura, revisiones emparejadas, consolidado y mediciones citadas. Mantener pilotos y reproducciones en el historial hasta acordar el archivo de evidencias.
+
+## Adaptador opcional de Gemini
+
+Una vez acordados el modelo y la rúbrica, definir GEMINI_JUEZ_MODELO y GEMINI_API_KEY en el entorno local. Mantener la clave fuera de Git. El siguiente comando envía al proveedor la tarea, su parche y la rúbrica. Revisar esos tres insumos antes de ejecutarlo. El archivo de rúbrica lo aporta el equipo.
+
+~~~text
+uv run --locked --with coverage==7.8.2 python -m evals.pipeline --reproducir --base 43899c6 --tarea T-RES-06 --salida .venv/juez-res06 --cobertura evals/reports/cobertura-base-19d098d.json --juez evals/juez_gemini.py --rubrica RUTA_RUBRICA
+~~~
+
+La prueba con cliente simulado valida formato y rechazo de notas inválidas. La aprobación conjunta sigue pendiente hasta obtener respuestas reales. El adaptador no calcula el coste ni sustituye la revisión humana.
