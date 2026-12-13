@@ -1,0 +1,48 @@
+diff --git a/tests/compliance_traceability/test_reglas.py b/tests/compliance_traceability/test_reglas.py
+index f85d170..96c1ae3 100644
+--- a/tests/compliance_traceability/test_reglas.py
++++ b/tests/compliance_traceability/test_reglas.py
+@@ -8,6 +8,7 @@ import pytest
+ 
+ from rescate.compliance_traceability.domain.auditoria import (
+     HUELLA_GENESIS,
++    Integridad,
+     calcular_huella,
+     contenido_canonico,
+     registro_de_evento,
+@@ -193,3 +194,35 @@ def test_verificar_cadena_detecta_alteracion_y_borrado():
+ 
+     sin_r2 = verificar_cadena([r1, r3])
+     assert (sin_r2.integra, sin_r2.primer_registro_roto) == (False, 3)
++
++
++def cadena_de_tres():
++    r1 = registro_de_evento(evento(), AHORA, HUELLA_GENESIS).con_secuencia(1)
++    r2 = registro_de_evento(evento("ReservaCancelada"), AHORA, r1.huella).con_secuencia(2)
++    r3 = registro_de_evento(evento("ReservaExpirada"), AHORA, r2.huella).con_secuencia(3)
++    return r1, r2, r3
++
++
++def test_verificar_cadena_vacia_es_integra():
++    assert verificar_cadena([]) == Integridad(True, None, 0)
++
++
++def test_verificar_cadena_con_el_primer_registro_alterado():
++    r1, r2, r3 = cadena_de_tres()
++    alterado = replace(r1, datos={**r1.datos, "cantidadReservada": "999"})
++    assert verificar_cadena([alterado, r2, r3]) == Integridad(False, 1, 0)
++
++
++def test_verificar_cadena_detecta_registros_reordenados():
++    r1, r2, r3 = cadena_de_tres()
++    assert verificar_cadena([r1, r3, r2]) == Integridad(False, 3, 1)
++
++
++def test_verificar_cadena_rechaza_un_registro_resellado_desde_la_genesis():
++    """Un registro falso con huella propia coherente no engaña: su anterior no encadena."""
++    r1, _, r3 = cadena_de_tres()
++    falso = registro_de_evento(
++        evento("ReservaCancelada", cantidadReservada=Decimal("999")), AHORA, HUELLA_GENESIS
++    ).con_secuencia(2)
++    assert falso.huella == calcular_huella(HUELLA_GENESIS, falso.contenido())
++    assert verificar_cadena([r1, falso, r3]) == Integridad(False, 2, 1)
