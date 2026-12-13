@@ -1,0 +1,23 @@
+diff --git a/tests/reservations_logistics/test_service.py b/tests/reservations_logistics/test_service.py
+index 6ffe7f3..a78f2ed 100644
+--- a/tests/reservations_logistics/test_service.py
++++ b/tests/reservations_logistics/test_service.py
+@@ -389,3 +389,18 @@ def test_recogida_si_la_ventana_abre_dos_horas_despues(sistema):
+     db.ahora = inicio
+     recogida = service.recoger(DONANTE, "g", reserva.id, codigo, D(6), True)
+     assert recogida.estado == "recogida"
++
++
++def test_cancelacion_en_el_instante_de_vencimiento_conserva_saldo(sistema):
++    db, servicio = sistema
++    reserva, _ = servicio.crear(RECEPTORA, "r", "lote", D(6))
++    db.ahora = reserva.vence
++
++    with pytest.raises(Conflicto, match="^reserva_no_activa$"):
++        servicio.cancelar(RECEPTORA, "c", reserva.id)
++
++    assert db.saldo == D(34)
++    assert db.reservas[reserva.id] == reserva
++    assert [evento["tipo"] for evento in db.eventos] == ["ReservaCreada"]
++    assert servicio.expirar(reserva.id).estado == "expirada"
++    assert db.saldo == D(40)

@@ -1,0 +1,22 @@
+{
+  "entorno": "rep13, HTTP local, IAM y PostgreSQL, aplicación e1df55b",
+  "lote": "nfr-24",
+  "sin_sesion": 401,
+  "cantidad_cero": 422,
+  "creacion": 201,
+  "repeticion": 200,
+  "misma_reserva": true,
+  "omite_codigo": true,
+  "conflicto": 409,
+  "cancelacion": 200,
+  "antes": {
+    "disponible": 100,
+    "comprometida": 0,
+    "asignaciones": 0
+  },
+  "despues": {
+    "disponible": 100,
+    "comprometida": 0,
+    "asignaciones": 1
+  }
+}

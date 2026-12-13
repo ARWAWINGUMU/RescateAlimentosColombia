@@ -1,0 +1,13 @@
+{
+  "inicial": 201,
+  "corte_s": 30.0,
+  "durante": 503,
+  "respuesta_s": 3.9732,
+  "recuperacion_s": 0.5,
+  "reintentos": [
+    200,
+    200
+  ],
+  "misma_reserva": true,
+  "asignaciones_y_cantidad": "1|1"
+}

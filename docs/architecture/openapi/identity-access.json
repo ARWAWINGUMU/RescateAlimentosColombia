@@ -1138,7 +1138,9 @@
           "versionAvisoAceptada": {
             "type": "string",
             "minLength": 1,
-            "title": "Versionavisoaceptada"
+            "title": "Versionavisoaceptada",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "novedad": {
             "anyOf": [
@@ -1169,17 +1171,23 @@
           "nombre": {
             "type": "string",
             "minLength": 1,
-            "title": "Nombre"
+            "title": "Nombre",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "municipio": {
             "type": "string",
             "minLength": 1,
-            "title": "Municipio"
+            "title": "Municipio",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "contacto": {
             "type": "string",
             "minLength": 1,
-            "title": "Contacto"
+            "title": "Contacto",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           }
         },
         "additionalProperties": false,
@@ -1196,6 +1204,8 @@
         "properties": {
           "loteId": {
             "type": "string",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$",
             "minLength": 1,
             "title": "Loteid"
           },
@@ -1223,7 +1233,9 @@
         "properties": {
           "correo": {
             "type": "string",
-            "title": "Correo"
+            "title": "Correo",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]*$"
           },
           "contrasena": {
             "type": "string",
@@ -1265,7 +1277,9 @@
           "motivo": {
             "type": "string",
             "minLength": 1,
-            "title": "Motivo"
+            "title": "Motivo",
+            "maxLength": 2048,
+            "pattern": "^[^\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F-\\x9F]+$"
           },
           "evidenciaIds": {
             "items": {
@@ -1357,17 +1371,23 @@
           "referencia": {
             "type": "string",
             "minLength": 1,
-            "title": "Referencia"
+            "title": "Referencia",
+            "maxLength": 2048,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "tipo": {
             "type": "string",
             "minLength": 1,
-            "title": "Tipo"
+            "title": "Tipo",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "emisor": {
             "type": "string",
             "minLength": 1,
-            "title": "Emisor"
+            "title": "Emisor",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "fechaEmision": {
             "type": "string",
@@ -1524,12 +1544,16 @@
           "tipo": {
             "type": "string",
             "minLength": 1,
-            "title": "Tipo"
+            "title": "Tipo",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "descripcion": {
             "type": "string",
             "minLength": 1,
-            "title": "Descripcion"
+            "title": "Descripcion",
+            "maxLength": 2048,
+            "pattern": "^[^\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F-\\x9F]+$"
           }
         },
         "type": "object",
@@ -1625,7 +1649,9 @@
           "codigo": {
             "type": "string",
             "minLength": 1,
-            "title": "Codigo"
+            "title": "Codigo",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "cantidadEntregada": {
             "anyOf": [
@@ -1658,10 +1684,14 @@
           "correo": {
             "type": "string",
             "minLength": 1,
-            "title": "Correo"
+            "title": "Correo",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "nombre": {
             "type": "string",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$",
             "minLength": 1,
             "title": "Nombre"
           },
@@ -1697,7 +1727,9 @@
           "motivo": {
             "type": "string",
             "minLength": 1,
-            "title": "Motivo"
+            "title": "Motivo",
+            "maxLength": 2048,
+            "pattern": "^[^\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F-\\x9F]+$"
           },
           "evidenciaIds": {
             "items": {
@@ -1912,7 +1944,9 @@
           "nombre": {
             "type": "string",
             "minLength": 1,
-            "title": "Nombre"
+            "title": "Nombre",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "perfil": {
             "$ref": "#/components/schemas/PerfilOrganizacion"
@@ -1920,22 +1954,30 @@
           "identificacionTipo": {
             "type": "string",
             "minLength": 1,
-            "title": "Identificaciontipo"
+            "title": "Identificaciontipo",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "identificacionValor": {
             "type": "string",
             "minLength": 1,
-            "title": "Identificacionvalor"
+            "title": "Identificacionvalor",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "municipio": {
             "type": "string",
             "minLength": 1,
-            "title": "Municipio"
+            "title": "Municipio",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "contacto": {
             "type": "string",
             "minLength": 1,
-            "title": "Contacto"
+            "title": "Contacto",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           }
         },
         "additionalProperties": false,
@@ -1960,7 +2002,9 @@
           "motivo": {
             "type": "string",
             "minLength": 1,
-            "title": "Motivo"
+            "title": "Motivo",
+            "maxLength": 2048,
+            "pattern": "^[^\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F-\\x9F]+$"
           }
         },
         "additionalProperties": false,

@@ -1,0 +1,11 @@
+877ac13 | Codex | FastAPI TestClient | IAM | memoria
+71d2860720e036c9ef9cc979a041087c8ac0c9ab83a61e5360d99fd6c502392c
+============================= test session starts =============================
+collecting ... collected 4 items
+
+tests/security/test_res_iam.py::test_rechazo_sin_efectos[sesion_cerrada-401] PASSED [ 25%]
+tests/security/test_res_iam.py::test_rechazo_sin_efectos[sin_membresia-403] PASSED [ 50%]
+tests/security/test_res_iam.py::test_rechazo_sin_efectos[cantidad-422] PASSED [ 75%]
+tests/security/test_res_iam.py::test_rechazo_sin_efectos[conflicto-409] PASSED [100%]
+
+============================== 4 passed in 2.69s ==============================

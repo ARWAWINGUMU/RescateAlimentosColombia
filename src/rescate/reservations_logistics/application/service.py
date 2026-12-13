@@ -24,6 +24,9 @@ log = logging.getLogger(__name__)
 class Transaccion(Protocol):
     """Bloquea las lecturas de escritura hasta salir del contexto transaccional."""
 
+    def listar(
+        self, receptora: str, estado: str | None, inicio: int, limite: int
+    ) -> tuple[list[Reserva], int]: ...
     def leer_reserva(self, reserva_id: str) -> Reserva: ...
     def guardar(self, reserva: Reserva) -> None: ...
     def leer_reintento(self, alcance: tuple[str, str, str]) -> tuple | None: ...
@@ -86,6 +89,11 @@ class ServicioReservas:
     def _exigir_autorizacion(self, actor, operacion, referencia, **contexto):
         if not self.autorizado(actor, operacion, referencia, **contexto):
             raise NoAutorizado("actor_no_habilitado")
+
+    def listar(self, actor: Actor, estado, pagina: int, tamano: int):
+        self._exigir_autorizacion(actor, "listar", actor.organizacion_id)
+        with self.transaccion() as tx:
+            return tx.listar(actor.organizacion_id, estado, (pagina - 1) * tamano, tamano)
 
     def _operar(self, actor, operacion, clave, solicitud, cambio, *, emite_codigo=False):
         if not clave:

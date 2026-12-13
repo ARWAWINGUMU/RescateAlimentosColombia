@@ -1,0 +1,21 @@
+{
+  "caso": "eventos",
+  "previo_s": 60,
+  "medicion_s": 600,
+  "objetivo": 30000,
+  "iniciadas": 30000,
+  "recibidas": 30000,
+  "omitidas": 0,
+  "estados": {
+    "200": 30000
+  },
+  "esperadas": 30000,
+  "porcentaje": 100.0,
+  "rps": 50.0,
+  "p95_p99_ms": [
+    10,
+    13
+  ],
+  "primera": "2026-12-13T11:46:11.243905291Z",
+  "ultima": "2026-12-13T11:56:11.224674333Z"
+}

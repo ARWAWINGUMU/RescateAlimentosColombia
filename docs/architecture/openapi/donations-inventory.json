@@ -344,7 +344,9 @@
         "required": true,
         "schema": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
         },
         "description": "Acotada a la organización autenticada y al tipo de operación."
       },
@@ -380,7 +382,9 @@
         "properties": {
           "direccion": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "municipio": {
             "type": "string",
@@ -427,12 +431,16 @@
         "properties": {
           "alimento": {
             "type": "string",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$",
             "minLength": 1
           },
           "categoria": {
             "type": "string",
             "minLength": 1,
-            "description": "Código de categoría. Uno fuera de CAT-01..CAT-06 deja el lote en Borrador (categoria_no_admitida)."
+            "description": "Código de categoría. Uno fuera de CAT-01..CAT-06 deja el lote en Borrador (categoria_no_admitida).",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "cantidad": {
             "type": "string",
@@ -441,7 +449,9 @@
           "unidad": {
             "type": "string",
             "minLength": 1,
-            "description": "Admitidas: unidad, kg, litro, paquete. Otra deja el lote en Borrador (unidad_no_admitida)."
+            "description": "Admitidas: unidad, kg, litro, paquete. Otra deja el lote en Borrador (unidad_no_admitida).",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "pesoUnitarioKg": {
             "type": "string",
@@ -468,7 +478,9 @@
           },
           "conservacion": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$"
           },
           "declaracionAptitud": {
             "type": "boolean",

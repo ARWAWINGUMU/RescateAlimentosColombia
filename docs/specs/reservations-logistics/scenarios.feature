@@ -108,3 +108,10 @@ Característica: Reservas y logística de recogida directa
     Dado una recogida de 6 unidades y el aviso de responsabilidad vigente visible
     Cuando la receptora intenta confirmar las 6 unidades sin aceptar el aviso
     Entonces se rechaza la confirmación, la reserva permanece recogida y no se emite RecepcionConfirmada
+
+  @RF-RES-06 @RN-01 @RN-08 @ESC-RES-19
+  Escenario: Listado de reservas propias
+    Dado que una receptora verificada tiene dos reservas activas y otra tiene una
+    Cuando la primera consulta sus reservas activas de una en una por página
+    Entonces obtiene dos reservas distintas y un total de dos sin códigos ni huellas
+    Y la tercera página no contiene reservas

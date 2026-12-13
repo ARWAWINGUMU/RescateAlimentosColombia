@@ -66,6 +66,36 @@ class TransaccionReservas:
         self.uow.al_revertir(revertir)
         registros[clave] = valor
 
+    def listar(self, receptora, estado, inicio, limite):
+        if self.sql is None:
+            filas = sorted(
+                (
+                    r
+                    for r in list(self.persistencia.reservas.values())
+                    if r.receptora == receptora and (estado is None or r.estado == estado)
+                ),
+                key=lambda r: (r.vence, r.id),
+                reverse=True,
+            )
+            return filas[inicio : inicio + limite], len(filas)
+        # Una sola instantánea también para páginas vacías.
+        fila = self.sql.execute(
+            text("""
+            WITH propias AS (
+                SELECT datos, vence_en, id FROM res.reserva
+                WHERE datos->>'receptora' = :receptora
+                  AND (CAST(:estado AS text) IS NULL OR estado = :estado)
+            ), pagina AS (
+                SELECT * FROM propias ORDER BY vence_en DESC, id DESC
+                LIMIT :limite OFFSET :inicio
+            )
+            SELECT (SELECT count(*) FROM propias) AS total,
+                   jsonb_agg(datos ORDER BY vence_en DESC, id DESC) AS elementos FROM pagina
+        """),
+            dict(receptora=receptora, estado=estado, inicio=inicio, limite=limite),
+        ).one()
+        return [_RESERVA.validate_python(d) for d in fila.elementos or []], fila.total
+
     def leer_reserva(self, reserva_id):
         if self.sql is None:
             reserva = self.persistencia.reservas.get(reserva_id)

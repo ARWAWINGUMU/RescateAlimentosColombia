@@ -1,0 +1,27 @@
+{
+  "aprobado": true,
+  "controles": {
+    "compilacion": {
+      "codigo_salida": 0
+    },
+    "lint": {
+      "codigo_salida": 0
+    },
+    "arquitectura": {
+      "codigo_salida": 0
+    },
+    "esquemas_openapi": {
+      "codigo_salida": 0
+    },
+    "contratos_api": {
+      "codigo_salida": 0
+    },
+    "pruebas_y_cobertura": {
+      "codigo_salida": 0
+    },
+    "aceptacion_1": {
+      "codigo_salida": 0,
+      "nodo": "tests/reservations_logistics/test_service.py::test_cancelacion_en_el_instante_de_vencimiento_conserva_saldo"
+    }
+  }
+}

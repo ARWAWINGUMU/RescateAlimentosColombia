@@ -1,0 +1,21 @@
+diff --git a/tests/reservations_logistics/test_service.py b/tests/reservations_logistics/test_service.py
+index 9c9fbea..0298d9b 100644
+--- a/tests/reservations_logistics/test_service.py
++++ b/tests/reservations_logistics/test_service.py
+@@ -389,3 +389,16 @@ def test_recogida_si_la_ventana_abre_dos_horas_despues(sistema):
+     db.ahora = inicio
+     recogida = service.recoger(DONANTE, "g", reserva.id, codigo, D(6), True)
+     assert recogida.estado == "recogida"
++
++
++def test_cancelacion_un_microsegundo_antes_del_vencimiento(sistema):
++    db, servicio = sistema
++    reserva, _ = servicio.crear(RECEPTORA, "reserva", "lote", D(6))
++    assert db.saldo == D(34)
++    db.ahora = reserva.vence - timedelta(microseconds=1)
++
++    cancelada = servicio.cancelar(RECEPTORA, "cancelacion", reserva.id)
++
++    assert cancelada.estado == "cancelada"
++    assert db.saldo == D(40)
++    assert [evento["tipo"] for evento in db.eventos] == ["ReservaCreada", "ReservaCancelada"]

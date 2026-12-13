@@ -6,3 +6,4 @@ RF-RES-04,RF,Recogida directa,RES,RN-05;RN-07;RN-08,ESC-RES-09;ESC-RES-10;ESC-RE
 RF-RES-05,RF,Confirmación de recepción,RES,RN-06;RN-07;RN-08;RN-11;RN-12,ESC-RES-12;ESC-RES-13;ESC-RES-14;ESC-RES-18,docs/specs/reservations-logistics/scenarios.feature,Jose,Especificado
 NFR-RES-01,NFR,Rendimiento de reservas,RES,RN-02,ESC-RES-15,docs/specs/reservations-logistics/scenarios.feature,Jose,Especificado
 NFR-RES-02,NFR,Disponibilidad y recuperación,RES,RN-02;RN-07;RN-08,ESC-RES-16;ESC-RES-17,docs/specs/reservations-logistics/scenarios.feature,Jose,Especificado
+RF-RES-06,RF,Listado de reservas propias,RES,RN-01;RN-08,ESC-RES-19,docs/specs/reservations-logistics/scenarios.feature,Jose,Implementado
