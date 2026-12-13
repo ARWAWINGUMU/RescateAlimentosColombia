@@ -1,0 +1,28 @@
+diff --git a/tests/reservations_logistics/test_service.py b/tests/reservations_logistics/test_service.py
+index 6ffe7f3..2a30efe 100644
+--- a/tests/reservations_logistics/test_service.py
++++ b/tests/reservations_logistics/test_service.py
+@@ -389,3 +389,23 @@ def test_recogida_si_la_ventana_abre_dos_horas_despues(sistema):
+     db.ahora = inicio
+     recogida = service.recoger(DONANTE, "g", reserva.id, codigo, D(6), True)
+     assert recogida.estado == "recogida"
++
++
++def test_emisor_de_codigo_vacio_revierte_y_permite_reintento(sistema, monkeypatch):
++    from rescate.shared.errores import NoDisponible
++
++    db, servicio = sistema
++    codigos = iter(("", "codigo-valido"))
++    monkeypatch.setattr(servicio, "emitir_codigo", lambda: next(codigos))
++
++    with pytest.raises(NoDisponible, match="^codigo_no_disponible$"):
++        servicio.crear(RECEPTORA, "r", "lote", D(6))
++
++    assert db.saldo == D(40)
++    assert db.reservas == db.reintentos == {}
++    assert db.eventos == []
++    reserva, codigo = servicio.crear(RECEPTORA, "r", "lote", D(6))
++    assert db.reservas == {reserva.id: reserva}
++    assert codigo == "codigo-valido"
++    assert db.saldo == D(34)
++    assert [evento["tipo"] for evento in db.eventos] == ["ReservaCreada"]

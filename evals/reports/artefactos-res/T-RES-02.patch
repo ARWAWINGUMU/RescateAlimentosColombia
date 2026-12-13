@@ -1,0 +1,25 @@
+diff --git a/tests/reservations_logistics/test_service.py b/tests/reservations_logistics/test_service.py
+index 6ffe7f3..fd6c3e2 100644
+--- a/tests/reservations_logistics/test_service.py
++++ b/tests/reservations_logistics/test_service.py
+@@ -389,3 +389,20 @@ def test_recogida_si_la_ventana_abre_dos_horas_despues(sistema):
+     db.ahora = inicio
+     recogida = service.recoger(DONANTE, "g", reserva.id, codigo, D(6), True)
+     assert recogida.estado == "recogida"
++
++
++def test_recepcion_con_novedad_incompleta_conserva_recogida(sistema):
++    from rescate.shared.errores import DatosInvalidos
++
++    db, servicio = sistema
++    reserva, codigo = servicio.crear(RECEPTORA, "r", "lote", D(8))
++    recogida = servicio.recoger(DONANTE, "g", reserva.id, codigo, D(6), True)
++    saldo = db.saldo
++
++    with pytest.raises(DatosInvalidos, match="^novedad_requerida$"):
++        servicio.confirmar(RECEPTORA, "f", reserva.id, D(5), D(0), "v1", ("faltante", " "))
++
++    assert db.reservas[reserva.id] == recogida
++    assert recogida.estado == "recogida"
++    assert db.saldo == saldo
++    assert [evento["tipo"] for evento in db.eventos] == ["ReservaCreada", "RecogidaRegistrada"]

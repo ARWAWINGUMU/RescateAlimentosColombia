@@ -1,0 +1,23 @@
+diff --git a/tests/reservations_logistics/test_service.py b/tests/reservations_logistics/test_service.py
+index 6ffe7f3..c04985c 100644
+--- a/tests/reservations_logistics/test_service.py
++++ b/tests/reservations_logistics/test_service.py
+@@ -389,3 +389,18 @@ def test_recogida_si_la_ventana_abre_dos_horas_despues(sistema):
+     db.ahora = inicio
+     recogida = service.recoger(DONANTE, "g", reserva.id, codigo, D(6), True)
+     assert recogida.estado == "recogida"
++
++
++def test_recepcion_igual_a_entrega_parcial_sin_novedad(sistema):
++    db, servicio = sistema
++    reserva, codigo = servicio.crear(RECEPTORA, "r", "lote", D(8))
++    servicio.recoger(DONANTE, "g", reserva.id, codigo, D(6), True)
++
++    cerrada = servicio.confirmar(RECEPTORA, "f", reserva.id, D(6), D(0), "v1")
++
++    evento = db.eventos[-1]
++    assert cerrada.estado == "cerrada"
++    assert evento["tipo"] == "RecepcionConfirmada"
++    assert evento["cantidadEntregada"] == evento["cantidadRecibida"] == D(6)
++    assert evento["novedades"] == []
++    assert db.faltante == D(2)
