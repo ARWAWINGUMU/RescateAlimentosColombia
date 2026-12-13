@@ -9,9 +9,9 @@ Modelo de dominio: `domain.md`. Escenarios: `scenarios.feature` (cada escenario 
 | ID | Requisito | Prioridad | Reglas | Escenarios |
 |---|---|---|---|---|
 | RF-CUM-01 | Registrar en auditoría las operaciones de los demás contextos | MVP | RN-07, RN-08 | ESC-CUM-01, 02 |
-| RF-CUM-02 | Consultar el historial auditable y verificar su integridad | MVP | RN-08 | ESC-CUM-03, 04 |
+| RF-CUM-02 | Consultar el historial auditable y verificar su integridad | MVP | RN-08 | ESC-CUM-03, 04, 32 |
 | RF-CUM-03 | Emitir el soporte de donación de cada entrega cerrada | MVP | RN-06, RN-07, RN-11, RN-12 | ESC-CUM-05, 06, 07, 19–29, 31 |
-| RF-CUM-04 | Prevalidar un lote con IA (GenAI + agente + RAG + MCP) | MVP | RN-03, RN-10, RN-12 | ESC-CUM-08, 09, 10 |
+| RF-CUM-04 | Prevalidar un lote con IA (GenAI + agente + RAG + MCP) | MVP | RN-03, RN-10, RN-12 | ESC-CUM-08, 09, 10, 33 |
 | RF-CUM-05 | Prevalidar con reglas deterministas cuando la IA no está disponible | MVP | RN-03, RN-09, RN-10 | ESC-CUM-11, 12, 30 |
 | RF-CUM-06 | Calcular indicadores simples de impacto | MVP | RN-11 | ESC-CUM-13 |
 | RF-CUM-07 | Anular y reemitir un soporte de donación | Posterior | RN-08, RN-11 | ESC-CUM-14 |
@@ -31,11 +31,11 @@ Modelo de dominio: `domain.md`. Escenarios: `scenarios.feature` (cada escenario 
 
 ### RF-CUM-02 — Consultar el historial auditable
 
-- **Enunciado:** el administrador debe poder consultar el historial completo de cualquier lote, reserva, entrega u organización; el donante y la receptora, solo el de las operaciones en que participan. La consulta debe indicar si la cadena de huellas está íntegra. Las consultas rechazadas por falta de permiso también se registran en auditoría.
+- **Enunciado:** el administrador debe poder consultar el historial completo de cualquier lote, reserva, entrega u organización; el donante y la receptora, solo el de las operaciones en que participan. La consulta debe indicar si la cadena de huellas está íntegra. Las consultas rechazadas por falta de permiso también se registran en auditoría. Un identificador mal formado (más de 128 caracteres o fuera de letras, dígitos y `._:-`) se rechaza como dato inválido y no entra en la cadena (E3, `docs/security/vector-cum.md`).
 - **Justificación:** el historial sirve de evidencia ante terceros solo si se puede comprobar que no se alteró (RN-08).
 - **Reglas:** RN-08.
 - **Prioridad:** MVP.
-- **Criterios de aceptación:** ESC-CUM-03, ESC-CUM-04.
+- **Criterios de aceptación:** ESC-CUM-03, ESC-CUM-04, ESC-CUM-32.
 
 ### RF-CUM-03 — Emitir el soporte de donación
 
@@ -51,11 +51,11 @@ Modelo de dominio: `domain.md`. Escenarios: `scenarios.feature` (cada escenario 
 
 ### RF-CUM-04 — Prevalidar un lote con IA
 
-- **Enunciado:** antes de publicar un lote, el donante debe poder solicitar una prevalidación. En modo `IA`, el sistema (a) ejecuta las reglas deterministas R-PRE-1..4, (b) extrae con GenAI los datos de la imagen de la etiqueta si se adjuntó, (c) compara los datos extraídos con los declarados, (d) recupera con RAG, dentro del propio contexto (puerto `RecuperadorNormativo` sobre pgvector), los fragmentos normativos pertinentes y (e) devuelve hallazgos, cada uno con su severidad; los hallazgos normativos de la IA citan al menos un fragmento recuperado o se descartan (I-PRE-3). Un agente del lado del servidor orquesta (b), (d) y (e) con un tiempo límite global. MCP es un canal de consulta de solo lectura para clientes externos, no el medio de recuperación del agente. El resultado nunca aprueba ni rechaza el lote.
+- **Enunciado:** antes de publicar un lote, el donante debe poder solicitar una prevalidación. En modo `IA`, el sistema (a) ejecuta las reglas deterministas R-PRE-1..4, (b) extrae con GenAI los datos de la imagen de la etiqueta si se adjuntó, (c) compara los datos extraídos con los declarados, (d) recupera con RAG, dentro del propio contexto (puerto `RecuperadorNormativo` sobre pgvector), los fragmentos normativos pertinentes y (e) devuelve hallazgos, cada uno con su severidad; los hallazgos normativos de la IA citan al menos un fragmento recuperado o se descartan (I-PRE-3). Un agente del lado del servidor orquesta (b), (d) y (e) con un tiempo límite global. MCP es un canal de consulta de solo lectura para clientes externos, no el medio de recuperación del agente. El resultado nunca aprueba ni rechaza el lote. Los textos declarados no admiten caracteres de control (la descripción y la conservación admiten saltos de línea) y tienen tope: categoría y unidad 20 caracteres, descripción 500, conservación 200 y `loteId` 128, con el formato de un identificador (E3, `docs/security/vector-cum.md`).
 - **Justificación:** el enunciado exige GenAI, agentes del lado del servidor, RAG y MCP en la solución; aquí ayudan a detectar errores de captura (p. ej., una fecha mal digitada) antes de publicar, sin delegar en la IA una decisión sanitaria (RN-12).
 - **Reglas:** RN-03, RN-10, RN-12.
 - **Prioridad:** MVP (especificación en E1; extracción en E2; RAG, agente y citas en E3, ver ADR-004 §3.1).
-- **Criterios de aceptación:** ESC-CUM-08, ESC-CUM-09, ESC-CUM-10.
+- **Criterios de aceptación:** ESC-CUM-08, ESC-CUM-09, ESC-CUM-10, ESC-CUM-33.
 
 ### RF-CUM-05 — Prevalidar con reglas cuando la IA no está disponible
 

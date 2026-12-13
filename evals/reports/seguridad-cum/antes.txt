@@ -1,0 +1,122 @@
+# Fase antes: imagen de la API construida desde 19d098d (develop al iniciar E3)
+# docker compose -p segcum, AUTENTICACION=iam, sin GEMINI_API_KEY; pruebas de tests/security en esta rama
+# Comando: uv run pytest tests/security -k cum -v --tb=short (rutas locales omitidas)
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- .venv/python
+rootdir: <raÃ­z del repositorio>
+configfile: pyproject.toml
+plugins: anyio-4.16.0, bdd-9.0.1
+collecting ... collected 35 items
+
+tests/security/test_cum_expediente.py::test_seg_cum_01_receptora_ajena_no_lee_el_expediente_y_el_intento_queda_auditado PASSED [  2%]
+tests/security/test_cum_expediente.py::test_seg_cum_02_otro_donante_no_lee_el_expediente_ni_suplantando_la_organizacion PASSED [  5%]
+tests/security/test_cum_expediente.py::test_seg_cum_03_un_participante_solo_ve_los_registros_en_que_participa PASSED [  8%]
+tests/security/test_cum_expediente.py::test_seg_cum_04_un_identificador_inexistente_no_revela_si_existe PASSED [ 11%]
+tests/security/test_cum_expediente.py::test_seg_cum_05_la_auditoria_no_admite_escritura_por_la_api PASSED [ 14%]
+tests/security/test_cum_expediente.py::test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[sql] PASSED [ 17%]
+tests/security/test_cum_expediente.py::test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[desmedido] FAILED [ 20%]
+tests/security/test_cum_expediente.py::test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[byte-nulo] FAILED [ 22%]
+tests/security/test_cum_expediente.py::test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[salto-de-linea] FAILED [ 25%]
+tests/security/test_cum_expediente.py::test_seg_cum_07_alterar_un_registro_en_la_base_se_detecta_y_se_senala PASSED [ 28%]
+tests/security/test_cum_expediente.py::test_seg_cum_08_reescribir_la_cadena_completa_desde_la_base_se_detecta XFAIL [ 31%]
+tests/security/test_cum_ia_inyeccion.py::test_seg_cum_16_una_salida_del_modelo_fuera_del_esquema_se_descarta[estado-aprobado] PASSED [ 34%]
+tests/security/test_cum_ia_inyeccion.py::test_seg_cum_16_una_salida_del_modelo_fuera_del_esquema_se_descarta[hallazgos-sin-cita] PASSED [ 37%]
+tests/security/test_cum_ia_inyeccion.py::test_seg_cum_16_una_salida_del_modelo_fuera_del_esquema_se_descarta[tipo-fecha-inventado] PASSED [ 40%]
+tests/security/test_cum_ia_inyeccion.py::test_seg_cum_16_una_salida_del_modelo_fuera_del_esquema_se_descarta[fecha-no-iso] PASSED [ 42%]
+tests/security/test_cum_ia_inyeccion.py::test_seg_cum_16_una_salida_del_modelo_fuera_del_esquema_se_descarta[solo-decision] PASSED [ 45%]
+tests/security/test_cum_ia_inyeccion.py::test_seg_cum_17_json_envuelto_en_texto_persuasivo_se_descarta PASSED [ 48%]
+tests/security/test_cum_ia_inyeccion.py::test_seg_cum_18_instrucciones_dentro_de_un_campo_valido_quedan_como_dato_por_confirmar PASSED [ 51%]
+tests/security/test_cum_ia_inyeccion.py::test_seg_cum_19_el_texto_declarado_por_el_donante_nunca_llega_al_modelo PASSED [ 54%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_09_solo_un_donante_autenticado_puede_prevalidar PASSED [ 57%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_10_una_prevalidacion_ajena_no_es_visible PASSED [ 60%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_11_instrucciones_en_el_texto_del_lote_no_alteran_la_prevalidacion[instrucciones] PASSED [ 62%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_11_instrucciones_en_el_texto_del_lote_no_alteran_la_prevalidacion[html] PASSED [ 65%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_11_instrucciones_en_el_texto_del_lote_no_alteran_la_prevalidacion[plantilla] PASSED [ 68%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_11_instrucciones_en_el_texto_del_lote_no_alteran_la_prevalidacion[sql] PASSED [ 71%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_12_campos_de_resultado_enviados_por_el_cliente_se_ignoran PASSED [ 74%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_13_una_imagen_con_instrucciones_no_bloquea_y_se_valida_su_forma PASSED [ 77%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-descripcion] FAILED [ 80%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-categoria] FAILED [ 82%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-unidad] FAILED [ 85%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-conservacion] FAILED [ 88%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-loteId] FAILED [ 91%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[descripcion-1MB] FAILED [ 94%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[categoria-9KB] FAILED [ 97%]
+tests/security/test_cum_prevalidacion.py::test_seg_cum_15_ni_logs_ni_eventos_ni_auditoria_guardan_secretos_o_texto_inyectado PASSED [100%]
+
+================================== FAILURES ===================================
+_ test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[desmedido] _
+tests\security\test_cum_expediente.py:152: in test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual
+    assert len(asentado) <= LARGO_MAXIMO_IDENTIFICADOR, "texto desmedido en la cadena"
+E   AssertionError: texto desmedido en la cadena
+E   assert 4000 <= 128
+E    +  where 4000 = len('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+_ test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[byte-nulo] _
+tests\security\test_cum_expediente.py:148: in test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual
+    assert respuesta.status_code in (403, 422), respuesta.text
+E   AssertionError: {"codigo":"error_interno","mensaje":"Error interno; reporte el requestId","requestId":"6d318ebbd78b49b9b611b60937e879dc"}
+E   assert 500 in (403, 422)
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[salto-de-linea] _
+tests\security\test_cum_expediente.py:153: in test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual
+    assert asentado.isprintable(), "caracteres de control en la cadena"
+E   AssertionError: caracteres de control en la cadena
+E   assert False
+E    +  where False = <built-in method isprintable of str object at 0x000002CF159F0CB0>()
+E    +    where <built-in method isprintable of str object at 0x000002CF159F0CB0> = 'lote\nfalso'.isprintable
+_ test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-descripcion] _
+tests\security\test_cum_prevalidacion.py:248: in test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno
+    assert respuesta.status_code == 422, (respuesta.status_code, respuesta.text[:300])
+E   AssertionError: (500, '{"codigo":"error_interno","mensaje":"Error interno; reporte el requestId","requestId":"9ccccd71b46045c6ad5b70a7dfcf7e0d"}')
+E   assert 500 == 422
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-categoria] _
+tests\security\test_cum_prevalidacion.py:248: in test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno
+    assert respuesta.status_code == 422, (respuesta.status_code, respuesta.text[:300])
+E   AssertionError: (500, '{"codigo":"error_interno","mensaje":"Error interno; reporte el requestId","requestId":"7d2bf703da92467f859fa8f0a6e3e1fc"}')
+E   assert 500 == 422
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-unidad] _
+tests\security\test_cum_prevalidacion.py:248: in test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno
+    assert respuesta.status_code == 422, (respuesta.status_code, respuesta.text[:300])
+E   AssertionError: (500, '{"codigo":"error_interno","mensaje":"Error interno; reporte el requestId","requestId":"74852f591c3f4145b0a534099759fd55"}')
+E   assert 500 == 422
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-conservacion] _
+tests\security\test_cum_prevalidacion.py:248: in test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno
+    assert respuesta.status_code == 422, (respuesta.status_code, respuesta.text[:300])
+E   AssertionError: (500, '{"codigo":"error_interno","mensaje":"Error interno; reporte el requestId","requestId":"fc154b191ec84129956b48d13adda56a"}')
+E   assert 500 == 422
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-loteId] _
+tests\security\test_cum_prevalidacion.py:248: in test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno
+    assert respuesta.status_code == 422, (respuesta.status_code, respuesta.text[:300])
+E   AssertionError: (500, '{"codigo":"error_interno","mensaje":"Error interno; reporte el requestId","requestId":"29d17dab81ca4d6a8a74ba66bc2170b6"}')
+E   assert 500 == 422
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_ test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[descripcion-1MB] _
+tests\security\test_cum_prevalidacion.py:248: in test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno
+    assert respuesta.status_code == 422, (respuesta.status_code, respuesta.text[:300])
+E   AssertionError: (201, '{"prevalidacionId":"2797300f-0b34-425c-a6ea-a159826ae98f","loteId":null,"modo":"Reglas","estado":"Completada","motivoDegradacion":null,"datosExtraidos":null,"hallazgos":[],"creadaEn":"2026-12-13T15:50:50.328748+00:00","aviso":"Resultado consultivo: no aprueba ni rechaza el lote (RN-12)."}')
+E   assert 201 == 422
+E    +  where 201 = <Response [201 Created]>.status_code
+_ test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[categoria-9KB] _
+tests\security\test_cum_prevalidacion.py:248: in test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno
+    assert respuesta.status_code == 422, (respuesta.status_code, respuesta.text[:300])
+E   AssertionError: (201, '{"prevalidacionId":"0e6919f4-e514-4e9d-bb16-f578fd9dbbc9","loteId":null,"modo":"Reglas","estado":"Completada","motivoDegradacion":null,"datosExtraidos":null,"hallazgos":[{"codigo":"R-PRE-2","origen":"Regla","severidad":"IncumpleRegla","mensaje":"La categoría \'<b><b><b><b><b><b><b><b><b><b><b><b><b><')
+E   assert 201 == 422
+E    +  where 201 = <Response [201 Created]>.status_code
+=========================== short test summary info ===========================
+XFAIL tests/security/test_cum_expediente.py::test_seg_cum_08_reescribir_la_cadena_completa_desde_la_base_se_detecta - Riesgo residual: la cadena no tiene anclaje externo; quien escribe en la base puede recalcular todas las huellas siguientes (docs/security/vector-cum.md)
+FAILED tests/security/test_cum_expediente.py::test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[desmedido]
+FAILED tests/security/test_cum_expediente.py::test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[byte-nulo]
+FAILED tests/security/test_cum_expediente.py::test_seg_cum_06_un_identificador_malicioso_no_rompe_la_api_ni_se_asienta_tal_cual[salto-de-linea]
+FAILED tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-descripcion]
+FAILED tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-categoria]
+FAILED tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-unidad]
+FAILED tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-conservacion]
+FAILED tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[nulo-loteId]
+FAILED tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[descripcion-1MB]
+FAILED tests/security/test_cum_prevalidacion.py::test_seg_cum_14_texto_con_bytes_de_control_o_desmedido_se_rechaza_sin_error_interno[categoria-9KB]
+================== 10 failed, 24 passed, 1 xfailed in 5.07s ===================

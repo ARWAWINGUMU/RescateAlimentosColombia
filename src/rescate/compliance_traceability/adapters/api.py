@@ -2,12 +2,13 @@
 
 import base64
 import binascii
+import unicodedata
 from datetime import date
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field, field_validator
+from fastapi import APIRouter, Depends, Path
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints, field_validator
 
 from rescate.compliance_traceability.adapters.persistence.prevalidaciones import (
     prevalidacion_a_dict,
@@ -24,6 +25,47 @@ from rescate.shared.contratos.autorizacion import Actor
 MAX_IMAGEN_BYTES = 5 * 1024 * 1024
 MIMES_ADMITIDOS = ("image/jpeg", "image/png", "image/webp")
 AVISO = "Resultado consultivo: no aprueba ni rechaza el lote (RN-12)."
+
+# Límites de entrada (docs/security/vector-cum.md, SEG-CUM-06 y SEG-CUM-14). Un byte nulo
+# llegaba a PostgreSQL y respondía 500; un texto desmedido se guardaba completo, y en el
+# expediente, además, quedaba para siempre en la cadena de auditoría.
+PATRON_IDENTIFICADOR = r"^[A-Za-z0-9._:-]+$"
+MAX_IDENTIFICADOR = 128
+_SALTOS = frozenset("\t\n\r")
+
+
+def _sin_controles(valor: str) -> str:
+    """Rechaza caracteres de control (incluido el byte nulo) en campos de una línea."""
+    if any(unicodedata.category(c) == "Cc" for c in valor):
+        raise ValueError("El texto contiene caracteres de control")
+    return valor
+
+
+def _sin_controles_salvo_saltos(valor: str) -> str:
+    if any(unicodedata.category(c) == "Cc" and c not in _SALTOS for c in valor):
+        raise ValueError("El texto contiene caracteres de control")
+    return valor
+
+
+Codigo = Annotated[
+    str, StringConstraints(min_length=1, max_length=20), AfterValidator(_sin_controles)
+]
+Descripcion = Annotated[
+    str,
+    StringConstraints(min_length=1, max_length=500),
+    AfterValidator(_sin_controles_salvo_saltos),
+]
+Conservacion = Annotated[
+    str,
+    StringConstraints(max_length=200),
+    AfterValidator(_sin_controles_salvo_saltos),
+]
+IdReferencia = Annotated[
+    str, StringConstraints(max_length=MAX_IDENTIFICADOR, pattern=PATRON_IDENTIFICADOR)
+]
+Identificador = Annotated[
+    str, Path(min_length=1, max_length=MAX_IDENTIFICADOR, pattern=PATRON_IDENTIFICADOR)
+]
 
 
 class ImagenEtiqueta(BaseModel):
@@ -46,14 +88,14 @@ class ImagenEtiqueta(BaseModel):
 
 
 class SolicitudPrevalidacion(BaseModel):
-    loteId: str | None = Field(default=None, min_length=1)
-    categoria: str = Field(min_length=1)
-    descripcion: str = Field(min_length=1)
+    loteId: IdReferencia | None = None
+    categoria: Codigo
+    descripcion: Descripcion
     cantidad: Decimal
-    unidad: str = Field(min_length=1)
+    unidad: Codigo
     fechaLimite: date
     tipoFecha: TipoFecha
-    conservacion: str | None = None
+    conservacion: Conservacion | None = None
     imagen: ImagenEtiqueta | None = None
 
 
@@ -159,7 +201,7 @@ def crear_router(
         operation_id="consultarExpediente",
         response_model=ExpedienteRespuesta,
     )
-    def consultar_expediente(identificador: str, actor: Actor = actor_dep):
+    def consultar_expediente(identificador: Identificador, actor: Actor = actor_dep):
         return _expediente(auditoria.consultar_expediente(actor, identificador))
 
     @router.post(
@@ -191,7 +233,7 @@ def crear_router(
         operation_id="consultarPrevalidacion",
         response_model=PrevalidacionRespuesta,
     )
-    def consultar_prevalidacion(prevalidacionId: str, actor: Actor = actor_dep):
+    def consultar_prevalidacion(prevalidacionId: Identificador, actor: Actor = actor_dep):
         return prevalidacion_a_dict(prevalidacion.consultar(actor, prevalidacionId))
 
     return router
