@@ -1,0 +1,60 @@
+diff --git a/src/rescate/donations_inventory/domain/lote.py b/src/rescate/donations_inventory/domain/lote.py
+index c7bdec1..f5b17c8 100644
+--- a/src/rescate/donations_inventory/domain/lote.py
++++ b/src/rescate/donations_inventory/domain/lote.py
+@@ -69,6 +69,11 @@ def _utc(instante: datetime) -> datetime:
+     return instante.astimezone(UTC)
+ 
+ 
++def _dentro_de(cantidad: Decimal, limite: Decimal) -> bool:
++    """Positivo y sin superar `limite` (límite inclusive)."""
++    return CERO < cantidad <= limite
++
++
+ def motivos_de_rechazo(datos: DatosLote, ahora: datetime) -> tuple[str, ...]:
+     """Invariantes de publicación (T1). Un lote con motivos queda en Borrador (T1′)."""
+     limite = limite_utc(datos.fecha_limite)
+@@ -145,14 +150,14 @@ class Lote:
+ 
+     def comprometer(self, cantidad: Decimal) -> "Lote":
+         """T3, o T2 si el disponible queda en 0."""
+-        if not CERO < cantidad <= self.disponible:
++        if not _dentro_de(cantidad, self.disponible):
+             raise ValueError("compromiso fuera del disponible")
+         nuevo = replace(self, comprometida=self.comprometida + cantidad)
+         return replace(nuevo, estado=EstadoLote.AGOTADO if nuevo.disponible == 0 else self.estado)
+ 
+     def liberar(self, cantidad: Decimal, ahora: datetime) -> tuple["Lote", bool]:
+         """T4 si el lote es vigente; si no (T8/T12 por la hora), pasa a no aprovechada."""
+-        if not CERO < cantidad <= self.comprometida:
++        if not _dentro_de(cantidad, self.comprometida):
+             raise ValueError("liberación mayor que lo comprometido")
+         if self.vigente(ahora):
+             return (
+diff --git a/tests/donations_inventory/test_dominio.py b/tests/donations_inventory/test_dominio.py
+index 87ed435..6e555e2 100644
+--- a/tests/donations_inventory/test_dominio.py
++++ b/tests/donations_inventory/test_dominio.py
+@@ -13,6 +13,7 @@ from rescate.donations_inventory.domain.lote import (
+     EstadoAsignacion,
+     EstadoLote,
+     VentanaRecogida,
++    _dentro_de,
+     crear_lote,
+ )
+ from rescate.donations_inventory.domain.tiempo import COLOMBIA, limite_utc
+@@ -252,6 +253,14 @@ def test_sin_disponible_no_hay_alerta():
+     assert not publicado.comprometer(D(40)).requiere_alerta(AHORA)
+ 
+ 
++def test_dentro_de_valida_el_rango_positivo_inclusive():
++    """T-DON-05 — refactorización: helper compartido de comprometer y liberar."""
++    assert _dentro_de(D(0), D(10)) is False
++    assert _dentro_de(D(11), D(10)) is False
++    assert _dentro_de(D(10), D(10)) is True
++    assert _dentro_de(D(5), D(10)) is True
++
++
+ # --- Asignación e idempotencia (I-LOT-7) ---------------------------------------------
+ 
+ 
