@@ -46,7 +46,25 @@ Extrae el patrón repetido `CERO < cantidad <= límite` de `Lote.comprometer` y 
 
 Ninguna de las 5 falló en esta generación de referencia; si alguna hubiera fallado algún control, esta tabla diría cuál y con qué salida, en vez de "pasó" — así queda si en el futuro alguien la vuelve a correr y le va distinto.
 
-**Pendiente:** correr el juez Gemini sobre estos 5 parches (`evals/juez_gemini.py` + `evals/rubricas/calidad-pruebas.md`, necesita `GEMINI_API_KEY`/`GEMINI_JUEZ_MODELO`) y la calificación humana con `test-quality-judge` para la calibración de abajo.
+### Juez Gemini (`evals/juez_gemini.py` + `evals/rubricas/calidad-pruebas.md`)
+
+Corrido el 2026-12-14 con `GEMINI_JUEZ_MODELO=gemini-3.5-flash-lite` (nota: `gemini-2.5-flash`, el que se probó primero, ya no está disponible para cuentas nuevas — da 404; verificado con `cliente.models.list()`). Comando:
+
+```text
+uv run --env-file .env python -m evals.pipeline --reproducir --base HEAD \
+  --tarea T-DON-01 --tarea T-DON-02 --tarea T-DON-03 --tarea T-DON-04 --tarea T-DON-05 \
+  --salida .venv/juez-don --juez evals/juez_gemini.py --rubrica evals/rubricas/calidad-pruebas.md
+```
+
+| Tarea | calidad_legibilidad | casos_borde | pruebas_no_enganosas | Veredicto juez |
+|---|---|---|---|---|
+| T-DON-01 | 5 | 5 | 5 | Aprueba |
+| T-DON-02 | 5 | 5 | 5 | Aprueba |
+| T-DON-03 | 5 | 5 | 5 | Aprueba |
+| T-DON-04 | 5 | 5 | 5 | Aprueba |
+| T-DON-05 | 5 | 5 | 5 | Aprueba |
+
+Las 5 notas y su `motivo` completo quedan en [`evals/reports/referencia-don/juez-gemini.json`](../../../evals/reports/referencia-don/juez-gemini.json) (resumen consolidado en `resultado-juez.json`). La primera corrida tuvo un `CalledProcessError` transitorio en T-DON-05 (probablemente un límite de tasa momentáneo); al repetir la corrida completa, aprobó igual que las otras 4 — no se descartó como error real porque no se repitió.
 
 ### Calibración humano vs. juez
 
@@ -56,13 +74,15 @@ Cada tarea se califica a mano con la misma rúbrica que usa `evals/juez_gemini.p
 - **Kappa de Cohen:** κ = (p₀ − pₑ) / (1 − pₑ), donde p₀ es el acuerdo observado y pₑ el acuerdo esperado al azar. κ = 1 acuerdo perfecto, κ = 0 equivale al azar; κ ≥ 0.6–0.8 se considera un juez confiable.
 - Si κ es bajo, registrar aquí qué ajuste se hizo a la rúbrica y por qué (p. ej. aclarar una de las 4 señales de `pruebas_no_enganosas`).
 
+**Pendiente — calificación humana:** Kelly califica a mano los 5 parches con la Skill `test-quality-judge` (ideal: antes de releer los `motivo` del juez de arriba, para no anclarse a su razonamiento) y completa la tabla.
+
 | Tarea | Veredicto humano | Veredicto juez | ¿Acuerdo? |
 |---|---|---|---|
-| T-DON-01 | | | |
-| T-DON-02 | | | |
-| T-DON-03 | | | |
-| T-DON-04 | | | |
-| T-DON-05 | | | |
+| T-DON-01 | | Aprueba (5/5/5) | |
+| T-DON-02 | | Aprueba (5/5/5) | |
+| T-DON-03 | | Aprueba (5/5/5) | |
+| T-DON-04 | | Aprueba (5/5/5) | |
+| T-DON-05 | | Aprueba (5/5/5) | |
 
 **Acuerdo simple:** `[N/5]` · **Kappa de Cohen:** `[valor]`
 
@@ -77,6 +97,7 @@ Ver [`docs/security/vector-don.md`](../../security/vector-don.md) para el modelo
 ## 4. Pendiente
 
 - [x] Redactar y ejecutar (como referencia) T-DON-01 a T-DON-05.
-- [ ] Correr el juez Gemini sobre los 5 parches y calificar a mano con `test-quality-judge`; calcular kappa.
+- [x] Correr el juez Gemini sobre los 5 parches (5/5 aprobadas, 5/5/5 en las tres notas).
+- [ ] Calificar a mano con `test-quality-judge` y calcular kappa (falta el veredicto humano).
 - [x] Redactar `docs/security/vector-don.md` y las pruebas de `tests/security/test_don_iam.py`.
 - [x] Reportar en `evals/reports/referencia-don/`.

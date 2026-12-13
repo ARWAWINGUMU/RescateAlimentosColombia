@@ -1,0 +1,24 @@
+diff --git a/tests/donations_inventory/test_inventario.py b/tests/donations_inventory/test_inventario.py
+index 1b64e0a..bfd6b29 100644
+--- a/tests/donations_inventory/test_inventario.py
++++ b/tests/donations_inventory/test_inventario.py
+@@ -269,6 +269,19 @@ def test_esc_don_17_liberacion_repetida(mem):
+     assert len(mem.eventos("InventarioLiberado")) == 1
+ 
+ 
++def test_liberar_en_el_instante_exacto_del_plazo_no_es_vigente(mem):
++    """T-DON-01 @RF-DON-03 @RN-04 — en el plazo exacto, ahora < plazo es falso: no vigente."""
++    lote = mem.sembrar(cantidad=D(15))
++    asignacion = comprometer(mem, lote.id, "R-01", 10)
++    mem.reloj.ahora = hora("2026-12-08 18:00")
++    resultado = liberar(mem, asignacion.asignacion_id)
++    assert not resultado.volvio_al_disponible
++    despues = mem.lote(lote.id)
++    assert (despues.disponible, despues.no_aprovechada) == (5, 10)
++    assert despues.estado is EstadoLote.PUBLICADO
++    assert i_lot_5(despues)
++
++
+ def test_liberar_y_consumir_asignacion_inexistente(mem):
+     with pytest.raises(AsignacionNoEncontrada):
+         liberar(mem, "no-existe")
