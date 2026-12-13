@@ -251,6 +251,18 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Evidencia:** `docs/architecture/adr/ADR-004.md` §4.1; `docs/specs/compliance-traceability/domain.md` §3.4.
 - **Lección / límite de la IA:** la IA usó la fuente disponible en lugar de la que exige el invariante y verificó el invariante solo al final. Los invariantes del dominio se revisan antes de elegir los datos de entrada.
 
+### RH-CUM-15 — El redactor del agente pedía un plazo que Gemini no acepta
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** el agente LangGraph de prevalidación, con un límite propio por paso dentro del límite global de 20 s.
+- **Qué generó mal:** el redactor de hallazgos (`adapters/ia/redactor.py`) creaba el cliente del SDK con `HttpOptions(timeout=8000)`. El SDK envía ese plazo al servidor y Gemini responde `400 INVALID_ARGUMENT: Minimum allowed deadline is 10s`. Con el proveedor real, toda prevalidación con agente terminaba `Degradada` por `ErrorProveedor`.
+- **Categoría:** `api-inventada`
+- **Cómo se detectó:** la prueba de humo con la clave real. El primer `POST /prevalidaciones` quedó `Degradada` y la causa no aparecía en el log (RH-CUM-10); llamando a cada paso del agente por separado se vio el 400.
+- **Corrección:** se pidió separar el plazo HTTP del límite del paso: `plazo_http_ms` fija el del cliente en al menos 10 s en los tres adaptadores, y `llamar_con_limite` sigue cortando a los 8 s. Prueba `test_plazo_http_nunca_es_menor_que_el_minimo_del_servidor`. Después, la misma prevalidación terminó en modo `IA` en 2,8 s.
+- **Evidencia:** `specs/004-compliance-traceability/evidencias/2026-12-13-humo-rag-agente.md` §6.
+- **Lección / límite de la IA:** las 30 pruebas del agente pasaban porque el doble del SDK no valida el plazo. Un límite que el proveedor rechaza solo aparece contra el servicio real, y el *fallback* lo ocultaba. Las pruebas con dobles no sustituyen una ejecución real por cada adaptador.
+
 ### RH-DON-01 — Rama creada con seguimiento a la rama de otro integrante
 
 - **Fecha / autor:** 2026-12-06 · Kelly

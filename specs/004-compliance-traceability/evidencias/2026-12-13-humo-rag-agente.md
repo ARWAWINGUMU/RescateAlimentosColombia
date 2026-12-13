@@ -92,3 +92,71 @@ La lista de hallazgos está vacía porque al lote le quedaban 5,5 días para la 
   - el *fallback*: con el proveedor caído, saturado o sin cuota, la prevalidación responde 201 en modo `Reglas`, sin estado de aprobación ni de rechazo, y la traza guarda el modelo, la versión de los *prompts* y la latencia.
 - **No probado con el proveedor real:** la extracción, la redacción de hallazgos `IA-NORMA` y la validación de sus citas. Esos caminos solo se han probado con dobles, en `tests/compliance_traceability/test_rag_agente.py`. Hay que repetir el paso 4 cuando el modelo responda.
 - La única llamada de extracción que no falló de inmediato pasó de 19 s. Si eso se repite, ni el extractor de E2 ni el agente cumplen el objetivo de NFR-CUM-01 (P95 ≤ 8 s). `[PENDIENTE: repetir con cuota disponible y medir; evaluar un modelo Flash-Lite o un nivel de razonamiento menor]`.
+
+## 6. Repetición con `gemini-3.5-flash-lite` tras corregir el plazo del redactor (2026-12-13)
+
+Con una clave nueva y un modelo *lite* para cuidar la cuota, se repitió el paso 4 sobre una base exclusiva (`docker compose -p ragsmoke`, puerto local 55550), con `GEMINI_MODELO=gemini-3.5-flash-lite`. La indexación volvió a embeber los 17 fragmentos (`version_corpus` `72e796933fd1`).
+
+**Primer intento: 201 `Degradada`, `ErrorProveedor`.** El evaluador y la extracción sola sí respondían, así que se llamó a cada paso del agente por separado. El embedding de la consulta funcionó (768 dimensiones). El redactor de hallazgos falló siempre:
+
+```text
+ClientError 400 INVALID_ARGUMENT Manually set deadline 8s is too short. Minimum allowed deadline is 10s.
+```
+
+El redactor creaba el cliente del SDK con un plazo de 8 s y el SDK lo envía al servidor (`X-Server-Timeout`), que rechaza cualquier plazo menor de 10 s. Con el proveedor real el agente nunca podía redactar. Corrección: `plazo_http_ms` en `adapters/ia/limite.py` fija el plazo HTTP en al menos 10 s; el límite real de cada paso lo sigue imponiendo `llamar_con_limite` (RH-CUM-15).
+
+**Segundo intento, con la corrección: 201 en modo `IA`, `Completada`, 2,8 s.** El modelo leyó la fecha de la etiqueta (16/12) y el dominio la comparó con la declarada (18/12). El redactor propuso un hallazgo normativo con una cita a un fragmento recuperado, y la validación de citas lo aceptó (0 descartados):
+
+```json
+{
+  "respuesta": {
+    "prevalidacionId": "6ed96147-94f1-4802-9ce8-e0de8a643c81",
+    "loteId": "lote-humo-1",
+    "modo": "IA",
+    "estado": "Completada",
+    "motivoDegradacion": null,
+    "datosExtraidos": {
+      "producto": "PAN TAJADO BLANCO",
+      "fechaLimite": "2026-12-16",
+      "tipoFecha": "vencimiento",
+      "porConfirmar": true
+    },
+    "hallazgos": [
+      {
+        "codigo": "IA-FECHA",
+        "origen": "IA",
+        "severidad": "Advertencia",
+        "mensaje": "La etiqueta dice 2026-12-16 y se declaró 2026-12-18; confirme la fecha",
+        "regla": "RN-03",
+        "citas": []
+      },
+      {
+        "codigo": "IA-NORMA",
+        "origen": "IA",
+        "severidad": "Advertencia",
+        "mensaje": "Se recomienda revisar que la fecha del lote coincida con la declarada en la etiqueta del producto.",
+        "regla": null,
+        "citas": [
+          {
+            "fragmentoId": "fechas-consumo/resolucion-5109-2005/art-5-num-5-6",
+            "norma": "Resolución 5109 de 2005",
+            "seccion": "Art. 5 num. 5.6",
+            "url": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minproteccion_5109_2005.htm"
+          }
+        ]
+      }
+    ],
+    "creadaEn": "2026-12-13T16:59:34.460309+00:00",
+    "aviso": "Resultado consultivo: no aprueba ni rechaza el lote (RN-12)."
+  },
+  "trazaGuardada": {
+    "modelo": "gemini-3.5-flash-lite",
+    "latenciaMs": 2797,
+    "descartados": 0,
+    "versionCorpus": "72e796933fd1",
+    "versionPrompt": "etiqueta-v1+hallazgos-citados-v1"
+  }
+}
+```
+
+Con esto queda probado con el proveedor real el camino `IA` completo: extracción, recuperación, redacción citada y validación de citas. Es una sola ejecución con una etiqueta sintética: no mide la calidad del redactor ni la latencia de NFR-CUM-01.
