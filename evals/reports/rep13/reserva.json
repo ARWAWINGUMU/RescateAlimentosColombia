@@ -1,0 +1,26 @@
+{
+  "caso": "reserva",
+  "previo_s": 60,
+  "medicion_s": 600,
+  "objetivo": 12000,
+  "iniciadas": 12000,
+  "recibidas": 12000,
+  "omitidas": 0,
+  "estados": {
+    "201": 12000
+  },
+  "esperadas": 12000,
+  "porcentaje": 100.0,
+  "rps": 20.0,
+  "p95_p99_ms": [
+    17,
+    18
+  ],
+  "primera": "2026-12-13T11:35:09.440890057Z",
+  "ultima": "2026-12-13T11:45:09.391894184Z",
+  "don_ms": [
+    2.348,
+    2.629
+  ],
+  "tramos_totales": 13200
+}

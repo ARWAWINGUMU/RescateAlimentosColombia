@@ -20,7 +20,7 @@ En el commit `19d098d` se ejecutó la suite con Python 3.12 y el selector `not i
 
 El Golden Dataset se organiza en cinco tareas por contexto. Cada tarea especifica el prompt, los archivos permitidos, los criterios de aceptación y los identificadores de las pruebas que se deben ejecutar. Los cinco casos de RES abarcan límites de cancelación, consistencia de la recepción parcial y recuperación ante un fallo de emisión del código de recogida.
 
-El grader determinista comprueba la compilación, Ruff, las dependencias entre capas, los esquemas OpenAPI, su concordancia con el OpenAPI generado por FastAPI y la suite de pruebas. En una evaluación individual se comprueba también el alcance del cambio y se ejecutan las pruebas de aceptación. La ejecución general en GitHub Actions aprobó para el PR #32. Codex generó localmente los cinco artefactos de RES y se calificaron en copias independientes. Cada copia alcanzó 407 pruebas aprobadas y pasó su prueba de aceptación. En las cuatro corridas con comparación de cobertura, ningún contexto bajó frente a la línea base.
+El grader determinista comprueba la compilación, Ruff, las dependencias entre capas, los esquemas OpenAPI, su concordancia con el OpenAPI generado por FastAPI y la suite de pruebas. En una evaluación individual se comprueba también el alcance del cambio y se ejecutan las pruebas de aceptación. La ejecución general en GitHub Actions aprobó para el PR #32. Codex generó localmente los cinco artefactos de RES y se calificaron en copias independientes. Cada copia alcanzó 407 pruebas aprobadas y pasó su prueba de aceptación. Con la [repetición del piloto](../../evals/reports/piloto-res/) las cinco tareas cuentan con comparación de cobertura, ningún contexto bajó frente a la línea base.
 
 | Indicador de evals | Resultado verificado al corte |
 | --- | --- |
@@ -34,7 +34,7 @@ El grader determinista comprueba la compilación, Ruff, las dependencias entre c
 
 El [comparador de revisiones](../../evals/calibracion.py) empareja tarea y huella del parche. Mide acuerdo exacto y kappa de Cohen sin ponderar por criterio y decisión binaria. La aprobación conjunta exige superar el grader determinista, obtener al menos 3/5 en cada criterio del juez y 4/5 en ausencia de pruebas engañosas. Al corte, cero pares humanos y Gemini disponibles. La tasa conjunta y kappa son indeterminados. [Fichas para revisión independiente](../../evals/revision-res.md).
 
-En la copia local posterior a 43899c6 se corrigieron 19 omisiones de códigos de error en la documentación FastAPI de RES. La [prueba de contrato](../../tests/reservations_logistics/test_contrato_e3.py) falló antes del ajuste y pasó después. La prueba HTTP observó 201, 200, 409 y 422 sin duplicación del compromiso. No se ejercitaron todas las respuestas documentadas. Siguen 12 avisos ajenos a RES. El workflow local incorpora PostgreSQL y pruebas del cálculo de calibración, pendientes de ejecución remota. La exactitud NFR-CUM-03 requiere las etiquetas y predicciones de CUM.
+En la copia local posterior a 43899c6 se corrigieron 19 omisiones de códigos de error en la documentación FastAPI de RES. La [prueba de contrato](../../tests/reservations_logistics/test_contrato_e3.py) falló antes del ajuste y pasó después. La prueba HTTP observó 201, 200, 409 y 422 sin duplicación del compromiso. No se ejercitaron todas las respuestas documentadas. Siguen 12 avisos ajenos a RES. El workflow local incorpora PostgreSQL y pruebas del cálculo de calibración, aprobadas en [CI](https://github.com/kellysolanomt/RescateAlimentosColombia/actions/runs/49104380444). La exactitud NFR-CUM-03 requiere las etiquetas y predicciones de CUM.
 
 El [consolidado de E3](../../evals/reports/consolidado-e3.json) incluye 5 tareas de RES de las 20 mínimas del equipo. Los cinco dictámenes auxiliares de Codex se excluyen del cálculo humano y Gemini. En [V3](../../docs/security/vector-res.md) pasaron los siete casos de integridad tanto en 19d098d como en la copia local. La evidencia adicional verifica efectos de reintentos en memoria.
 
@@ -65,9 +65,21 @@ Docker Desktop 29.10.1, Intel i9-10900K, motor Linux con 20 CPU lógicas y 15,55
 Solo se muestran series terminadas. Habilitación y eventos usan adaptadores de prueba sobre servicios reales. La tasa de historial (5/s) es experimental. El tramo DON comparte la carga de reservas. La serie de IA con proveedor externo sigue pendiente. [Método y límites](../../evals/nfr/README.md).
 <!-- fin nfr12 -->
 
-**Series por repetir.** Eventos registró 30.000 respuestas en 1.646,35 s entre primera y última. El JSON calcula 50/s con el tiempo nominal de 600 s. No acredita caudal sostenido. En RES y el tramo DON hubo compilación y pruebas simultáneas en el host. Estos resultados son provisionales. En habilitación hubo 12.001 respuestas HTTP 200 y 12.000 evaluadas funcionalmente.
+**Antecedentes del primer corte.** Eventos registró 30.000 respuestas en 1.646,35 s entre primera y última. El JSON calcula 50/s con el tiempo nominal de 600 s. No acredita caudal sostenido. En RES y el tramo DON hubo compilación y pruebas simultáneas en el host. Estos resultados son provisionales. En habilitación hubo 12.001 respuestas HTTP 200 y 12.000 evaluadas funcionalmente.
 
 En sesión, k6 inició 1.201 solicitudes frente a 1.200 previstas. Todas devolvieron 201 con token en menos de 2 s. Al limitar el análisis a las primeras 1.200, P95 y P99 permanecen en 66 y 119 ms. Se cumplen los límites de latencia y éxito con una solicitud adicional en la ejecución.
+
+## Repetición del 13 de diciembre sobre 4dd8a24
+
+[Resultados](../../evals/reports/rep13/) verificados contra las muestras de k6. Compose rep13 con datos sintéticos, API y PostgreSQL con 2 vCPU y 2 GiB cada uno, 60 s previos y 600 s medidos por serie. Se detuvieron 27 contenedores de otros proyectos. Otra BD local permaneció encendida. Estas filas sustituyen las dos series provisionales.
+
+| Serie | Carga y respuestas esperadas | P95 / P99 (ms) | Omitidas |
+|---|---|---|---|
+| RES 80/20 | 20/s, 12.000 de 12.000 (201) | 17 / 18 | 0 |
+| DON dentro de RES | Mismas solicitudes | 2,348 / 2,629 | No aplica |
+| Eventos por sonda | 50/s, 30.000 de 30.000 (200 y resultado verdadero) | 10 / 13 | 0 |
+
+RES cumple NFR-RES-01. Para ESC-RES-16 se reservó una unidad, se descartó la respuesta para el reintento y se detuvo solo PostgreSQL durante 30 s. Repetir el POST con la misma clave durante el corte produjo 503 en 3,9732 s. Con DNS experimental (timeout:1, attempts:1) fueron 2,0242 s. **Ambos incumplen el tope de 2 s**. En ambos casos, desde el inicio del arranque de la BD hasta recuperar el resultado pasaron 0,5 s. Dos reintentos devolvieron 200 y el mismo ID. SQL confirmó una asignación de una unidad por lote (nfr-4 y nfr-9). No se cambió el Compose compartido. ESC-RES-17 requiere un mes completo de sondas por minuto. El ensayo del cálculo usa datos sintéticos.
 
 ## Rendimiento exploratorio
 

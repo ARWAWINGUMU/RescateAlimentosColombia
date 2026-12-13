@@ -25,12 +25,12 @@ def ventana(resumen):
     ).total_seconds()
 
 
-def verificar(caso, resumen):
+def verificar(caso, resumen, muestras=RAIZ / ".venv/nfr12"):
     tasa, p95, p99 = METAS[caso]
     valores = []
     estados = Counter()
     totales = Counter()
-    with (RAIZ / ".venv/nfr12" / f"{caso}.json").open(encoding="utf8") as archivo:
+    with (muestras / f"{caso}.json").open(encoding="utf8") as archivo:
         for linea in archivo:
             if not linea.startswith(
                 (

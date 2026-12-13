@@ -89,3 +89,6 @@
 - José solicitó cerrar los pendientes independientes. Codex vinculó 19 escenarios con sus pruebas o límites y añadió verificación automática de la matriz.
 - Se corrigió la lectura de dropped_iterations de k6 y se marca para repetir una serie cuyo intervalo entre respuestas difiere más de cinco segundos de 600 s. Es una comprobación diagnóstica, no un criterio del enunciado.
 - Se añadió el dataset de corrida unificado, duración y desglose por tipo. La revisión humana permanece abierta.
+
+### E3 - 13 de diciembre, cierre RES
+- Jose solicito terminar los pendientes independientes. Codex agrego pruebas HTTP de IAM y expiracion, audito dos series k6 y midio dos cortes de la BD sintetica. Se conserva la desviacion del 503 y se separa el calculo mensual de las observaciones reales.
