@@ -1,0 +1,53 @@
+# Pruebas de seguridad (`tests/security/`)
+
+Pruebas negativas de la Entrega 3 que atacan la API en ejecución por HTTP (`httpx`), con
+`AUTENTICACION=iam` y JWT reales. Cada contexto agrega sus archivos `test_<ctx>_*.py` y su
+sección en este README. El modelo de amenazas de cada vector está en `docs/security/`.
+
+- Las pruebas por HTTP llevan el marcador `seguridad` y leen la URL base de
+  `RESCATE_API_URL`. Sin esa variable se omiten con un aviso, así que la suite por defecto
+  (`uv run pytest -m "not integracion"`) no las ejecuta contra nada.
+- Las pruebas sin red (p. ej. `test_cum_ia_inyeccion.py`) no llevan el marcador y corren
+  siempre.
+- Todas las identidades, organizaciones y claves que crean las pruebas son sintéticas.
+  No ejecutarlas contra una base con datos reales.
+
+## CUM (vector V4, `docs/security/vector-cum.md`)
+
+Archivos: `test_cum_expediente.py` (acceso e integridad del expediente),
+`test_cum_prevalidacion.py` (prompt injection, manipulación de parámetros, logs y eventos),
+`test_cum_ia_inyeccion.py` (salida inyectada del modelo, sin red) y `cum_entorno.py`
+(construye el escenario por la API: administrador, dos donantes y dos receptoras
+verificadas, un lote publicado y una reserva).
+
+Además de `RESCATE_API_URL`, las pruebas de CUM usan `RESCATE_DOCKER_PROYECTO`, el nombre
+del proyecto Compose, para tres cosas que la API no expone: habilitar el administrador
+inicial con el comando de IAM (`python -m rescate.identity_access.adapters.bootstrap`),
+leer los logs del contenedor `api` y simular a un intruso con acceso a la base (`psql` en
+el contenedor `db`) en SEG-CUM-06, 07, 08 y 15. Requieren el cliente `docker` en el `PATH`.
+
+Reproducción en un proyecto Compose aislado, con volumen nuevo y puertos solo locales (Git
+Bash, desde la raíz del repositorio; la clave JWT es de prueba, no se usa en otro lugar):
+
+```bash
+export POSTGRES_PUERTO=127.0.0.1:55510 API_PUERTO=127.0.0.1:18010 AUTENTICACION=iam \
+  IAM_JWT_KEY=seguridad-cum-clave-sintetica-no-real-0123456789abcdef \
+  OUTBOX_INTERVALO_S=1 GEMINI_API_KEY=
+docker compose -p segcum up -d --build --wait
+
+RESCATE_API_URL=http://127.0.0.1:18010 RESCATE_DOCKER_PROYECTO=segcum \
+  uv run pytest tests/security -k cum -v --tb=short
+
+docker compose -p segcum down -v
+```
+
+Sin `GEMINI_API_KEY` la prevalidación corre en modo reglas: las pruebas HTTP verifican
+invariantes que valen con o sin IA (nunca hay aprobación ni rechazo, el texto declarado no
+se refleja ni llega a logs o eventos, el flujo no se bloquea). La respuesta manipulada del
+modelo se prueba sin red en `test_cum_ia_inyeccion.py`.
+
+La fase «antes» se corrió con la imagen construida desde `19d098d` y la fase «después» con
+la de esta rama; las salidas están en `evals/reports/seguridad-cum/`. SEG-CUM-08 está
+marcada `xfail(strict=True)`: documenta un riesgo residual (reescritura completa de la
+cadena desde la base) y fallará en cuanto exista un control que la detecte, para que se
+actualice la prueba.
