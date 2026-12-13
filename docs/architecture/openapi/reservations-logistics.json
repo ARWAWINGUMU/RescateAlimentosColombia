@@ -519,6 +519,8 @@
           "loteId": {
             "type": "string",
             "description": "Identificador de dominio.",
+            "maxLength": 255,
+            "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]+$",
             "minLength": 1
           },
           "cantidad": {

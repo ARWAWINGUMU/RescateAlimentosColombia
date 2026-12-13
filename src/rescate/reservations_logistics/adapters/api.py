@@ -23,7 +23,7 @@ class ErrorReserva(BaseModel):
 
 
 class CrearReserva(BaseModel):
-    loteId: str = Field(min_length=1)
+    loteId: str = Field(min_length=1, max_length=255, pattern=r"^[^\x00-\x1F\x7F-\x9F]+$")
     cantidad: Decimal = Field(gt=0)
 
 

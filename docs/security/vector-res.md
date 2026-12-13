@@ -62,3 +62,15 @@ Todos conservaron el inventario previo al rechazo. Son controles preexistentes. 
 ## Control HTTP persistente sobre e1df55b
 
 [Resultados](../../evals/reports/seguridad-res/http-postgres-e1df55b.json) de [control_res.py](../../evals/nfr/control_res.py) sobre la API local de rep13, con IAM y PostgreSQL. La API devolvió 401 sin sesión, 422 con cantidad cero y 409 al cambiar la cantidad bajo la misma clave. La creación respondió 201 y el reintento 200 con el mismo identificador sin volver a exponer el código. Tras cancelar, la consulta de don.lote confirmó 100 unidades disponibles y cero comprometidas. don.asignacion pasó de cero a un registro histórico para nfr-24. Los otros controles de sesión revocada y membresía conservan su alcance en memoria.
+
+## Validación de texto tras la revisión de David
+
+[Prueba de regresión](../../tests/security/test_textos_http.py) ejecutada con FastAPI TestClient, actores de prueba y PostgreSQL temporal. La comparación usa el mismo ensayo de U+0000 antes y después. La columna de 1 MiB corresponde únicamente al ajuste.
+
+| POST y campo | U+0000 en ca5a5f4 | U+0000 corregido | 1 MiB corregido |
+|---|---:|---:|---:|
+| /reservas · loteId | 500 | 422 | 422 |
+| /iam/usuarios · nombre | 500 | 422 | 422 |
+| /donaciones · lotes[0].alimento | 500 | 422 | 422 |
+
+Los tres campos admiten de 1 a 255 caracteres sin controles C0, DEL ni C1. El máximo es una decisión de implementación para estos campos de una línea. Se comprueba el campo, datos_invalidos y la concordancia de requestId con la cabecera. En el manejador común, los errores de longitud y representación de texto con SQLSTATE 22001 y 22021 reciben 422 sin exponer detalles de persistencia. Se conservan los 503 de conexión y el tratamiento de otros errores internos.

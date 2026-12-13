@@ -24,7 +24,7 @@ RESPUESTAS_ERROR = {estado: {"model": ErrorRespuesta} for estado in (401, 403, 4
 class Registro(BaseModel):
     model_config = ConfigDict(extra="forbid")
     correo: str = Field(min_length=1)
-    nombre: str = Field(min_length=1)
+    nombre: str = Field(min_length=1, max_length=255, pattern=r"^[^\x00-\x1F\x7F-\x9F]+$")
     contrasena: str = Field(
         min_length=1, max_length=1024, repr=False, json_schema_extra={"writeOnly": True}
     )
