@@ -16,6 +16,8 @@ from datetime import date
 from typing import Any
 
 from rescate.compliance_traceability.application.puertos import (
+    AgentePrevalidacion,
+    AnalisisIA,
     ExtractorEtiquetas,
     FallaIA,
     IADeshabilitada,
@@ -23,7 +25,11 @@ from rescate.compliance_traceability.application.puertos import (
     IASalidaInvalida,
     IATiempoAgotado,
 )
-from rescate.compliance_traceability.domain.prevalidacion import DatosExtraidos, TipoFecha
+from rescate.compliance_traceability.domain.prevalidacion import (
+    DatosExtraidos,
+    LoteDeclarado,
+    TipoFecha,
+)
 
 log = logging.getLogger(__name__)
 
@@ -137,11 +143,14 @@ class ExtractorEtiquetasGemini:
 
 class ConCortocircuito:
     """Tras `umbral` fallas seguidas, responde de inmediato durante `pausa_s` sin llamar a
-    la IA (NFR-CUM-01, ESC-CUM-16). Luego deja pasar una llamada de prueba."""
+    la IA (NFR-CUM-01, ESC-CUM-16). Luego deja pasar una llamada de prueba.
+
+    Envuelve un `ExtractorEtiquetas` (`extraer`) o, desde E3, un `AgentePrevalidacion`
+    (`analizar`): con el agente, cualquier falla del grafo cuenta para abrir el circuito."""
 
     def __init__(
         self,
-        extractor: ExtractorEtiquetas,
+        extractor: ExtractorEtiquetas | AgentePrevalidacion,
         umbral: int = 5,
         pausa_s: float = 60.0,
         reloj: Callable[[], float] = time.monotonic,
@@ -154,12 +163,12 @@ class ConCortocircuito:
         self.modelo = extractor.modelo
         self.version_prompt = extractor.version_prompt
 
-    def extraer(self, imagen: bytes, mime: str) -> DatosExtraidos:
+    def _proteger(self, llamada: Callable[[], Any]) -> Any:
         with self._candado:
             if self._abierto_hasta is not None and self._reloj() < self._abierto_hasta:
                 raise IATiempoAgotado("Cortocircuito abierto")
         try:
-            datos = self._extractor.extraer(imagen, mime)
+            resultado = llamada()
         except IADeshabilitada:
             raise
         except FallaIA:
@@ -171,4 +180,10 @@ class ConCortocircuito:
             raise
         with self._candado:
             self._fallas, self._abierto_hasta = 0, None
-        return datos
+        return resultado
+
+    def extraer(self, imagen: bytes, mime: str) -> DatosExtraidos:
+        return self._proteger(lambda: self._extractor.extraer(imagen, mime))  # type: ignore[union-attr]
+
+    def analizar(self, lote: LoteDeclarado, imagen: bytes, mime: str) -> AnalisisIA:
+        return self._proteger(lambda: self._extractor.analizar(lote, imagen, mime))  # type: ignore[union-attr]

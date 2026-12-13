@@ -7,21 +7,21 @@ C4Container
 
     System_Boundary(plataforma, "RescateAlimentos Colombia (Docker Compose)") {
         Container(web, "Frontend web mínimo", "Por definir (E3)", "Interfaz para los tres perfiles")
-        Container(api, "API - monolito modular", "Python 3.12, FastAPI", "Contextos IAM, DON, RES y CUM en paquetes hexagonales; se comunican por puertos en proceso. Logs JSON con requestId")
+        Container(api, "API - monolito modular", "Python 3.12, FastAPI, LangGraph", "Contextos IAM, DON, RES y CUM en paquetes hexagonales; se comunican por puertos en proceso. CUM orquesta la prevalidación con un agente LangGraph (extraer, recuperar normativa, redactar, validar citas). Logs JSON con requestId")
         Container(publicador, "Publicador del outbox", "Tarea en segundo plano de la API", "Entrega eventos al menos una vez a los suscriptores en proceso; reintenta con el mismo idEvento")
-        ContainerDb(bd, "Base de datos", "PostgreSQL 16 + pgvector", "Un esquema por contexto (iam, don, res, cum) y shared.outbox; pgvector para el RAG de CUM (E3)")
+        ContainerDb(bd, "Base de datos", "PostgreSQL 16 + pgvector", "Un esquema por contexto (iam, don, res, cum) y shared.outbox; pgvector guarda el corpus normativo del RAG de CUM (cum.fragmento_normativo)")
     }
 
-    System_Ext(gemini, "Google Gemini", "Prevalidación consultiva (CUM)")
+    System_Ext(gemini, "Google Gemini", "Prevalidación consultiva (CUM): lectura de etiquetas, embeddings y redacción de hallazgos citados")
     System_Ext(correo, "Servicio de correo", "Alertas RN-10")
 
     Rel(donante, web, "Usa", "HTTPS")
     Rel(receptora, web, "Usa", "HTTPS")
     Rel(admin, web, "Usa", "HTTPS")
     Rel(web, api, "Llama", "JSON/HTTPS")
-    Rel(api, bd, "Lee y escribe en una transacción por caso de uso, eventos incluidos", "SQL, timeout 2 s")
+    Rel(api, bd, "Lee y escribe en una transacción por caso de uso, eventos incluidos; busca fragmentos normativos por similitud (RAG)", "SQL, timeout 2 s, pgvector")
     Rel(publicador, bd, "Lee eventos pendientes", "SQL, FOR UPDATE SKIP LOCKED")
-    Rel(api, gemini, "Prevalida lotes", "HTTPS, timeout + fallback a reglas")
+    Rel(api, gemini, "Extrae, embebe y redacta en la prevalidación", "HTTPS, límite de 20 s por prevalidación + fallback a reglas")
     Rel(api, correo, "Envía alertas", "SMTP/API")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

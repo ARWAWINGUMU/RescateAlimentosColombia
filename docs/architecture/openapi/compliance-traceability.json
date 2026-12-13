@@ -279,6 +279,34 @@
   },
   "components": {
     "schemas": {
+      "CitaRespuesta": {
+        "properties": {
+          "fragmentoId": {
+            "type": "string",
+            "title": "Fragmentoid"
+          },
+          "norma": {
+            "type": "string",
+            "title": "Norma"
+          },
+          "seccion": {
+            "type": "string",
+            "title": "Seccion"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fragmentoId",
+          "norma",
+          "seccion",
+          "url"
+        ],
+        "title": "CitaRespuesta"
+      },
       "DatosExtraidosRespuesta": {
         "properties": {
           "producto": {
@@ -395,6 +423,14 @@
               }
             ],
             "title": "Regla"
+          },
+          "citas": {
+            "items": {
+              "$ref": "#/components/schemas/CitaRespuesta"
+            },
+            "type": "array",
+            "title": "Citas",
+            "default": []
           }
         },
         "type": "object",

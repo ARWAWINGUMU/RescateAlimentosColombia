@@ -39,7 +39,7 @@ Fuente del dominio: `docs/specs/compliance-traceability/domain.md` §3. Aquí so
 | `motivoDegradacion` | `Timeout` · `ErrorProveedor` · `SalidaInvalida` · `IADeshabilitada` · nulo | Solo si `Degradada` (I-PRE-5) |
 | `datosExtraidos` | `DatosExtraidos` o nulo | Solo en modo `IA`; `porConfirmar = true` (I-PRE-4) |
 | `hallazgos` | lista de `Hallazgo` | Siempre incluye los de R-PRE-1..4 (I-PRE-2) |
-| `traza` | `{modelo, versionPrompt, latenciaMs, descartados}` | Sin la imagen |
+| `traza` | `{modelo, versionPrompt, latenciaMs, descartados, versionCorpus}` | Sin la imagen. `descartados` y `versionCorpus` los llena el agente (E3) |
 | `creadaEn` | fecha-hora UTC | |
 
 **Transición única:** la prevalidación se crea ya terminada. El caso de uso decide el estado:
@@ -67,25 +67,27 @@ Fuente del dominio: `docs/specs/compliance-traceability/domain.md` §3. Aquí so
 
 ### Hallazgo (VO)
 
-`{ codigo, origen: Regla | IA, severidad: IncumpleRegla | Advertencia | Informativo, mensaje, regla: RN-xx | null }`
+`{ codigo, origen: Regla | IA, severidad: IncumpleRegla | Advertencia | Informativo, mensaje, regla: RN-xx | null, citas: [CitaNormativa] }`, con `CitaNormativa = { fragmentoId, norma, seccion, url }` (E3; las prevalidaciones guardadas en E2 se leen con `citas` vacía).
 
 | Código | Origen | Severidad | Regla |
 |---|---|---|---|
 | `R-PRE-1` fecha límite vencida | Regla | IncumpleRegla | RN-03 |
 | `R-PRE-2` categoría no admitida | Regla | IncumpleRegla | RN-03 |
-| `R-PRE-3` menos de 5 días (no aplica a `estimada`) | Regla | Advertencia | RN-10 |
+| `R-PRE-3` menos de 5 días (no aplica a `estimada`); cita `normativa/ley-1990-2019/art-8-num-2` | Regla | Advertencia | RN-10 |
 | `R-PRE-4` cantidad ≤ 0 o unidad no reconocida | Regla | IncumpleRegla | — |
 | `IA-FECHA` la fecha extraída difiere de la declarada | IA | Advertencia | RN-03 |
 | `IA-TIPO-FECHA` el tipo de fecha extraído difiere | IA | Informativo | — |
 | `IA-SIN-FECHA` no se encontró fecha en la etiqueta | IA | Informativo | — |
+| `IA-NORMA` hallazgo normativo redactado por el agente (E3) | IA | Advertencia · Informativo | — (lleva `citas`) |
 
-Ningún hallazgo de IA cita normas (R6); FR-010 se cumple por diseño y `traza.descartados` queda en 0.
+En E2 ningún hallazgo de IA citaba normas (R6). Desde E3, los `IA-FECHA`, `IA-TIPO-FECHA` e `IA-SIN-FECHA` siguen siendo comparaciones deterministas, no afirmaciones normativas; los `IA-NORMA` los redacta el agente y `validar_citas` (dominio) descarta los que no citan, citan un fragmento no recuperado o usan `IncumpleRegla`, y los cuenta en `traza.descartados` (FR-010, I-PRE-3).
 
-## Tablas (esquema `cum`, migración `001_cum.sql`)
+## Tablas (esquema `cum`, migraciones `001_cum.sql` y `002_corpus_normativo.sql`)
 
 | Tabla | Columnas clave | Índices y restricciones |
 |---|---|---|
 | `cum.registro_auditoria` | `secuencia bigserial PK`, `id_evento text UNIQUE`, `referencias text[]`, `participantes text[]`, `contenido jsonb` (todo lo que entra en la huella), `huella_anterior text`, `huella text` | GIN en `referencias` |
 | `cum.prevalidacion` | `id text PK`, `lote_id text`, `organizacion_id text`, `creada_en timestamptz`, `datos jsonb` | Índice en `organizacion_id` |
+| `cum.fragmento_normativo` (migración `002_corpus_normativo.sql`, E3) | `id text PK` (id de cita), `documento`, `norma`, `seccion`, `texto`, `url`, `huella` (SHA-256 de lo que se embebe y se cita), `modelo_embedding`, `embedding vector(768)`, `indexado_en` | Sin índice vectorial: 17 fragmentos se recorren completos; búsqueda por `<=>` (coseno) filtrando por `modelo_embedding` |
 
 El registro se reconstruye desde `contenido`, la fuente de la huella; `referencias` y `participantes` se repiten como columnas solo para buscar. Sin FK a otros esquemas (ADR-002). En memoria, los repositorios equivalentes usan `al_revertir` de la unidad de trabajo.
