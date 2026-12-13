@@ -42,6 +42,25 @@ UPDATE cum.registro_auditoria SET contenido = jsonb_set(contenido, '{datos,canti
 
 `GET /auditoria/expedientes/<id>` debe responder `integra: false` y `primerRegistroRoto: 2` (ESC-CUM-04).
 
+## 4. RAG normativo y agente (E3)
+
+Sin clave, todo se prueba con dobles: `uv run pytest -q tests/compliance_traceability/test_rag_agente.py`. Para la integración con pgvector, sin red, se puede usar una base exclusiva:
+
+```bash
+POSTGRES_PUERTO=127.0.0.1:55530 docker compose -p ragcum up -d --wait db
+DATABASE_URL=postgresql+psycopg://rescate:rescate@127.0.0.1:55530/rescate \
+  uv run pytest -q -m integracion tests/compliance_traceability
+docker compose -p ragcum down -v
+```
+
+Con clave (`GEMINI_API_KEY` en `.env` o en el entorno, nunca en un archivo versionado):
+
+1. **Migrar e indexar:** `uv run python -m rescate.shared.migraciones` y luego `uv run python -m rescate.compliance_traceability.adapters.ia.indexar`. La primera pasada embebe los 17 fragmentos con `gemini-embedding-001` (17 llamadas). Las siguientes solo embeben lo que cambió en `docs/research/`. Con `--determinista` se indexa sin red, para probar el flujo; esos vectores no sirven para medir calidad. Los indexados con otro modelo no se mezclan en la búsqueda.
+2. **Prevalidar con imagen:** con `DATABASE_URL` y la clave, `POST /prevalidaciones` con la foto de una etiqueta. Se espera `modo: "IA"`, `datosExtraidos` por confirmar, hallazgos `IA-NORMA` con `citas` y, en `cum.prevalidacion.datos->'traza'`, `descartados` y `versionCorpus`.
+3. **Variables:** `CUM_AGENTE=false` vuelve al extractor solo de E2; `CUM_AGENTE_TIEMPO_LIMITE_S` (20 por defecto), `CUM_RAG_FRAGMENTOS` (4) y `GEMINI_MODELO_EMBEDDINGS` (`gemini-embedding-001`). Si se cambia el modelo de embeddings, hay que reindexar.
+
+La prueba de humo con Gemini real del 2026-12-13 está en `evidencias/2026-12-13-humo-rag-agente.md`. La indexación y la recuperación funcionaron. La prevalidación de punta a punta terminó siempre en `Reglas` porque el proveedor falló: 504 por plazo vencido, 503 por demanda y, al final, 429 por cuota. El camino `IA` con citas reales sigue pendiente de ejecutar.
+
 ## Resultado de la validación (2026-12-06)
 
 Ejecutada con el servidor real (`uvicorn`) y PostgreSQL 16 en Docker:
