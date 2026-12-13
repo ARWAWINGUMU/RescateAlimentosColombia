@@ -51,10 +51,10 @@ Modelo de dominio: `domain.md`. Escenarios: `scenarios.feature` (cada escenario 
 
 ### RF-CUM-04 — Prevalidar un lote con IA
 
-- **Enunciado:** antes de publicar un lote, el donante debe poder solicitar una prevalidación. En modo `IA`, el sistema (a) ejecuta las reglas deterministas R-PRE-1..4, (b) extrae con GenAI los datos de la imagen de la etiqueta si se adjuntó, (c) compara los datos extraídos con los declarados, (d) recupera con RAG los fragmentos normativos pertinentes mediante herramientas MCP de solo lectura y (e) devuelve hallazgos, cada uno con su severidad y su cita normativa. El resultado nunca aprueba ni rechaza el lote.
+- **Enunciado:** antes de publicar un lote, el donante debe poder solicitar una prevalidación. En modo `IA`, el sistema (a) ejecuta las reglas deterministas R-PRE-1..4, (b) extrae con GenAI los datos de la imagen de la etiqueta si se adjuntó, (c) compara los datos extraídos con los declarados, (d) recupera con RAG, dentro del propio contexto (puerto `RecuperadorNormativo` sobre pgvector), los fragmentos normativos pertinentes y (e) devuelve hallazgos, cada uno con su severidad; los hallazgos normativos de la IA citan al menos un fragmento recuperado o se descartan (I-PRE-3). Un agente del lado del servidor orquesta (b), (d) y (e) con un tiempo límite global. MCP es un canal de consulta de solo lectura para clientes externos, no el medio de recuperación del agente. El resultado nunca aprueba ni rechaza el lote.
 - **Justificación:** el enunciado exige GenAI, agentes del lado del servidor, RAG y MCP en la solución; aquí ayudan a detectar errores de captura (p. ej., una fecha mal digitada) antes de publicar, sin delegar en la IA una decisión sanitaria (RN-12).
 - **Reglas:** RN-03, RN-10, RN-12.
-- **Prioridad:** MVP (especificación en E1; implementación en E3, ver `docs/plan/plan-general.md`).
+- **Prioridad:** MVP (especificación en E1; extracción en E2; RAG, agente y citas en E3, ver ADR-004 §3.1).
 - **Criterios de aceptación:** ESC-CUM-08, ESC-CUM-09, ESC-CUM-10.
 
 ### RF-CUM-05 — Prevalidar con reglas cuando la IA no está disponible

@@ -47,14 +47,18 @@ Prefijos `/auditoria` y `/prevalidaciones`. El actor llega por el proveedor de l
                        "tipoFecha": "duracionMinima", "porConfirmar": true},
     "hallazgos": [
       {"codigo": "IA-FECHA", "origen": "IA", "severidad": "Advertencia",
-       "mensaje": "La etiqueta dice 2026-12-08 y se declaró 2026-12-09", "regla": "RN-03"},
+       "mensaje": "La etiqueta dice 2026-12-08 y se declaró 2026-12-09", "regla": "RN-03",
+       "citas": []},
       {"codigo": "R-PRE-3", "origen": "Regla", "severidad": "Advertencia",
-       "mensaje": "Faltan menos de 5 días para la fecha límite", "regla": "RN-10"}
+       "mensaje": "Faltan menos de 5 días para la fecha límite", "regla": "RN-10",
+       "citas": [{"fragmentoId": "normativa/ley-1990-2019/art-8-num-2",
+                  "norma": "Ley 1990 de 2019", "seccion": "Art. 8, num. 2",
+                  "url": "https://normograma.invima.gov.co/compilacion/docs/ley_1990_2019.htm"}]}
     ],
     "aviso": "Resultado consultivo: no aprueba ni rechaza el lote (RN-12)."
   }
   ```
-  No hay ningún campo de aprobación o rechazo (I-PRE-1). Una prevalidación `Degradada` también responde **201**, con `modo: "Reglas"`: nunca bloquea (RN-09).
+  `citas` (E3) lista los fragmentos del corpus normativo que sustentan el hallazgo; los hallazgos `IA-NORMA` del agente siempre traen al menos una (I-PRE-3). No hay ningún campo de aprobación o rechazo (I-PRE-1). Una prevalidación `Degradada` también responde **201**, con `modo: "Reglas"`: nunca bloquea (RN-09).
 - **422:** el cuerpo no cumple el esquema (campos faltantes, imagen demasiado grande o de tipo no admitido).
 - **403:** el actor no es donante habilitado.
 
