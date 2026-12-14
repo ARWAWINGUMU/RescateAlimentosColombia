@@ -255,3 +255,11 @@
 - **Incremento inicial:** base React/Vite/TypeScript y dependencias bloqueadas; build correcto, instalación npm sin vulnerabilidades reportadas. Acceso IAM, conexión RES y Docker se separan en commits posteriores.
 - **Entorno:** Node LTS portable verificado por SHA-256 y certificados del sistema para npm; sin instalación global ni TLS desactivado.
 - **Cierre del incremento web:** cinco commits funcionales separados; 13 pruebas frontend y build correctos; 470 pruebas backend con PostgreSQL. Humo real por nginx de registro/login/solicitud/logout y revocación comprobada. Docker build completo bloqueado por DNS al descargar Node; configuración y proxy sí comprobados. Guía de integración en web/README.md; evidencias detalladas en PL-IAM-28.
+
+## PL-IAM-30 — Dataset y referencias IAM
+
+- **Fecha / autor / herramienta:** 2026-12-14 COT / Yeiner / Codex (modelo específico no verificado).
+- **Solicitud y proceso:** [PL-IAM-30](./prompts/PL-IAM-30.md).
+- **Dataset:** cinco tareas con archivos permitidos y nodos pytest nuevos; validador estático 0 errores/0 avisos. Base 77f8b16: 0 errores/5 avisos de nodo ausente.
+- **Referencias:** cinco soluciones generadas en esta sesión, en copias aisladas. Aceptación verde → mutante/restauración de src rojo → referencia restaurada verde. No se aplican las propuestas al producto.
+- **Evaluación:** mantener separados los resultados deterministas, una reproducción de parches, una generación independiente, las notas Gemini y la calificación humana.
