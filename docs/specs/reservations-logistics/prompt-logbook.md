@@ -137,3 +137,7 @@ José solicitó contrastar seis parches con la rúbrica de Kelly, ejecutar Gemin
 ### E3 · Cierre de pruebas de recepción y consolidación
 
 14 de diciembre. José solicitó cerrar las tareas independientes. Codex añadió cuatro pruebas React con aviso sintético y una prueba HTTP de reintentos, saldo y expediente. Se midió cobertura sobre una integración temporal. El primer resumen de consola falló por codificación después de generar el JSON. La repetición confirmó 96,04 %. Las dos pruebas IAM omitidas por falta de configuración HTTP se ejecutaron en un Compose aislado. La sección 3 distingue resultados del agente, referencias, cobertura temporal y la medición de exactitud publicada por CUM.
+
+### E3 · Preparación para la sustentación
+
+14 de diciembre. José pidió comprobar los pendientes antes de informar al equipo. Codex corrigió la guía de integración, agregó la entrada HTML de la demo y comprobó reserva, recogida y recepción en jsdom. Pasaron las 21 pruebas web. El navegador integrado bloqueó la apertura del archivo local, por lo que no se atribuye una validación visual a esta prueba. Se registró RH-RES-02 con el hallazgo de compatibilidad histórica.
