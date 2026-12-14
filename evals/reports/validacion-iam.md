@@ -1,0 +1,54 @@
+# Golden Dataset IAM — 14 de diciembre de 2026
+
+Responsable: Yeiner. Cinco tareas, con soluciones de referencia generadas durante
+la sesión interactiva de Codex. Los parches son ejercicios de evaluación: no se
+aplican al código productivo de esta rama.
+
+## Base y método
+
+Base reproducible: `77f8b168f73fb7a1e7090e198a8a95afd4abbbcd` (develop con
+pipeline E3 y UI integrada). La comparación de seguridad V1 conserva por separado
+su base E2 `19d098d`; no se mezclan ambas mediciones.
+
+Se aplica la Skill eval-task-writer. Validador estático: **0 errores y 0 avisos**.
+Contra la base: **0 errores y 5 avisos**, uno por nodo nuevo ausente. Ninguna tarea
+queda aprobada sin hacer cambios.
+
+| Tarea | Tipo | Control de sensibilidad |
+|---|---|---|
+| T-IAM-01 | Casos borde | Quitar el límite inferior de creación de sesión |
+| T-IAM-02 | Casos borde | Hacer inclusiva la fecha de expiración |
+| T-IAM-03 | Casos borde | Omitir la coincidencia del rol de membresía |
+| T-IAM-04 | Regla nueva | Restaurar src de la base, manteniendo la prueba nueva |
+| T-IAM-05 | Refactorización | Restaurar src de la base, manteniendo la prueba nueva |
+
+En las cinco referencias: aceptación pasa, control alterado falla y referencia
+restaurada pasa. Los logs y parches están en [artefactos-iam](artefactos-iam/);
+el resumen está en [referencia-iam.json](referencia-iam.json).
+
+La normalización NFC de T-IAM-04 es una regla nueva del ejercicio, no una decisión
+de negocio incorporada al producto. No se atribuye a un defecto existente.
+
+## Reproducción del grader
+
+```powershell
+python -m evals.pipeline --reproducir --base 77f8b168f73fb7a1e7090e198a8a95afd4abbbcd --tarea T-IAM-01 --tarea T-IAM-02 --tarea T-IAM-03 --tarea T-IAM-04 --tarea T-IAM-05 --salida .git/evals-iam-nueva-ejecucion --cobertura evals/reports/cobertura-base-iam-77f8b16.json
+```
+
+El directorio de salida debe ser nuevo. Entorno: Python 3.12.10, dependencias de
+uv.lock y coverage 7.8.2. El grader verifica compilación, Ruff, arquitectura,
+esquemas OpenAPI, contratos de API, suite sin integración PostgreSQL, cobertura
+comparada y ejecución efectiva del nodo de aceptación de cada tarea.
+
+La cobertura base de lógica de negocio es **96,04 % global y 94,02 % IAM**.
+Los reportes individuales incluyen cobertura y regresiones por contexto.
+El resultado consolidado se conserva en [reproduccion-iam.json](reproduccion-iam.json).
+
+## Revisión cualitativa
+
+Esta ejecución reproduce parches de referencia; no mide una generación nueva
+con Codex CLI, su costo ni su tasa de éxito. La plantilla
+[revision-iam-humana.json](revision-iam-humana.json) vincula las calificaciones
+pendientes con la huella SHA-256 de cada parche. El evaluador humano debe
+completarla tras revisar los cinco cambios. La evaluación Gemini y el acuerdo
+humano/juez se calculan con sus calificaciones reales en una ejecución posterior.

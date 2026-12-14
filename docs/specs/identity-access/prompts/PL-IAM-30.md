@@ -13,3 +13,5 @@ Validación del dataset: 0 errores/0 avisos estáticos; con --base, 0 errores/5 
 Aceptación de las cinco referencias verde. Para las tres tareas de casos borde se introduce temporalmente un mutante (límite inferior de sesión, inclusividad de expiración y rol de membresía). Para regla/refactor se restaura solo src de la base. En todos los casos la prueba nueva falla y, tras restaurar la referencia, pasa. Los cambios quedan en parches de evaluación, no en src de esta rama.
 
 Se instala el entorno declarado por el lock vigente con TLS verificado y coverage 7.8.2 para comparaciones homogéneas. Resultados completos de grader/cobertura se conservan en los reportes al ejecutarlos. La rúbrica/calificación de Gemini y la revisión humana no se inventan ni se derivan de que una prueba pase.
+
+Resultado final: reproducción determinista 5/5 aprobadas, 0 errores, sin regresiones de cobertura. Cobertura base 96,04 % global y 94,02 % IAM. Se conserva plantilla humana con huellas de los parches; Gemini y calificación humana quedan pendientes.

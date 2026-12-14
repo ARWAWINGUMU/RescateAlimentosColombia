@@ -1,0 +1,42 @@
+[
+  {
+    "id": "T-IAM-01",
+    "sha256": "7ca873e25092eb9079d20f9d86fd0f883160e6c34829ac5dd6861fe20696025a",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  },
+  {
+    "id": "T-IAM-02",
+    "sha256": "434cd190a50fba9819f468b9dfcaf378d92c752c56f3a818cabadd91f5803566",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  },
+  {
+    "id": "T-IAM-03",
+    "sha256": "3af183c12aed8ce8ba72a85d001750712af99953a87d136d159ac8f7fdff4cdc",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  },
+  {
+    "id": "T-IAM-04",
+    "sha256": "fac4dd008b6d53901f371387f46f54a889ff71efc7a1df39329d013b1f03004b",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  },
+  {
+    "id": "T-IAM-05",
+    "sha256": "8c15f6f53934f632e7a5681853b1b6aad151d0938f280e88c3310c74a4809ad4",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  }
+]
