@@ -1,0 +1,11 @@
+--- a/src/rescate/identity_access/domain/identidad.py
++++ b/src/rescate/identity_access/domain/identidad.py
+@@ -10,7 +10,7 @@
+ 
+ 
+ def normalizar_correo(correo: str) -> str:
+-    normalizado = correo.strip().lower()
++    normalizado = correo.strip()
+     if not _PATRON_CORREO.fullmatch(normalizado):
+         raise DatosInvalidos("correo_invalido", "Correo inválido")
+     return normalizado
