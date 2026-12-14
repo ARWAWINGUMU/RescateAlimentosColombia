@@ -114,3 +114,14 @@ José pidió revisar a fondo la observación sobre campos no cubiertos. Se repro
 13 de diciembre de 2026. José solicitó avanzar con la integración tras los cambios de Yeiner. Codex conectó RES al evento de sesión vencida, probó App con el panel real y HTTP simulado, agregó verificación del contrato y comprobó el listado con dos receptoras en Compose. El entorno anterior carecía de langgraph y mcp. Se sincronizó el entorno aislado con uv.lock. Pasaron 16 pruebas web, 574 de Python sin integración ni seguridad HTTP y 48 de integración.
 
 En la API directa pasaron 27 verificaciones HTTP con un xfail conocido de CUM. Por nginx pasaron 26, con el mismo xfail y una discrepancia en SEG-CUM-06 (byte nulo, 400 frente a 403 o 422 esperados). Pendiente de acordar con CUM e IAM. Se preservó la aserción original. Se separaron referencias y corridas en el consolidador tras comprobar que combinar sus carpetas inflaría las métricas del agente. No se ejecutó Gemini ni se asignaron calificaciones humanas.
+
+### E3 · Integración temporal DON y calibración reanudable
+
+13 de diciembre de 2026. José pidió continuar el trabajo independiente.
+Codex probó App y Donaciones de 2bed06e en una copia temporal. Falló la
+selección genérica del aviso 403. Tras separar las respuestas de catálogo y
+RES y buscar el mensaje específico pasaron las 16 pruebas con HTTP simulado.
+Pasaron dos pruebas RES por nginx y 12 de evals. Se unificó el dictamen
+determinista y se completó el campo de rol de la plantilla sin asignar notas.
+El ensayo con la rúbrica DON identificó seis tareas pendientes. La reanudación
+se probó con un doble local, sin enviar datos a Gemini.

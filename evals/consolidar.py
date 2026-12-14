@@ -5,27 +5,9 @@ import json
 import re
 from pathlib import Path
 
-from evals.calibracion import CAMPOS, acuerdo, leer
+from evals.calibracion import CAMPOS, acuerdo, dictamen, leer
 
 CONTEXTOS = ("iam", "don", "res", "cum")
-
-
-def dictamen(reporte, nodos):
-    if reporte.get("aprobado") is False:
-        return False
-    controles = reporte.get("controles", {})
-    comunes = {"compilacion", "lint", "arquitectura", "esquemas_openapi", "contratos_api"}
-    pruebas = {"pruebas_y_cobertura", "pruebas_y_contratos"}
-    if (
-        reporte.get("aprobado") is not True
-        or not comunes <= controles.keys()
-        or not pruebas.intersection(controles)
-        or not nodos
-        or any(c.get("codigo_salida") != 0 or "error" in c for c in controles.values())
-        or not set(nodos) <= {c.get("nodo") for c in controles.values()}
-    ):
-        raise ValueError("Reporte aprobado sin evidencia suficiente")
-    return True
 
 
 def consolidar(raiz, *, referencias=False):

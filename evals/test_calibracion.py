@@ -155,3 +155,43 @@ def test_referencias_no_inflan_resultados_del_agente(tmp_path):
     (base / "T-DON-01.patch").write_bytes(b"otro")
     with pytest.raises(ValueError):
         consolidar(tmp_path, referencias=True)
+
+
+def test_juez_res_reanuda_y_rechaza_cambio_de_rubrica(tmp_path, monkeypatch):
+    import shutil
+    from argparse import Namespace
+    from pathlib import Path
+
+    from evals import juzgar_res
+
+    raiz = Path(__file__).parent
+    (tmp_path / "dataset").mkdir()
+    shutil.copy(raiz / "dataset/tareas-res.jsonl", tmp_path / "dataset")
+    shutil.copytree(raiz / "reports/artefactos-res", tmp_path / "reports/artefactos-res")
+    args = Namespace(enviar=False, rubrica=tmp_path / "rubrica")
+    args.rubrica.write_text("piloto")
+    llamadas = []
+
+    def simular(args, tarea, parche, tmp):
+        llamadas.append(tarea["id"])
+        return {
+            "id": tarea["id"],
+            "modelo": "local",
+            "evaluador": "Gemini",
+            "sha256": juzgar_res.huella(parche),
+            "motivo": "Prueba local",
+            **dict.fromkeys(CAMPOS, 4),
+        }
+
+    monkeypatch.setattr(juzgar_res, "evaluar_juez", simular)
+    monkeypatch.setenv("GEMINI_API_KEY", "simulada")
+    monkeypatch.setenv("GEMINI_JUEZ_MODELO", "local")
+    juzgar_res.ejecutar(args, tmp_path)
+    assert not llamadas
+    args.enviar = True
+    juzgar_res.ejecutar(args, tmp_path)
+    juzgar_res.ejecutar(args, tmp_path)
+    assert len(llamadas) == len(set(llamadas)) == 6
+    args.rubrica.write_text("otra")
+    with pytest.raises(ValueError, match="procedencia"):
+        juzgar_res.ejecutar(args, tmp_path)

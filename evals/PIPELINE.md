@@ -46,3 +46,26 @@ uv run --locked --with coverage==7.8.2 python -m evals.pipeline --reproducir --b
 ~~~
 
 La prueba con cliente simulado valida formato y rechazo de notas inválidas. La aprobación conjunta sigue pendiente hasta obtener respuestas reales. El adaptador no calcula el coste ni sustituye la revisión humana.
+
+## Calificar los seis parches existentes de RES
+
+Completar primero la [revisión independiente](revision-res.md). En PowerShell, para
+usar la versión de la rúbrica comprobada antes de integrar DON, desde la raíz:
+
+~~~powershell
+git show 2bed06e:evals/rubricas/calidad-pruebas.md | Set-Content -Encoding utf8NoBOM .venv/rubrica-res.md
+uv run --locked python -m evals.juzgar_res --rubrica .venv/rubrica-res.md
+~~~
+
+Usar PowerShell 7. Tras integrar la rúbrica se puede omitir el argumento si se
+conserva el contenido. El ensayo local no llama al proveedor. Para una corrida
+real, configurar GEMINI_API_KEY y GEMINI_JUEZ_MODELO en el entorno local y agregar
+`--enviar` al segundo comando. Esto transmite la tarea, el parche y la rúbrica
+a Gemini y puede generar cargos. Ejecutar una sola instancia por vez.
+
+Cada respuesta validada se guarda en `evals/reports/revision-res-gemini.json`.
+Repetir con el mismo modelo y rúbrica omite las notas ya guardadas. Si se
+interrumpe antes de guardar una respuesta, el proveedor podría cobrar el reintento.
+Un cambio de tarea, parche, modelo o rúbrica exige revisar la procedencia antes
+de continuar. Con ambas revisiones, ejecutar `uv run --locked python -m evals.consolidar`.
+No sumar el corte `--referencias` al del agente.
