@@ -23,7 +23,11 @@ queda aprobada sin hacer cambios.
 | T-IAM-05 | Refactorización | Restaurar src de la base, manteniendo la prueba nueva |
 
 En las cinco referencias: aceptación pasa, control alterado falla y referencia
-restaurada pasa. Los logs y parches están en [artefactos-iam](artefactos-iam/);
+restaurada pasa. En T-IAM-01/02/03 el fallo es de comportamiento; en T-IAM-04/05
+es ImportError por la función/constante ausente al restaurar src de la base.
+Estos dos últimos controles prueban dependencia del cambio, no sensibilidad
+semántica: falta mutar el comportamiento manteniendo importables esos símbolos.
+Los logs y parches están en [artefactos-iam](artefactos-iam/);
 el resumen está en [referencia-iam.json](referencia-iam.json).
 
 La normalización NFC de T-IAM-04 es una regla nueva del ejercicio, no una decisión
@@ -47,10 +51,11 @@ El resultado consolidado se conserva en [reproduccion-iam.json](reproduccion-iam
 ## Revisión cualitativa
 
 Esta ejecución reproduce parches de referencia; no mide una generación nueva
-con Codex CLI, su costo ni su tasa de éxito. La plantilla
-[revision-iam-humana.json](revision-iam-humana.json) vincula las calificaciones
-pendientes con la huella SHA-256 de cada parche. El evaluador humano debe
-completarla tras revisar los cinco cambios.
+con Codex CLI, su costo ni su tasa de éxito.
+[revision-iam-humana.json](revision-iam-humana.json) registra las notas y
+justificaciones compartidas por Yeiner en esta conversación, vinculadas a la
+huella SHA-256 de cada parche. Se conserva su valoración crítica sin ajustarla
+para coincidir con Gemini.
 
 ### Evaluación Gemini ejecutada
 
@@ -69,7 +74,30 @@ reescribir la respuesta del modelo. El juicio cualitativo no reemplaza las
 pruebas de sensibilidad ni las verificaciones deterministas.
 
 [calibracion-iam.json](calibracion-iam.json) verifica las huellas y registra
-**5/5 aprobadas por doble grader determinista/Gemini**. La calificación humana
-sigue pendiente; todavía no hay pares para calcular acuerdo o kappa.
+**5/5 aprobadas por doble grader determinista/Gemini**. Esto no equivale a
+aprobación humana: según el umbral no engañosa ≥ 4, Yeiner aprueba **3/5**.
 El consolidado reproduccion-iam.json conserva la ejecución determinista anterior
 al llamado de Gemini, como registro histórico separado.
+
+### Calificación humana y discrepancias
+
+| Tarea | Legibilidad | Casos borde | No engañosa | Dictamen humano |
+|---|---:|---:|---:|---|
+| T-IAM-01 | 5 | 5 | 5 | Aprueba |
+| T-IAM-02 | 5 | 5 | 5 | Aprueba |
+| T-IAM-03 | 5 | 5 | 5 | Aprueba |
+| T-IAM-04 | 4 | 5 | 3 | No aprueba |
+| T-IAM-05 | 5 | 4 | 3 | No aprueba |
+
+Promedios: 4,8 / 4,8 / 4,2; total 69/75 = **4,6/5**. El promedio no sustituye
+el umbral por criterio. Acuerdo exacto humano/Gemini: 80 % en legibilidad,
+80 % en borde y 60 % en no engañosa y dictamen. Kappa es 0 en los cuatro ejes:
+Gemini usa una sola categoría (todo 5/aprobado), de modo que el acuerdo observado
+coincide con el esperado por las marginales. Con cinco pares no se extrapola a
+la fiabilidad general del juez.
+
+La revisión detectó una limitación de la evidencia que el grader determinista y
+Gemini no penalizaron: un import roto no demuestra que la prueba detecte una
+regla mal implementada. Se conservan los logs originales y las calificaciones;
+una futura validación semántica se añadirá como nueva evidencia, sin reescribir
+esta evaluación histórica ni subir sus notas automáticamente.

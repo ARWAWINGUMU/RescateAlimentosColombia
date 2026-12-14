@@ -36,3 +36,14 @@ T-IAM-05: legibilidad / borde / no engañosa — motivo
 Con tus notas se completa [la plantilla](../../../evals/reports/revision-iam-humana.json)
 y se ejecuta calibracion con humano y juez. Cada nota queda vinculada a la huella
 del parche. Si cambia el parche, la evaluación debe revisarse de nuevo.
+
+## Evaluación recibida — 2026-12-14
+
+Yeiner compartió las notas y sus justificaciones en la conversación. Se
+registraron sin modificar sus valores: 01/02/03 = 5/5/5; 04 = 4/5/3;
+05 = 5/4/3. Promedio general 4,6/5, pero solo tres tareas cumplen el umbral
+de aprobación humana, porque las otras dos tienen no engañosa = 3.
+
+La observación sobre ImportError de 04/05 se confirmó en los logs. No es el
+mismo tipo de evidencia que una aserción que detecta comportamiento incorrecto.
+Resultados y discrepancias: [calibración](../../../evals/reports/calibracion-iam.json).

@@ -288,3 +288,10 @@
 - Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
 - Detalle: [PL-IAM-33](./prompts/PL-IAM-33.md).
 - PR #35, #37 y #38 fusionados. Guía humana preparada; informe fuera del repo. Notas humanas pendientes del evaluador.
+
+## PL-IAM-34 — Calificación humana y discrepancias
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Detalle: [PL-IAM-34](./prompts/PL-IAM-34.md).
+- Notas recibidas: 5/5/5, 5/5/5, 5/5/5, 4/5/3, 5/4/3. Calibración ejecutada, promedio 4,6/5 y aprobación humana 3/5.
+- Corrección: ImportError en 04/05 no demuestra sensibilidad semántica; RH-IAM-07.
