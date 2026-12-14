@@ -1,0 +1,31 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Acceso } from "./Acceso";
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+it("el formulario usa la sesión devuelta por IAM, no un perfil declarado", async () => {
+  const sesion = { accessToken: "token-fixture", tokenType: "bearer", expiraEn: "2026-12-20T00:00:00Z" };
+  const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(sesion), { status: 201 }));
+  vi.stubGlobal("fetch", fetch);
+  const recibir = vi.fn(); const usuario = userEvent.setup();
+  render(<Acceso alIngresar={recibir} />);
+  await usuario.type(screen.getByLabelText("Correo electrónico"), "persona@example.org");
+  await usuario.type(screen.getByLabelText("Contraseña"), "sintetica");
+  await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
+  expect(recibir).toHaveBeenCalledWith(sesion);
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ correo: "persona@example.org", contrasena: "sintetica" });
+});
+
+it("credenciales rechazadas no abren una sesión", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 401 })));
+  const recibir = vi.fn(); const usuario = userEvent.setup();
+  render(<Acceso alIngresar={recibir} />);
+  await usuario.type(screen.getByLabelText("Correo electrónico"), "persona@example.org");
+  await usuario.type(screen.getByLabelText("Contraseña"), "incorrecta");
+  await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(recibir).not.toHaveBeenCalled();
+});
