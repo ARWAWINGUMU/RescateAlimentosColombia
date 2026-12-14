@@ -9,7 +9,8 @@ Proyecto final de *Fundamentos de Ingeniería de Software asistida por IA*, Univ
 ## Estado
 
 - **Entrega 1** (30-nov): especificación (DDD, SDD, BDD, RTM, bitácora de prompts y Skills). Tag `v0.1.0`.
-- **Entrega 2** (7-dic, en curso): arquitectura y prototipo funcional. Rama `entregable-2` y tag `v0.2.0` al cierre. Plan en `docs/plan/plan-entrega-2.md`.
+- **Entrega 2:** arquitectura y prototipo funcional, publicados en `entregable-2` y `v0.2.0`.
+- **Entrega 3** (en curso): verificación, seguridad, evals y SPA compartida. Plan en [plan E3](docs/plan/plan-entrega-3.md).
 
 ## Levantar el proyecto desde cero
 
@@ -21,9 +22,11 @@ docker compose up --build
 ```
 
 - API: http://localhost:8000. La documentación interactiva está en http://localhost:8000/docs.
+- Web: http://localhost:8080, con acceso IAM y conexión de Reservas. Guía de cuentas, proxy e integración de las vistas de cada contexto en [web/README.md](web/README.md). DON/CUM completan sus pantallas sobre esta SPA.
 - `GET /salud`: el proceso responde. `GET /salud/lista`: la base de datos responde (503 si no).
 - Al arrancar, el contenedor aplica las migraciones de cada esquema (`shared`, `iam`, `don`, `res`, `cum`).
-- Con `AUTENTICACION=fake` (por defecto), el actor se envía en las cabeceras `X-Actor-Usuario`, `X-Actor-Organizacion` y `X-Actor-Perfil` (`DONANTE`, `RECEPTORA` o `ADMINISTRADOR`). El entorno `local` incluye el lote de prueba `lote-demo-1` (40 unidades de pan).
+- Compose y `.env.example` usan `AUTENTICACION=iam` para la UI: sesión Bearer y representación comprobada. Un `.env` anterior debe actualizarse explícitamente si aún usa `fake`.
+- `AUTENTICACION=fake` queda disponible solo para pruebas explícitas con cabeceras `X-Actor-Usuario`, `X-Actor-Organizacion` y `X-Actor-Perfil`; no usarlo para demostrar controles de acceso de la web. Las organizaciones y lotes del modo real se preparan por sus contratos, no mediante el lote del fake.
 - Cada respuesta trae `X-Request-ID`, y los logs JSON de la API llevan ese mismo `requestId`.
 
 ## Pruebas
