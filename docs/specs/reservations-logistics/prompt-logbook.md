@@ -133,3 +133,7 @@ José solicitó contrastar seis parches con la rúbrica de Kelly, ejecutar Gemin
 ### E3 · Verificación de SONDA-RES-01
 
 14 de diciembre de 2026. José autorizó evaluar la sonda con Gemini y la rúbrica de Kelly. Codex verificó las huellas y el rechazo del juez frente al veredicto humano de aprobación. Se conservó la discrepancia fuera de la calibración de las seis tareas.
+
+### E3 · Cierre de pruebas de recepción y consolidación
+
+14 de diciembre. José solicitó cerrar las tareas independientes. Codex añadió cuatro pruebas React con aviso sintético y una prueba HTTP de reintentos, saldo y expediente. Se midió cobertura sobre una integración temporal. El primer resumen de consola falló por codificación después de generar el JSON. La repetición confirmó 96,04 %. Las dos pruebas IAM omitidas por falta de configuración HTTP se ejecutaron en un Compose aislado. La sección 3 distingue resultados del agente, referencias, cobertura temporal y la medición de exactitud publicada por CUM.
