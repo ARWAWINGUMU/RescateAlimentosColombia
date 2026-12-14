@@ -1,0 +1,14 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________________ test_registro_nombre_nfc_y_limites ______________________
+
+acceso = (<rescate.identity_access.application.identidad.ServicioIdentidad object at 0x000002073A6BAFF0>, <rescate.identity_acc...eguridadIdentidad object at 0x000002073A6BB620>, [datetime.datetime(2026, 12, 6, 20, 0, tzinfo=datetime.timezone.utc)])
+
+    def test_registro_nombre_nfc_y_limites(acceso):
+>       from rescate.identity_access.domain.identidad import normalizar_nombre
+E       ImportError: cannot import name 'normalizar_nombre' from 'rescate.identity_access.domain.identidad' (C:\Users\kakua\Documents\MAESTRIA\PROYECTO FINAL\evaluacion-iam-referencias\T-IAM-04\src\rescate\identity_access\domain\identidad.py)
+
+tests\identity_access\test_registro_sesiones.py:109: ImportError
+=========================== short test summary info ===========================
+FAILED tests/identity_access/test_registro_sesiones.py::test_registro_nombre_nfc_y_limites
+1 failed in 1.23s

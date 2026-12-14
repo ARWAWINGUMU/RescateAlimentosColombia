@@ -1,0 +1,47 @@
+[
+  {
+    "id": "T-IAM-01",
+    "sha256": "7ca873e25092eb9079d20f9d86fd0f883160e6c34829ac5dd6861fe20696025a",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba me parece clara y fácil de entender. Revisa que no se pueda autenticar una sesión un microsegundo antes de su creación y que sí funcione en el momento exacto. También verifica que los datos de la sesión no cambien. El fallo de sensibilidad demuestra que detecta cuando se rompe esa validación.",
+    "evaluador": "humano Yeiner"
+  },
+  {
+    "id": "T-IAM-02",
+    "sha256": "434cd190a50fba9819f468b9dfcaf378d92c752c56f3a818cabadd91f5803566",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Considero que está bien planteada porque comprueba que cerrar una sesión vencida no afecte otra sesión que todavía está activa. Además, revisa que las fechas y los datos originales se mantengan. Me parece una prueba completa para lo que se está pidiendo y el fallo de sensibilidad confirma que detecta el problema.",
+    "evaluador": "humano Yeiner"
+  },
+  {
+    "id": "T-IAM-03",
+    "sha256": "3af183c12aed8ce8ba72a85d001750712af99953a87d136d159ac8f7fdff4cdc",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba se entiende bien. Primero comprueba que el usuario puede publicar y luego cambia su rol para verificar que ya no tenga ese permiso. También revisa que la organización siga verificada, que se conserve la versión de autorización y que no se generen eventos. Considero que cubre bien el caso y detecta cuando se permite publicar incorrectamente.",
+    "evaluador": "humano Yeiner"
+  },
+  {
+    "id": "T-IAM-04",
+    "sha256": "fac4dd008b6d53901f371387f46f54a889ff71efc7a1df39329d013b1f03004b",
+    "calidad_legibilidad": 4,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 3,
+    "motivo": "Me parece una prueba bastante completa porque revisa la normalización de los nombres, el límite de 255 y 256 caracteres y varios valores inválidos. También verifica que esos intentos no creen usuarios ni sesiones adicionales. Le doy 4 en legibilidad porque tiene varios casos agrupados y se podría organizar mejor. En el último criterio le doy 3 porque la prueba de sensibilidad falla al no encontrar la función importada, pero eso no demuestra directamente que detecte una normalización incorrecta.",
+    "evaluador": "humano Yeiner"
+  },
+  {
+    "id": "T-IAM-05",
+    "sha256": "8c15f6f53934f632e7a5681853b1b6aad151d0938f280e88c3310c74a4809ad4",
+    "calidad_legibilidad": 5,
+    "casos_borde": 4,
+    "pruebas_no_enganosas": 3,
+    "motivo": "La prueba es sencilla y permite entender qué se está verificando. Comprueba que el patrón esté compilado, que los correos se normalicen y que se rechacen algunos valores inválidos. Considero que se podrían incluir más casos para cubrir mejor los límites. Además, el fallo de sensibilidad ocurre porque no encuentra la constante del patrón, así que no demuestra completamente que detecte un cambio incorrecto en la validación de correos.",
+    "evaluador": "humano Yeiner"
+  }
+]

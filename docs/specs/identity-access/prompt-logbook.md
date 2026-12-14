@@ -255,3 +255,49 @@
 - **Incremento inicial:** base React/Vite/TypeScript y dependencias bloqueadas; build correcto, instalación npm sin vulnerabilidades reportadas. Acceso IAM, conexión RES y Docker se separan en commits posteriores.
 - **Entorno:** Node LTS portable verificado por SHA-256 y certificados del sistema para npm; sin instalación global ni TLS desactivado.
 - **Cierre del incremento web:** cinco commits funcionales separados; 13 pruebas frontend y build correctos; 470 pruebas backend con PostgreSQL. Humo real por nginx de registro/login/solicitud/logout y revocación comprobada. Docker build completo bloqueado por DNS al descargar Node; configuración y proxy sí comprobados. Guía de integración en web/README.md; evidencias detalladas en PL-IAM-28.
+
+## PL-IAM-31 — Skill y continuidad IAM–RES
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Entrada y resultados: [PL-IAM-31](./prompts/PL-IAM-31.md).
+- Skill edge-case-tests: tres mutaciones detectadas con controles restaurados correctos.
+- Acuerdo de continuidad: [IAM–RES](./acuerdo-suspension-res-e3.md).
+## PL-IAM-30 — Dataset y referencias IAM
+
+- **Fecha / autor / herramienta:** 2026-12-14 COT / Yeiner / Codex (modelo específico no verificado).
+- **Solicitud y proceso:** [PL-IAM-30](./prompts/PL-IAM-30.md).
+- **Dataset:** cinco tareas con archivos permitidos y nodos pytest nuevos; validador estático 0 errores/0 avisos. Base 77f8b16: 0 errores/5 avisos de nodo ausente.
+- **Referencias:** cinco soluciones generadas en esta sesión, en copias aisladas. Aceptación verde → mutante/restauración de src rojo → referencia restaurada verde. No se aplican las propuestas al producto.
+- **Evaluación:** mantener separados los resultados deterministas, una reproducción de parches, una generación independiente, las notas Gemini y la calificación humana.
+
+## PL-IAM-32 — Juez Gemini de IAM
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Ejecución: [PL-IAM-32](./prompts/PL-IAM-32.md).
+- Resultado: cinco referencias aprobadas por Gemini y doble grader; calificación humana pendiente. Clave local ignorada por Git.
+## PL-IAM-29 — Seguridad V1 por HTTP
+
+- **Fecha / autor / herramienta:** 2026-12-13 COT / Yeiner / Codex (modelo específico no verificado).
+- **Solicitud y secuencia:** [PL-IAM-29](./prompts/PL-IAM-29.md).
+- **Resultado:** siete escenarios, nueve casos de seguridad ejecutados contra API real con JWT y PostgreSQL; antes 19d098d y después 7e05888 pasan. IAM/shared son idénticos entre 7e05888 y la base 471f3e2; no se atribuye el nuevo CUM a esa imagen local.
+- **Artefactos:** tests/security/test_iam_http.py, docs/security/vector-iam.md y reportes UTF-8 de ambas corridas. CI recibe la clave sintética de su propia API para probar expiración correctamente.
+- **Límite:** sin nuevo hallazgo productivo, NFR ni carrera concurrente. Firma/fechas y membresía de casos específicos se preparan como fixtures en la BD de prueba; no se simula la autorización HTTP.
+
+## PL-IAM-33 — Cierre documental
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Detalle: [PL-IAM-33](./prompts/PL-IAM-33.md).
+- PR #35, #37 y #38 fusionados. Guía humana preparada; informe fuera del repo. Notas humanas pendientes del evaluador.
+
+## PL-IAM-34 — Calificación humana y discrepancias
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Detalle: [PL-IAM-34](./prompts/PL-IAM-34.md).
+- Notas recibidas: 5/5/5, 5/5/5, 5/5/5, 4/5/3, 5/4/3. Calibración ejecutada, promedio 4,6/5 y aprobación humana 3/5.
+- Corrección: ImportError en 04/05 no demuestra sensibilidad semántica; RH-IAM-07.
+
+## PL-IAM-35 — Sensibilidad semántica adicional
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Detalle: [PL-IAM-35](./prompts/PL-IAM-35.md).
+- Cuatro mutantes detectados por aserción; controles restaurados 0. Suites IAM 94 aprobadas por referencia. Notas humanas y Gemini preservadas.

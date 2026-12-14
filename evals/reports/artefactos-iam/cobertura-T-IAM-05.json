@@ -1,0 +1,32 @@
+{
+  "aprobado": true,
+  "umbral": 80,
+  "total": {
+    "cubiertas": 1553,
+    "lineas": 1616,
+    "porcentaje": 96.1
+  },
+  "contextos": {
+    "identity_access": {
+      "cubiertas": 411,
+      "lineas": 436,
+      "porcentaje": 94.27
+    },
+    "donations_inventory": {
+      "cubiertas": 481,
+      "lineas": 492,
+      "porcentaje": 97.76
+    },
+    "reservations_logistics": {
+      "cubiertas": 185,
+      "lineas": 195,
+      "porcentaje": 94.87
+    },
+    "compliance_traceability": {
+      "cubiertas": 476,
+      "lineas": 493,
+      "porcentaje": 96.55
+    }
+  },
+  "regresiones": []
+}

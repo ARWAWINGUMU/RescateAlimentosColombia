@@ -1,0 +1,11 @@
+--- a/src/rescate/identity_access/domain/identidad.py
++++ b/src/rescate/identity_access/domain/identidad.py
+@@ -6,7 +6,7 @@
+ 
+ from rescate.shared.errores import DatosInvalidos
+ 
+-_PATRON_CORREO = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
++_PATRON_CORREO = re.compile(r".*")
+ 
+ 
+ def normalizar_correo(correo: str) -> str:

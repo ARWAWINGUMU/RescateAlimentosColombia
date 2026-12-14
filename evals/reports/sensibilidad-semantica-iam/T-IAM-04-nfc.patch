@@ -1,0 +1,11 @@
+--- a/src/rescate/identity_access/domain/identidad.py
++++ b/src/rescate/identity_access/domain/identidad.py
+@@ -18,7 +18,7 @@
+ def normalizar_nombre(nombre: str) -> str:
+     if any(ord(c) <= 31 or 127 <= ord(c) <= 159 for c in nombre):
+         raise DatosInvalidos("nombre_invalido", "Nombre inválido")
+-    normalizado = unicodedata.normalize("NFC", nombre).strip()
++    normalizado = nombre.strip()
+     if not normalizado or len(normalizado) > 255:
+         raise DatosInvalidos("nombre_invalido", "Nombre inválido")
+     return normalizado

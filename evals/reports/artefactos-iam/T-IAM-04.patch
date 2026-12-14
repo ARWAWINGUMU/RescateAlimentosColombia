@@ -1,0 +1,87 @@
+diff --git a/src/rescate/identity_access/application/identidad.py b/src/rescate/identity_access/application/identidad.py
+index e1f1b4b..57b1926 100644
+--- a/src/rescate/identity_access/application/identidad.py
++++ b/src/rescate/identity_access/application/identidad.py
+@@ -4,7 +4,12 @@ from datetime import datetime, timedelta
+ from uuid import uuid4
+ 
+ from rescate.identity_access.application.puertos import RepositorioIdentidad, Seguridad
+-from rescate.identity_access.domain.identidad import Sesion, Usuario, normalizar_correo
++from rescate.identity_access.domain.identidad import (
++    Sesion,
++    Usuario,
++    normalizar_correo,
++    normalizar_nombre,
++)
+ from rescate.shared.contratos.unidad_de_trabajo import FabricaUnidadDeTrabajo, UnidadDeTrabajo
+ from rescate.shared.errores import DatosInvalidos, NoAutenticado
+ 
+@@ -24,9 +29,11 @@ class ServicioIdentidad:
+ 
+     def registrar(self, correo: str, nombre: str, contrasena: str) -> Usuario:
+         correo = normalizar_correo(correo)
+-        if not nombre.strip() or not contrasena:
++        if not contrasena:
+             raise DatosInvalidos("registro_invalido", "Nombre y contraseña son obligatorios")
+-        usuario = Usuario(str(uuid4()), correo, nombre.strip(), self.seguridad.hash(contrasena))
++        usuario = Usuario(
++            str(uuid4()), correo, normalizar_nombre(nombre), self.seguridad.hash(contrasena)
++        )
+         with self.fabrica() as uow:
+             self.repositorio.agregar_usuario(uow, usuario)
+         return usuario
+diff --git a/src/rescate/identity_access/domain/identidad.py b/src/rescate/identity_access/domain/identidad.py
+index a0b7b4a..dbb872c 100644
+--- a/src/rescate/identity_access/domain/identidad.py
++++ b/src/rescate/identity_access/domain/identidad.py
+@@ -1,6 +1,7 @@
+ """Identidad y sesión; sin dependencias de infraestructura."""
+ 
+ import re
++import unicodedata
+ from dataclasses import dataclass, field
+ from datetime import datetime
+ 
+@@ -14,6 +15,15 @@ def normalizar_correo(correo: str) -> str:
+     return normalizado
+ 
+ 
++def normalizar_nombre(nombre: str) -> str:
++    if any(ord(c) <= 31 or 127 <= ord(c) <= 159 for c in nombre):
++        raise DatosInvalidos("nombre_invalido", "Nombre inválido")
++    normalizado = unicodedata.normalize("NFC", nombre).strip()
++    if not normalizado or len(normalizado) > 255:
++        raise DatosInvalidos("nombre_invalido", "Nombre inválido")
++    return normalizado
++
++
+ @dataclass(frozen=True)
+ class Usuario:
+     id: str
+diff --git a/tests/identity_access/test_registro_sesiones.py b/tests/identity_access/test_registro_sesiones.py
+index a2563dd..fcb1101 100644
+--- a/tests/identity_access/test_registro_sesiones.py
++++ b/tests/identity_access/test_registro_sesiones.py
+@@ -103,3 +103,22 @@ def test_token_alterado_y_firma_ajena(acceso):
+     for invalido in ["no-es-jwt", token + "x", ajeno.emitir(usuario.id, sesion)]:
+         with pytest.raises(NoAutenticado):
+             servicio.autenticar(invalido)
++
++
++def test_registro_nombre_nfc_y_limites(acceso):
++    from rescate.identity_access.domain.identidad import normalizar_nombre
++    from rescate.shared.errores import DatosInvalidos
++
++    servicio, repo, _, _ = acceso
++    assert normalizar_nombre("  Cafe\u0301  ") == "Café"
++    persona = servicio.registrar("nfc@example.org", "  Cafe\u0301  ", "sintetica")
++    assert persona.nombre == "Café"
++    assert repo.usuarios[persona.id].nombre == "Café"
++    limite = servicio.registrar("limite@example.org", "a" * 255, "sintetica")
++    assert limite.nombre == "a" * 255
++    for nombre in ("a" * 256, "", "   ", "a\tb", "\x00a", "a\x7f", "\x85a", "\na"):
++        with pytest.raises(DatosInvalidos) as fallo:
++            servicio.registrar("invalido@example.org", nombre, "sintetica")
++        assert fallo.value.codigo == "nombre_invalido"
++        assert len(repo.usuarios) == 2
++        assert not repo.sesiones

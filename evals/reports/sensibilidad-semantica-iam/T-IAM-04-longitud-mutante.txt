@@ -1,0 +1,26 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________________ test_registro_nombre_nfc_y_limites ______________________
+
+acceso = (<rescate.identity_access.application.identidad.ServicioIdentidad object at 0x0000012573AFAC60>, <rescate.identity_acc...eguridadIdentidad object at 0x0000012573AFBA10>, [datetime.datetime(2026, 12, 6, 20, 0, tzinfo=datetime.timezone.utc)])
+
+    def test_registro_nombre_nfc_y_limites(acceso):
+        from rescate.identity_access.domain.identidad import normalizar_nombre
+        from rescate.shared.errores import DatosInvalidos
+    
+        servicio, repo, _, _ = acceso
+        assert normalizar_nombre("  Cafe\u0301  ") == "Café"
+        persona = servicio.registrar("nfc@example.org", "  Cafe\u0301  ", "sintetica")
+        assert persona.nombre == "Café"
+        assert repo.usuarios[persona.id].nombre == "Café"
+        limite = servicio.registrar("limite@example.org", "a" * 255, "sintetica")
+        assert limite.nombre == "a" * 255
+        for nombre in ("a" * 256, "", "   ", "a\tb", "\x00a", "a\x7f", "\x85a", "\na"):
+>           with pytest.raises(DatosInvalidos) as fallo:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE DatosInvalidos
+
+tests\identity_access\test_registro_sesiones.py:120: Failed
+=========================== short test summary info ===========================
+FAILED tests/identity_access/test_registro_sesiones.py::test_registro_nombre_nfc_y_limites
+1 failed in 1.06s

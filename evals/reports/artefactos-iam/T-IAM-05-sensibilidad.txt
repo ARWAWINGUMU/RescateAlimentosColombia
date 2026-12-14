@@ -1,0 +1,14 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________ test_patron_correo_compilado_preserva_contrato ________________
+
+    def test_patron_correo_compilado_preserva_contrato():
+        import re
+    
+>       from rescate.identity_access.domain.identidad import _PATRON_CORREO, normalizar_correo
+E       ImportError: cannot import name '_PATRON_CORREO' from 'rescate.identity_access.domain.identidad' (C:\Users\kakua\Documents\MAESTRIA\PROYECTO FINAL\evaluacion-iam-referencias\T-IAM-05\src\rescate\identity_access\domain\identidad.py)
+
+tests\identity_access\test_registro_sesiones.py:111: ImportError
+=========================== short test summary info ===========================
+FAILED tests/identity_access/test_registro_sesiones.py::test_patron_correo_compilado_preserva_contrato
+1 failed in 0.67s

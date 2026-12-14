@@ -56,3 +56,29 @@ la de esta rama; las salidas están en `evals/reports/seguridad-cum/`. SEG-CUM-0
 marcada `xfail(strict=True)`: documenta un riesgo residual (reescritura completa de la
 cadena desde la base) y fallará en cuanto exista un control que la detecte, para que se
 actualice la prueba.
+
+## IAM (V1)
+
+`test_iam_http.py` ejecuta siete escenarios (nueve casos parametrizados) contra IAM real:
+registro con campo administrativo, JWT alterado, cabeceras fake, revocación, expediente
+ajeno, organización Pendiente y sesión firmada vencida. No usa TestClient.
+
+Además de RESCATE_API_URL, los dos casos de preparación SQL requieren DATABASE_URL de
+la misma API de pruebas. La expiración requiere IAM_SECURITY_JWT_KEY sintética de esa
+API; el test comprueba primero la firma original y que se actualice una sesión. Nunca
+usar servidor, datos ni claves de producción. Las identidades son únicas por corrida.
+
+Ejemplo sobre una API aislada que ya se haya levantado con IAM (variables de prueba):
+
+```bash
+RESCATE_API_URL=http://127.0.0.1:18010 \
+DATABASE_URL=postgresql+psycopg://rescate:rescate@127.0.0.1:55510/rescate \
+IAM_SECURITY_JWT_KEY=la-misma-clave-sintetica-del-contenedor \
+uv run pytest tests/security/test_iam_http.py -v --strict-markers --tb=short
+```
+
+El job Seguridad HTTP ya suministra esos valores para su API efímera. Antes/después,
+controles positivos y alcance: [vector IAM](../../docs/security/vector-iam.md). En E2 y
+la API posterior pasan los nueve casos; son controles existentes verificados, no nueve
+vulnerabilidades nuevas. El lector debe distinguir estas corridas de la ejecución del
+CI sobre la rama completa con CUM/pgvector.
