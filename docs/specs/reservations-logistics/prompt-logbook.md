@@ -145,3 +145,7 @@ José solicitó contrastar seis parches con la rúbrica de Kelly, ejecutar Gemin
 ### E3 · Revisión de procedencia de la rúbrica
 
 14 de diciembre. Tras la revisión de David en #36, José pidió corregir las observaciones. Codex sustituyó la tubería de texto por lectura y escritura binaria y añadió una comprobación de SHA-256 previa al juez. La prueba simula una decodificación OEM y verifica que no se invoca al proveedor. Se mantienen las seis notas originales.
+
+### E3 · Acuerdo IAM/RES y seguimiento de calibración
+
+14 de diciembre de 2026. José compartió la confirmación de Yeiner sobre la recogida previamente autorizada. Codex actualizó el vector y la sección 3 sin modificar el comportamiento. Se reprodujo el consolidado de referencias IAM en una copia temporal de 71e6dba y se verificó el acuerdo de 3/5 con kappa 0. Se mantiene separado del corte anterior.

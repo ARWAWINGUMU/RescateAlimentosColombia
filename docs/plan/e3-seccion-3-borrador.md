@@ -28,6 +28,10 @@ Gemini dio 5 en todos los criterios. José dio 4 en efectividad a T-RES-01 por l
 
 Las pruebas detectaron [13 de 14 mutaciones seleccionadas](../../evals/reports/mutaciones-res14.json). Cambiar los separadores de la serialización en T-RES-06 conservó la equivalencia decimal pero alteró la huella histórica de solicitudes con varios campos. Una aserción experimental con la huella previa detectó el cambio. Se propone exigir una salida histórica conocida en refactorizaciones de compatibilidad. La rúbrica original y las notas permanecen intactas. La [sonda complementaria](../../evals/reports/sonda-res/README.md) se excluye del dataset y de la calibración. Gemini la rechazó por aceptar un saldo de 34 cuando se esperaban 40. El evaluador humano la aprobó sin puntuar los criterios. La mutación confirmó que la sonda no detecta la falta de restitución.
 
+### Calibración complementaria de IAM
+
+La [evidencia de Yeiner en 71e6dba](https://github.com/kellysolanomt/RescateAlimentosColombia/blob/71e6dba/evals/reports/calibracion-iam.json) se verificó por separado con `python -m evals.consolidar --referencias`. Los cinco parches de referencia pasaron el grader y el juez. La revisión humana aprobó tres y rechazó dos. El acuerdo de veredicto fue 3/5 (60 %, κ = 0). Gemini aprobó todos los casos, de modo que el acuerdo observado coincide con el esperado por los márgenes. Este seguimiento posterior al corte temporal no altera la tasa de las seis corridas RES.
+
 ## Exactitud de prevalidación de etiquetas · NFR-CUM-03
 
 En la [medición de CUM con Gemini 3.5 Flash Lite](../../evals/reports/nfr-cum-03/medicion-gemini-3.5-flash-lite-20261213T165539Z.json) del 13 de diciembre, la fecha límite coincidió en 33 de 34 etiquetas sintéticas (97,06 %, meta ≥ 90 %). Se detectaron las seis discrepancias sembradas (100 %, meta ≥ 90 %). Hubo cero hallazgos sin cita válida y cero decisiones de aprobación o rechazo. Un límite de solicitudes HTTP 429 impidió procesar una etiqueta, que se mantuvo en el denominador. Se comprobó la huella del archivo de anotaciones. Estos resultados describen el conjunto sintético y no permiten inferir exactitud sobre fotografías reales.
@@ -53,7 +57,7 @@ RES completó 12.000 solicitudes con distribución 80/20 y eventos 30.000 sin om
 
 ## Integridad y recuperación
 
-Cuatro [pruebas HTTP con IAM](../security/vector-res.md) confirmaron controles existentes en E2 y E3. Una recogida autorizada antes de la suspensión puede terminar después. Sigue pendiente acordar la garantía de negocio entre IAM y RES.
+Cuatro [pruebas HTTP con IAM](../security/vector-res.md) confirmaron controles existentes en E2 y E3. Una recogida autorizada antes de la suspensión puede terminar después. IAM y RES acordaron el 14 de diciembre que la autorización previa permite finalizar la recogida en curso. La suspensión bloquea nuevas reservas y recogidas de la organización suspendida.
 
 Antes del ajuste, el 503 excedía dos segundos. Ante un corte de PostgreSQL de 30 s, el 503 tardó 3,9732 s y 2,0242 s con DNS experimental. Ambos ensayos recuperaron la misma reserva en 0,5 s sin duplicar asignaciones. [David, en el PR #32](https://github.com/kellysolanomt/RescateAlimentosColombia/pull/32), midió 3,83 s al resolver el nombre db y 3,85 s al conectar. El tiempo de conexión por sí solo no limita la resolución DNS. Un corte reactivo tampoco garantiza la primera respuesta.
 La [repetición de ESC-RES-16](../../evals/reports/rep13/recuperacion-corregida.json) con IAM y DNS normal de Compose limitó la espera al abrir conexiones nuevas a 1,25 s. Durante 30 s sin PostgreSQL, las tres solicitudes recibieron 503 en 1,2733, 1,2685 y 1,2674 s. Desde el inicio del arranque hasta recuperar la reserva transcurrieron 0,453 s. Dos reintentos devolvieron el mismo ID y una sola asignación. Se cumple el escenario de recuperación en este ensayo. Falta una ventana mensual real para evaluar disponibilidad.
@@ -85,7 +89,7 @@ El [corte temporal](../../evals/reports/corte-temporal-14.json) combina la rama 
 | Contexto | Tareas | Evidencia determinista | Aprobación conjunta documentada |
 |---|---:|---|---|
 | RES | 6 | 6/6 corridas | 6/6 corridas |
-| IAM | 5 | 5/5 referencias | Pendiente |
+| IAM | 5 | 5/5 referencias | 5/5 referencias en el seguimiento 71e6dba |
 | DON | 5 | 5/5 referencias | 5/5 referencias |
 | CUM | 5 | 5/5 referencias | Pendiente |
 
@@ -100,7 +104,7 @@ En el entorno local con nginx, IAM y PostgreSQL, la prueba
 publicó 10 unidades. La reserva de 3 obtuvo 201 y su reintento obtuvo 200 con
 el mismo identificador, sin devolver el código. Quedaron 7 unidades. Ambas
 cancelaciones con la misma clave devolvieron 200 y dejaron 10 unidades.
-En el ensayo independiente de solape con PostgreSQL, una recogida autorizada antes de la suspensión terminó después. Las operaciones nuevas recibieron 403. El saldo final conservó 6 unidades disponibles, 2 comprometidas y 2 entregadas. Falta acordar con IAM la garantía de negocio.
+En el ensayo independiente de solape con PostgreSQL, una recogida autorizada antes de la suspensión terminó después. Las operaciones nuevas recibieron 403. El saldo final conservó 6 unidades disponibles, 2 comprometidas y 2 entregadas. El resultado coincide con el acuerdo IAM/RES.
 
 ## Recorrido RES con auditoría · 14 de diciembre
 
