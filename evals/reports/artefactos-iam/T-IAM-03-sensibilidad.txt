@@ -1,0 +1,25 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________ test_cambio_rol_membresia_invalida_permiso_vigente ______________
+
+permisos = (<rescate.identity_access.application.autorizacion.ServicioAutorizacion object at 0x0000011512AE78F0>, <rescate.identi...ck object owner=0 count=0 at 0x0000011512B0FAC0>), datetime.datetime(2026, 12, 7, 12, 0, tzinfo=datetime.timezone.utc))
+
+    def test_cambio_rol_membresia_invalida_permiso_vigente(permisos):
+        servicio, _, orgs, almacen, _ = permisos
+        actor = Actor("persona", "DONANTE", Perfil.DONANTE)
+        assert servicio.autorizar(actor, Accion.PUBLICAR).resultado is Resultado.PERMITIDO
+        modificada = replace(
+            orgs.organizaciones["DONANTE"],
+            membresias=(Membresia("persona", "RECEPTORA", True),),
+        )
+        orgs.organizaciones["DONANTE"] = modificada
+        decision = servicio.autorizar(actor, Accion.PUBLICAR)
+>       assert decision.resultado is Resultado.DENEGADO
+E       AssertionError: assert <Resultado.PERMITIDO: 'PERMITIDO'> is <Resultado.DENEGADO: 'DENEGADO'>
+E        +  where <Resultado.PERMITIDO: 'PERMITIDO'> = DecisionAutorizacion(resultado=<Resultado.PERMITIDO: 'PERMITIDO'>, accion=<Accion.PUBLICAR: 'PUBLICAR'>, usuario_id='p...26, 12, 7, 12, 0, tzinfo=datetime.timezone.utc), motivo=None, estado_organizacion='Verificada', version_autorizacion=4).resultado
+E        +  and   <Resultado.DENEGADO: 'DENEGADO'> = Resultado.DENEGADO
+
+tests\identity_access\test_autorizacion.py:252: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/identity_access/test_autorizacion.py::test_cambio_rol_membresia_invalida_permiso_vigente
+1 failed in 0.61s
