@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /tmp/iam-venv/bin/python
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.16.0, bdd-9.0.1
+collecting ... collected 9 items
+
+tests/security/test_iam_http.py::test_seg_iam_01_registro_no_autoconcede_administrador PASSED [ 11%]
+tests/security/test_iam_http.py::test_seg_iam_02_jwt_modificado_no_autentica[sub] PASSED [ 22%]
+tests/security/test_iam_http.py::test_seg_iam_02_jwt_modificado_no_autentica[exp] PASSED [ 33%]
+tests/security/test_iam_http.py::test_seg_iam_02_jwt_modificado_no_autentica[perfil] PASSED [ 44%]
+tests/security/test_iam_http.py::test_seg_iam_03_cabeceras_fake_no_sustituyen_bearer PASSED [ 55%]
+tests/security/test_iam_http.py::test_seg_iam_04_logout_invalida_el_token_previo PASSED [ 66%]
+tests/security/test_iam_http.py::test_seg_iam_05_cuenta_ajena_no_lee_expediente PASSED [ 77%]
+tests/security/test_iam_http.py::test_seg_iam_06_receptora_pendiente_con_membresia_no_reserva PASSED [ 88%]
+tests/security/test_iam_http.py::test_seg_iam_07_sesion_firmada_vencida_no_autentica PASSED [100%]
+
+============================== 9 passed in 3.04s ===============================

@@ -255,3 +255,11 @@
 - **Incremento inicial:** base React/Vite/TypeScript y dependencias bloqueadas; build correcto, instalación npm sin vulnerabilidades reportadas. Acceso IAM, conexión RES y Docker se separan en commits posteriores.
 - **Entorno:** Node LTS portable verificado por SHA-256 y certificados del sistema para npm; sin instalación global ni TLS desactivado.
 - **Cierre del incremento web:** cinco commits funcionales separados; 13 pruebas frontend y build correctos; 470 pruebas backend con PostgreSQL. Humo real por nginx de registro/login/solicitud/logout y revocación comprobada. Docker build completo bloqueado por DNS al descargar Node; configuración y proxy sí comprobados. Guía de integración en web/README.md; evidencias detalladas en PL-IAM-28.
+
+## PL-IAM-29 — Seguridad V1 por HTTP
+
+- **Fecha / autor / herramienta:** 2026-12-13 COT / Yeiner / Codex (modelo específico no verificado).
+- **Solicitud y secuencia:** [PL-IAM-29](./prompts/PL-IAM-29.md).
+- **Resultado:** siete escenarios, nueve casos de seguridad ejecutados contra API real con JWT y PostgreSQL; antes 19d098d y después 7e05888 pasan. IAM/shared son idénticos entre 7e05888 y la base 471f3e2; no se atribuye el nuevo CUM a esa imagen local.
+- **Artefactos:** tests/security/test_iam_http.py, docs/security/vector-iam.md y reportes UTF-8 de ambas corridas. CI recibe la clave sintética de su propia API para probar expiración correctamente.
+- **Límite:** sin nuevo hallazgo productivo, NFR ni carrera concurrente. Firma/fechas y membresía de casos específicos se preparan como fixtures en la BD de prueba; no se simula la autorización HTTP.
