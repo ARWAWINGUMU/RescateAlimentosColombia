@@ -124,3 +124,34 @@ def test_adaptador_gemini_local():
         evaluar(cliente, "simulado", datos)
     with pytest.raises(ValueError):
         evaluar(cliente, "simulado", dict(datos, rubrica=""))
+
+
+def test_referencias_no_inflan_resultados_del_agente(tmp_path):
+    import hashlib
+
+    from evals.consolidar import consolidar
+
+    (tmp_path / "dataset").mkdir()
+    tarea = {"id": "T-DON-01", "pytest_nodes": ["prueba"]}
+    (tmp_path / "dataset/tareas-don.jsonl").write_text(json.dumps(tarea))
+    base = tmp_path / "reports/referencia-don"
+    base.mkdir(parents=True)
+    (base / "T-DON-01.patch").write_bytes(b"referencia")
+    (base / "T-DON-01.json").write_text('{"aprobado": false}')
+    nota = {
+        "id": tarea["id"],
+        "sha256": hashlib.sha256(b"referencia").hexdigest(),
+        "motivo": "Ejemplo",
+        "evaluador": "Gemini",
+        **dict.fromkeys(CAMPOS, 5),
+    }
+    (base / "juez-gemini.json").write_text(json.dumps([nota]))
+    normal = consolidar(tmp_path)["total"]
+    assert normal["determinista"]["pendientes"] == normal["gemini"]["pendientes"] == 1
+    referencia = consolidar(tmp_path, referencias=True)["total"]
+    assert referencia["determinista"]["rechazadas"] == 1
+    assert referencia["gemini"]["aprobadas"] == 1
+    assert referencia["conjunta"]["rechazadas"] == 1
+    (base / "T-DON-01.patch").write_bytes(b"otro")
+    with pytest.raises(ValueError):
+        consolidar(tmp_path, referencias=True)

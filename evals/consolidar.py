@@ -28,7 +28,9 @@ def dictamen(reporte, nodos):
     return True
 
 
-def consolidar(raiz):
+def consolidar(raiz, *, referencias=False):
+    """Separa las soluciones de referencia de las corridas del agente."""
+    prefijo = "referencia" if referencias else "artefactos"
     carpeta = raiz / "reports"
     filas = {}
     pares = []
@@ -36,7 +38,7 @@ def consolidar(raiz):
         archivo = raiz / "dataset" / f"tareas-{ctx}.jsonl"
         if not archivo.exists():
             continue
-        artefactos = carpeta / f"artefactos-{ctx}"
+        artefactos = carpeta / f"{prefijo}-{ctx}"
         huellas = {}
         ids = []
         for linea in archivo.read_text(encoding="utf-8-sig").splitlines():
@@ -61,6 +63,8 @@ def consolidar(raiz):
         notas = {}
         for rol in ("humano", "gemini", "codex"):
             ruta = carpeta / f"revision-{ctx}-{rol}.json"
+            if referencias:
+                ruta = artefactos / f"juez-{rol}.json"
             notas[rol] = leer(ruta if ruta.exists() else None, huellas, rol)
             for i in ids:
                 nota = notas[rol].get(i)
@@ -102,4 +106,12 @@ def consolidar(raiz):
 
 
 if __name__ == "__main__":
-    print(json.dumps(consolidar(Path(__file__).resolve().parent), indent=2))
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--referencias", action="store_true", help="Solo soluciones de referencia")
+    args = parser.parse_args()
+    corte = consolidar(Path(__file__).resolve().parent, referencias=args.referencias)
+    if args.referencias:
+        corte["origen"] = "solo referencias, excluidas de las métricas del agente"
+    print(json.dumps(corte, indent=2))

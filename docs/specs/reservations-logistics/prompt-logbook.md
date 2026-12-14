@@ -108,3 +108,9 @@ José pidió revisar y resolver el comentario de David. Se reprodujeron tres res
 
 ### E3 · Segunda revisión de validaciones
 José pidió revisar a fondo la observación sobre campos no cubiertos. Se reprodujo el 500 en seis entradas adicionales, se unificaron las restricciones de texto de IAM, DON y RES y se ajustó la recolección de pytest. Ambas formas de ejecutar la suite sin integración aprobaron las mismas 426 pruebas. Las 44 de PostgreSQL se ejecutaron por separado.
+
+### E3 · Integración con el PR 34 y corte de referencias
+
+13 de diciembre de 2026. José solicitó avanzar con la integración tras los cambios de Yeiner. Codex conectó RES al evento de sesión vencida, probó App con el panel real y HTTP simulado, agregó verificación del contrato y comprobó el listado con dos receptoras en Compose. El entorno anterior carecía de langgraph y mcp. Se sincronizó el entorno aislado con uv.lock. Pasaron 16 pruebas web, 574 de Python sin integración ni seguridad HTTP y 48 de integración.
+
+En la API directa pasaron 27 verificaciones HTTP con un xfail conocido de CUM. Por nginx pasaron 26, con el mismo xfail y una discrepancia en SEG-CUM-06 (byte nulo, 400 frente a 403 o 422 esperados). Pendiente de acordar con CUM e IAM. Se preservó la aserción original. Se separaron referencias y corridas en el consolidador tras comprobar que combinar sus carpetas inflaría las métricas del agente. No se ejecutó Gemini ni se asignaron calificaciones humanas.

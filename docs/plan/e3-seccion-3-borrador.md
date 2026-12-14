@@ -51,3 +51,9 @@ La [repetición de ESC-RES-16](../../evals/reports/rep13/recuperacion-corregida.
 Las 79.200 respuestas evaluadas fueron las esperadas. RES mantuvo los percentiles de 17 y 18 ms. El tramo interno de DON registró 2,391 y 2,740 ms. Los [controles HTTP con PostgreSQL](../../evals/reports/seguridad-res/http-postgres-e1df55b.json) confirmaron una sola asignación y restitución del inventario tras cancelar.
 
 El [piloto](../../evals/reports/final13/sondas.jsonl) registró 69 éxitos, 1 fallo y 0 minutos ausentes. La primera sonda repitió la clave del ensayo manual del mismo minuto y recibió 200 en lugar de 201. Se conserva como fallo del piloto. Falta un mes calendario para calificar disponibilidad.
+
+### Corte local del 13 de diciembre · base 77f8b16
+
+En develop hay 11 tareas (6 RES y 5 CUM). Al incluir temporalmente DON (5c73926) se cuentan 16 de las 20 mínimas. El corte ordinario conserva las seis aprobaciones deterministas RES. El modo separado `python -m evals.consolidar --referencias` reconoce diez reportes deterministas aprobados (5 CUM y 5 DON) y cinco dictámenes favorables de Gemini en DON con huellas verificadas. No se suman referencias a la tasa del agente. El corte no aporta pares humano–Gemini para estimar acuerdo.
+
+Se verificó el listado de reservas activas por nginx, IAM y PostgreSQL con dos receptoras verificadas. La titular vio su reserva sin código y la segunda recibió lista vacía y total cero. Para reproducir, usar las variables de tests/security/README.md con RESCATE_API_URL apuntando a la URL web seguida de /api y ejecutar `python -m pytest tests/security/test_res_listado.py -m seguridad`. Las pruebas de React usan HTTP simulado y cubren filtro, cambio de organización, 401 y 403. No se midió rendimiento en este recorrido.
