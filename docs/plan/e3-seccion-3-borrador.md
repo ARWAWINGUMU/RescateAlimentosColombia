@@ -6,7 +6,20 @@ La línea base [19d098d](../../evals/reports/cobertura-base-19d098d.json) cubri�
 
 El grader comprueba compilación, Ruff, arquitectura, esquemas, concordancia de contratos, pruebas y cobertura. Para cada tarea comprueba también el alcance y la ejecución de la prueba de aceptación en una copia aislada. En el [corte de evals](../../evals/reports/consolidado-e3.json) aprobaron seis tareas RES, cinco casos de borde y una refactorización de la normalización decimal en código productivo. La sexta tarea se evaluó sobre 43899c6 con coverage 7.8.2 y obtuvo 96,22 % sin regresiones. El parche se conserva como evidencia. Faltan los otros contextos para evaluar al grupo.
 
-El adaptador se probó con un proceso simulado. El dictamen conjunto requiere aprobación determinista y del juez Gemini. Aún faltan la rúbrica definitiva, las evaluaciones reales y las notas humanas independientes sobre los mismos parches. Se informarán tamaño de muestra, acuerdo y kappa de Cohen por criterio y dictamen. No se computan notas de Codex como humanas.
+## Calibración humano–Gemini en Reservas
+
+El [corte de seis tareas](../../evals/reports/calibracion-res.json) obtuvo 6/6 aprobaciones conjuntas del grader determinista y Gemini 3.5 Flash Lite. José asignó las notas sin conocer los resultados de Gemini. Recibió explicaciones funcionales y había visto una propuesta de IA y resultados de mutación. La revisión fue asistida. Solo las notas de José se cuentan como humanas.
+
+| Criterio | Coincidencias | Kappa de Cohen |
+|---|---:|---:|
+| Legibilidad | 6/6 | Indefinido |
+| Casos de borde | 6/6 | Indefinido |
+| Pruebas no engañosas | 4/6 | 0 |
+| Veredicto | 6/6 | Indefinido |
+
+Gemini dio 5 en todos los criterios. José dio 4 en efectividad a T-RES-01 por la dificultad de reproducir manualmente el instante, aunque la prueba controla el reloj, y a T-RES-06 por no verificar la compatibilidad histórica. Coincidieron 16 de 18 notas. Sin rechazos no se puede estimar el kappa del veredicto. En efectividad el acuerdo observado iguala al esperado por las frecuencias marginales.
+
+Las pruebas detectaron [13 de 14 mutaciones seleccionadas](../../evals/reports/mutaciones-res14.json). Cambiar los separadores de la serialización en T-RES-06 conservó la equivalencia decimal pero alteró la huella histórica de solicitudes con varios campos. Una aserción experimental con la huella previa detectó el cambio. Se propone exigir una salida histórica conocida en refactorizaciones de compatibilidad. La rúbrica original y las notas permanecen intactas. La [sonda complementaria](../../evals/reports/sonda-res/README.md) se excluye del dataset y de la calibración.
 
 ## Rendimiento anterior al ajuste de conexiones
 
@@ -52,9 +65,9 @@ Las 79.200 respuestas evaluadas fueron las esperadas. RES mantuvo los percentile
 
 El [piloto](../../evals/reports/final13/sondas.jsonl) registró 69 éxitos, 1 fallo y 0 minutos ausentes. La primera sonda repitió la clave del ensayo manual del mismo minuto y recibió 200 en lugar de 201. Se conserva como fallo del piloto. Falta un mes calendario para calificar disponibilidad.
 
-### Corte local del 13 de diciembre · base 77f8b16
+### Corte temporal del 14 de diciembre · base 77f8b16
 
-En develop hay 11 tareas (6 RES y 5 CUM). Al incluir temporalmente DON (5c73926) se cuentan 16 de las 20 mínimas. El corte ordinario conserva las seis aprobaciones deterministas RES. El modo separado `python -m evals.consolidar --referencias` reconoce diez reportes deterministas aprobados (5 CUM y 5 DON) y cinco dictámenes favorables de Gemini en DON con huellas verificadas. No se suman referencias a la tasa del agente. El corte no aporta pares humano–Gemini para estimar acuerdo.
+El cruce temporal de RES (d8f1cec y las notas adjuntas), CUM (77f8b16), DON (2bed06e) e IAM (97b4d22) reúne 21 tareas distintas de cuatro tipos. Supera el mínimo de 20 en la copia temporal. Las 15 referencias de IAM, DON y CUM tienen reportes deterministas aprobados. Se separan de las seis corridas RES. El acuerdo de RES no se extrapola al equipo. El corte definitivo depende de la integración de ramas.
 
 Se verificó el listado de reservas activas por nginx, IAM y PostgreSQL con dos receptoras verificadas. La titular vio su reserva sin código y la segunda recibió lista vacía y total cero. Para reproducir, usar las variables de tests/security/README.md con RESCATE_API_URL apuntando a la URL web seguida de /api y ejecutar `python -m pytest tests/security/test_res_listado.py -m seguridad`. Las pruebas de React usan HTTP simulado y cubren filtro, cambio de organización, 401 y 403. No se midió rendimiento en este recorrido.
 
@@ -65,5 +78,4 @@ En el entorno local con nginx, IAM y PostgreSQL, la prueba
 publicó 10 unidades. La reserva de 3 obtuvo 201 y su reintento obtuvo 200 con
 el mismo identificador, sin devolver el código. Quedaron 7 unidades. Ambas
 cancelaciones con la misma clave devolvieron 200 y dejaron 10 unidades.
-Es una comprobación funcional secuencial y queda pendiente la carrera entre
-suspensión y recogida.
+En el ensayo independiente de solape con PostgreSQL, una recogida autorizada antes de la suspensión terminó después. Las operaciones nuevas recibieron 403. El saldo final conservó 6 unidades disponibles, 2 comprometidas y 2 entregadas. Falta acordar con IAM la garantía de negocio.

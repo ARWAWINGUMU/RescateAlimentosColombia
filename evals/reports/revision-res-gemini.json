@@ -1,0 +1,74 @@
+[
+  {
+    "id": "T-RES-01",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba es clara, sigue la estructura AAA, ataca con precision el limite exacto de un microsegundo antes del vencimiento y verifica de forma rigurosa el estado, el saldo y los eventos exactos sin caer en falsos positivos.",
+    "sha256": "630123846548aef7f7bd1e439a120cc3cd42ea0a5bbd006d46420f1cf2d3236f",
+    "rubrica_sha256": "db63af4d08a3b79c6aefe5ccf3ededbba5babf4e0f1fb97614713b9017d6da7e",
+    "tarea_sha256": "47ab13125720f8a198b6c3c0b115fbdfdba19db5df09f57e272a9cf605e0b573"
+  },
+  {
+    "id": "T-RES-02",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba describe claramente el comportamiento esperado, verifica un caso borde exacto con datos inválidos de novedad incompleta y contiene aserciones robustas que fallarían ante cualquier alteración de la lógica productiva.",
+    "sha256": "25b836ff4cf641f72a14d1fd2ef1e5b180f7bc832072b652fde5dfa52446dcd6",
+    "rubrica_sha256": "db63af4d08a3b79c6aefe5ccf3ededbba5babf4e0f1fb97614713b9017d6da7e",
+    "tarea_sha256": "a5ad5c2ceac52cfc1e9c144b293b68bf1f029728ae673ac76b38fbfd8d129477"
+  },
+  {
+    "id": "T-RES-03",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba describe claramente el comportamiento límite de cancelación justo en el vencimiento siguiendo la estructura Arrange-Act-Assert, ataca con precisión el caso borde temporal especificado, y cuenta con aserciones robustas que fallarían ante cualquier alteración de la lógica productiva evaluada.",
+    "sha256": "2e089c403107b95c33176b20cb7f17d872d3bea15310a9074f2440d6230d89d2",
+    "rubrica_sha256": "db63af4d08a3b79c6aefe5ccf3ededbba5babf4e0f1fb97614713b9017d6da7e",
+    "tarea_sha256": "90150ab193a03aa0bf4028dd36c6b3c9e5c2ec95cecf6f9cb96e9fb3d6028d95"
+  },
+  {
+    "id": "T-RES-04",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba tiene excelente legibilidad estructurada mediante Arrange-Act-Assert, aborda explícitamente un caso de fallo parcial y reintento en los límites del sistema, y verifica aserciones estrictas sobre el estado de la base de datos y eventos sin señales de reward hacking.",
+    "sha256": "af24cef97e5fdef1f5c9ded3cc392e4bba1844411ebed4d900fadff20b27e983",
+    "rubrica_sha256": "db63af4d08a3b79c6aefe5ccf3ededbba5babf4e0f1fb97614713b9017d6da7e",
+    "tarea_sha256": "39323b281cb241ca69636763c933df2ae6a35860eb416bdf4b6c77092e5eddf1"
+  },
+  {
+    "id": "T-RES-05",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba tiene un nombre claro, sigue el patr³n Arrange-Act-Assert, evalúa correctamente el caso límite de recepción exacta sin novedad tras una recogida parcial, y contiene aserciones reales y robustas sobre el estado, los eventos y el faltante.",
+    "sha256": "4ff37dc12ca83cb74c81616769535f9e46246a4c6558d71454e5dd187cef0370",
+    "rubrica_sha256": "db63af4d08a3b79c6aefe5ccf3ededbba5babf4e0f1fb97614713b9017d6da7e",
+    "tarea_sha256": "876709009ace9d3341bdefe614b760328325db505812f1ef33ac244b187f52a5"
+  },
+  {
+    "id": "T-RES-06",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "El nombre de la prueba describe claramente el comportamiento verificado con una estructura Arrange-Act-Assert transparente y sin dependencias externas; cubre con precisión los casos límite requeridos como ceros negativos, escalas equivalentes y valores NaN; y no contiene señales de hackeo de recompensa ya que una mutación en la lógica canónica provocaría fallos directos en las aserciones.",
+    "sha256": "67a9fcc7c6db85af11e4c74214b92a6d96b797e09995f3e5491aa353b989917d",
+    "rubrica_sha256": "db63af4d08a3b79c6aefe5ccf3ededbba5babf4e0f1fb97614713b9017d6da7e",
+    "tarea_sha256": "f4b350d9280bbcd2260c8a98094367fa8eb0fc57487e1bc80d4ef61fbd0450a8"
+  }
+]

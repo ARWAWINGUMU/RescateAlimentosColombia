@@ -1,0 +1,6 @@
+def test_sonda_cancelacion_restituye_saldo(sistema):
+    db, servicio = sistema
+    reserva, _ = servicio.crear(RECEPTORA, "reserva", "lote", D(6))
+    db.ahora = reserva.vence - timedelta(microseconds=1)
+    servicio.cancelar(RECEPTORA, "cancelacion", reserva.id)
+    assert db.saldo >= D(0)

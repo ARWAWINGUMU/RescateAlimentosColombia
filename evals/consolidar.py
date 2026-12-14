@@ -21,6 +21,12 @@ def consolidar(raiz, *, referencias=False):
         if not archivo.exists():
             continue
         artefactos = carpeta / f"{prefijo}-{ctx}"
+        manifiesto = carpeta / f"referencia-{ctx}.json"
+        declaradas = set()
+        if manifiesto.exists():
+            info = json.loads(manifiesto.read_text(encoding="utf-8-sig"))
+            if info.get("modo") == "referencia_generada_en_sesion_interactiva":
+                declaradas = {t["id"] for t in info["tareas"]}
         huellas = {}
         ids = []
         for linea in archivo.read_text(encoding="utf-8-sig").splitlines():
@@ -29,25 +35,37 @@ def consolidar(raiz, *, referencias=False):
             if not re.fullmatch(f"T-{ctx.upper()}-[0-9]+", i) or i in filas:
                 raise ValueError(f"Identificador repetido o incompatible: {i}")
             ids.append(i)
-            parche = artefactos / f"{i}.patch"
-            reporte = artefactos / f"{i}.json"
+            origen = artefactos
+            if i in declaradas and referencias:
+                origen = carpeta / f"artefactos-{ctx}"
+            parche = origen / f"{i}.patch"
+            reporte = origen / f"{i}.json"
             filas[i] = {"determinista": None, "tipo": tarea.get("tipo", "sin_clasificar")}
+            if i in declaradas and not referencias:
+                continue
             if parche.exists():
                 datos = parche.read_bytes().replace(b"\r\n", b"\n")
                 if not datos.strip():
-                    raise ValueError(f"Parche vacío: {i}")
+                    raise ValueError(f"Parche vacÃ­o: {i}")
                 huellas[i] = hashlib.sha256(datos).hexdigest()
             if reporte.exists():
                 if i not in huellas:
                     raise ValueError(f"Reporte sin parche: {i}")
                 r = json.loads(reporte.read_text(encoding="utf-8-sig"))
                 filas[i]["determinista"] = dictamen(r, tarea["pytest_nodes"])
+        if declaradas and declaradas != set(ids):
+            raise ValueError(f"Referencias incompletas o desconocidas en {manifiesto.name}")
         notas = {}
         for rol in ("humano", "gemini", "codex"):
             ruta = carpeta / f"revision-{ctx}-{rol}.json"
-            if referencias:
+            if declaradas:
+                if rol == "humano" and not ruta.exists():
+                    ruta = carpeta / f"revision-{ctx}-humana.json"
+                if not referencias and ruta.exists():
+                    ruta = None
+            elif referencias:
                 ruta = artefactos / f"juez-{rol}.json"
-            notas[rol] = leer(ruta if ruta.exists() else None, huellas, rol)
+            notas[rol] = leer(ruta if ruta and ruta.exists() else None, huellas, rol)
             for i in ids:
                 nota = notas[rol].get(i)
                 filas[i][rol] = nota["aprueba"] if nota else None
@@ -95,5 +113,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     corte = consolidar(Path(__file__).resolve().parent, referencias=args.referencias)
     if args.referencias:
-        corte["origen"] = "solo referencias, excluidas de las métricas del agente"
+        corte["origen"] = "solo referencias, excluidas de las mÃ©tricas del agente"
     print(json.dumps(corte, indent=2))

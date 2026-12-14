@@ -195,3 +195,25 @@ def test_juez_res_reanuda_y_rechaza_cambio_de_rubrica(tmp_path, monkeypatch):
     args.rubrica.write_text("otra")
     with pytest.raises(ValueError, match="procedencia"):
         juzgar_res.ejecutar(args, tmp_path)
+
+
+def test_referencia_interactiva_no_cuenta_como_corrida(tmp_path):
+    from evals.consolidar import consolidar
+
+    (tmp_path / "dataset").mkdir()
+    tarea = {"id": "T-IAM-01", "pytest_nodes": ["nodo"]}
+    (tmp_path / "dataset/tareas-iam.jsonl").write_text(json.dumps(tarea))
+    r = tmp_path / "reports"
+    a = r / "artefactos-iam"
+    a.mkdir(parents=True)
+    (a / "T-IAM-01.patch").write_bytes(b"parche")
+    (a / "T-IAM-01.json").write_text('{"aprobado": false}')
+    manifiesto = {"modo": "referencia_generada_en_sesion_interactiva", "tareas": [tarea]}
+    (r / "referencia-iam.json").write_text(json.dumps(manifiesto))
+    assert consolidar(tmp_path)["total"]["determinista"]["pendientes"] == 1
+    ref = consolidar(tmp_path, referencias=True)
+    assert ref["total"]["determinista"]["rechazadas"] == 1
+    manifiesto["tareas"] = [{"id": "T-IAM-99"}]
+    (r / "referencia-iam.json").write_text(json.dumps(manifiesto))
+    with pytest.raises(ValueError, match="Referencias"):
+        consolidar(tmp_path)
