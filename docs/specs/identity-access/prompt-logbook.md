@@ -295,3 +295,9 @@
 - Detalle: [PL-IAM-34](./prompts/PL-IAM-34.md).
 - Notas recibidas: 5/5/5, 5/5/5, 5/5/5, 4/5/3, 5/4/3. Calibración ejecutada, promedio 4,6/5 y aprobación humana 3/5.
 - Corrección: ImportError en 04/05 no demuestra sensibilidad semántica; RH-IAM-07.
+
+## PL-IAM-35 — Sensibilidad semántica adicional
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Detalle: [PL-IAM-35](./prompts/PL-IAM-35.md).
+- Cuatro mutantes detectados por aserción; controles restaurados 0. Suites IAM 94 aprobadas por referencia. Notas humanas y Gemini preservadas.

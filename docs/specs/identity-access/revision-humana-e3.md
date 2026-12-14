@@ -47,3 +47,7 @@ de aprobación humana, porque las otras dos tienen no engañosa = 3.
 La observación sobre ImportError de 04/05 se confirmó en los logs. No es el
 mismo tipo de evidencia que una aserción que detecta comportamiento incorrecto.
 Resultados y discrepancias: [calibración](../../../evals/reports/calibracion-iam.json).
+
+El seguimiento posterior añadió cuatro mutantes semánticos detectados sin romper
+importaciones: [evidencia adicional](../../../evals/reports/sensibilidad-semantica-iam/README.md).
+Esto no sustituye ni recalifica las notas recibidas; documenta la mejora del ensayo.

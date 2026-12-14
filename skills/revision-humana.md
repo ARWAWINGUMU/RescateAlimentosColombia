@@ -428,3 +428,5 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - Detección: revisión compartida por Yeiner y contrastada con logs T-IAM-04/05. Al restaurar src base faltan normalizar_nombre y _PATRON_CORREO; el fallo no demuestra detección de comportamiento incorrecto.
 - Corrección: precisar validacion-iam.md y registrar valoración humana 4/5/3 y 5/4/3; no inflar sensibilidad ni reemplazar notas por 5. Se conserva evidencia original.
 - Resultado: grader y Gemini 5/5, aprobación humana 3/5. Pendiente nueva mutación semántica para 04/05; no se declara ejecutada.
+
+Seguimiento RH-IAM-07 (2026-12-14): cuatro mutantes semánticos detectados sin romper símbolos importados. Evidencia en evals/reports/sensibilidad-semantica-iam/. Los controles restaurados y ambas suites IAM pasan (94 por referencia, 21 de integración deseleccionadas). Se conserva la valoración humana inicial; no se recalifica de oficio.

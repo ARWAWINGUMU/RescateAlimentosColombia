@@ -101,3 +101,13 @@ Gemini no penalizaron: un import roto no demuestra que la prueba detecte una
 regla mal implementada. Se conservan los logs originales y las calificaciones;
 una futura validación semántica se añadirá como nueva evidencia, sin reescribir
 esta evaluación histórica ni subir sus notas automáticamente.
+
+### Seguimiento: sensibilidad semántica ejecutada
+
+Después de esa valoración se ejecutaron cuatro mutantes conservando los símbolos:
+omitir NFC y ampliar a 256 el límite de nombre; aceptar cualquier correo con un
+patrón compilado y quitar lower(). Los cuatro fallan por aserción y vuelven a
+pasar al restaurar, sin ImportError. Evidencia y reproducción:
+[sensibilidad-semantica-iam](sensibilidad-semantica-iam/README.md).
+Los parches de referencia y sus huellas no cambiaron. Las notas humanas y los
+resultados de calibración siguen intactos; una reevaluación corresponde a Yeiner.
