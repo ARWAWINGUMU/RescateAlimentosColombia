@@ -28,6 +28,7 @@ function red(estado: number) {
     }), { status: 201 });
     if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
     if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
+    if (ruta.startsWith("/api/lotes?")) return new Response(JSON.stringify({ lotes: [], total: 0 }));
     if (ruta.startsWith("/api/reservas?")) return new Response(
       JSON.stringify({ reservas: [], total: 0 }), { status: estado });
     return new Response("{}", { status: 404 });
@@ -66,6 +67,6 @@ it("un 401 desde RES desmonta el panel y vuelve al acceso", async () => {
 
 it("un 403 mantiene la sesión y explica la restricción", async () => {
   await abrir(403);
-  expect((await screen.findByRole("alert")).textContent).toContain("no tiene permiso");
+  expect((await screen.findByText("Tu organización no tiene permiso para esta operación.")).textContent).toContain("no tiene permiso");
   expect(screen.getByText("Mis reservas")).toBeTruthy();
 });

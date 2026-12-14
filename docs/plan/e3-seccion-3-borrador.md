@@ -57,3 +57,13 @@ El [piloto](../../evals/reports/final13/sondas.jsonl) registró 69 éxitos, 1 fa
 En develop hay 11 tareas (6 RES y 5 CUM). Al incluir temporalmente DON (5c73926) se cuentan 16 de las 20 mínimas. El corte ordinario conserva las seis aprobaciones deterministas RES. El modo separado `python -m evals.consolidar --referencias` reconoce diez reportes deterministas aprobados (5 CUM y 5 DON) y cinco dictámenes favorables de Gemini en DON con huellas verificadas. No se suman referencias a la tasa del agente. El corte no aporta pares humano–Gemini para estimar acuerdo.
 
 Se verificó el listado de reservas activas por nginx, IAM y PostgreSQL con dos receptoras verificadas. La titular vio su reserva sin código y la segunda recibió lista vacía y total cero. Para reproducir, usar las variables de tests/security/README.md con RESCATE_API_URL apuntando a la URL web seguida de /api y ejecutar `python -m pytest tests/security/test_res_listado.py -m seguridad`. Las pruebas de React usan HTTP simulado y cubren filtro, cambio de organización, 401 y 403. No se midió rendimiento en este recorrido.
+
+### Reintentos de Reservas · 13 de diciembre
+
+En el entorno local con nginx, IAM y PostgreSQL, la prueba
+`tests/security/test_res_listado.py::test_reserva_y_cancelacion_repetidas_conservan_inventario`
+publicó 10 unidades. La reserva de 3 obtuvo 201 y su reintento obtuvo 200 con
+el mismo identificador, sin devolver el código. Quedaron 7 unidades. Ambas
+cancelaciones con la misma clave devolvieron 200 y dejaron 10 unidades.
+Es una comprobación funcional secuencial y queda pendiente la carrera entre
+suspensión y recogida.
