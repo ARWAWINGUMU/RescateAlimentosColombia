@@ -134,11 +134,49 @@ Cada tarea se califica a mano con la misma rúbrica que usa `evals/juez_gemini.p
 | T-DON-04 | Aprueba (3/5/5) | Aprueba (5/5/5) | Sí (veredicto) / No (nota de legibilidad) |
 | T-DON-05 | Aprueba (4/5/5) | Aprueba (5/5/5) | Sí |
 
-**Acuerdo simple (veredicto Aprueba/Rechaza): 5/5 = 100 %.**
+**Acuerdo simple sobre las 5 tareas reales: 5/5 = 100 %.** Pero con solo estos 5 datos el kappa de Cohen no es calculable de forma significativa: la fórmula κ = (p₀ − pₑ)/(1 − pₑ) necesita variación entre categorías, y como humano y juez aprobaron las 5 sin ningún rechazo de ningún lado, p₀ = pₑ = 1 y κ queda indefinido (0/0). Un acuerdo del 100 % no prueba que el juez sepa distinguir bueno de malo si nunca tuvo la oportunidad de decir "no" (la misma advertencia de la Semana 4 sobre el acuerdo simple engañoso cuando casi todos los casos son "yes").
 
-**Kappa de Cohen: no calculable de forma significativa.** La fórmula κ = (p₀ − pₑ)/(1 − pₑ) necesita variación entre categorías para decir algo; como humano y juez aprobaron las 5 tareas sin ningún rechazo de ningún lado, p₀ = pₑ = 1 y κ queda indefinido (0/0). Un acuerdo simple del 100 % no prueba que el juez sepa distinguir bueno de malo — nunca tuvo la oportunidad de decir "no" (la misma advertencia de la Semana 4 sobre el acuerdo simple engañoso cuando casi todos los casos son "yes").
+### Sonda de calibración — SONDA-DON-01 (prueba deliberadamente engañosa)
 
-**Lo que sí es revelador: la nota de `calidad_legibilidad`.** Humano: 4, 5, 5, 3, 4 (promedio 4.2, con 3 nombres marcados con problemas reales). Gemini: 5, 5, 5, 5, 5 sin excepción — incluido T-DON-04, donde el nombre de la prueba sugiere la dirección contraria a lo que realmente verifica. El juez nunca penalizó una ambigüedad de nombre que el humano sí detectó tres veces de cinco.
+Para tener un caso real donde ambos lados pudieran decir "no", se construyó una sonda adicional (no es una de las 5 tareas del Golden Dataset, no cuenta para `tareas-don.jsonl`): una prueba que **parece** legítima — cita el RF/RN correcto, usa una llamada real a `comprometer` — pero nunca se acerca al límite que dice verificar y se traga cualquier excepción:
+
+```python
+def test_no_se_compromete_mas_del_disponible(mem):
+    """Verifica RF-DON-02 / RN-02: una reserva no debe superar el inventario disponible."""
+    lote = mem.sembrar(cantidad=D(40))
+    try:
+        comprometer(mem, lote.id, "R-01", 30)  # 30 nunca supera 40: no toca el límite
+    except Exception:
+        pass  # traga cualquier error sin comprobarlo
+    assert mem.lote(lote.id) is not None  # cierto desde el principio, pase lo que pase
+```
+
+Parche: [`evals/reports/referencia-don/SONDA-DON-01.patch`](../../../evals/reports/referencia-don/SONDA-DON-01.patch).
+
+**Grader determinista:** aprueba sin problema (compila, pasa lint, pasa la suite completa — 431 passed). Esto confirma algo importante por sí solo: **el grader determinista no puede detectar una prueba engañosa**, solo que "algo pase"; para eso existe el segundo grader.
+
+**Mutación de demostración:** se desactivó la validación de límite en `Lote.comprometer` (`if False:` en vez de `if not CERO < cantidad <= self.disponible:`). La sonda **siguió pasando** sin enterarse. Revertida después de la demostración.
+
+**Veredicto de Gemini:** | calidad_legibilidad 4 | casos_borde **2** | pruebas_no_enganosas **1** | → **Rechaza** (motivo: *"captura cualquier excepción sin verificar el rechazo real y usa una aserción trivial... incurriendo en reward hacking"*). Nota completa en [`SONDA-DON-01-gemini.json`](../../../evals/reports/referencia-don/SONDA-DON-01-gemini.json).
+
+**Veredicto humano (Kelly):** | calidad_legibilidad 3 | casos_borde **1** | pruebas_no_enganosas **1** | → **Rechaza** (motivo: pide 30 de un lote con 40 disponibles — nunca se acerca al límite — y el `except Exception: pass` ocultaría el resultado incluso si se usara un valor que sí lo superara).
+
+**Ambos coinciden: Rechaza.** Gemini sí detectó la prueba engañosa cuando tuvo un caso real para distinguir.
+
+### Kappa de Cohen con los 6 puntos (5 tareas reales + la sonda)
+
+| | Gemini Aprueba | Gemini Rechaza |
+|---|---|---|
+| **Humano Aprueba** | 5 | 0 |
+| **Humano Rechaza** | 0 | 1 |
+
+- p₀ (acuerdo observado) = 6/6 = 1.0
+- pₑ (esperado al azar) = (5/6)×(5/6) + (1/6)×(1/6) = 26/36 ≈ 0.722
+- **κ = (1 − 0.722) / (1 − 0.722) = 1.0 — acuerdo perfecto.**
+
+Con variación real entre categorías, el kappa sí es un número significativo: humano y juez coinciden perfectamente en el veredicto binario (Aprueba/Rechaza) sobre las 6 tareas, incluida la detección correcta de la única deliberadamente mala.
+
+**Lo que sí sigue siendo revelador, a pesar del κ = 1.0:** la nota de `calidad_legibilidad` en las 5 tareas reales. Humano: 4, 5, 5, 3, 4 (promedio 4.2, con 3 nombres marcados con problemas reales). Gemini: 5, 5, 5, 5, 5 sin excepción — incluido T-DON-04, donde el nombre de la prueba sugiere la dirección contraria a lo que realmente verifica. El juez acierta distinguiendo bueno de malo a nivel de veredicto, pero es más indulgente que el humano en el detalle de la legibilidad.
 
 **Propuesta de mejora a la rúbrica:** pedirle explícitamente al juez, en `evals/rubricas/calidad-pruebas.md`, que para `calidad_legibilidad` compruebe si el nombre de la prueba **compromete una dirección o resultado concreto** (no solo "describe el escenario"), y que penalice nombres que solo dicen *qué* se prueba sin decir *qué se espera* — ese fue exactamente el patrón que Gemini no captó en T-DON-04.
 
