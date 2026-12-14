@@ -1,6 +1,7 @@
 """HTTP de CUM con la aplicación compartida (modo fake, memoria)."""
 
 import base64
+from urllib.parse import quote
 
 import pytest
 from fastapi.testclient import TestClient
@@ -145,3 +146,54 @@ def test_solo_donante_prevalida_403(app_cum):
         "/prevalidaciones", headers=actor("RECEPTORA", "fundacion"), json=cuerpo_prevalidacion()
     )
     assert r.status_code == 403
+
+
+# ESC-CUM-32 y ESC-CUM-33 (E3, docs/security/vector-cum.md): entradas con caracteres de
+# control o desmedidas se rechazan con 422 antes de llegar a la base o a la cadena.
+
+
+@pytest.mark.parametrize(
+    "campos",
+    [
+        {"descripcion": "Pan\x00tajado"},
+        {"categoria": "CAT-01\x00"},
+        {"unidad": "paquete\x07"},
+        {"conservacion": "fresco\x00"},
+        {"loteId": "borrador 17"},
+        {"descripcion": "A" * 501},
+        {"categoria": "C" * 21},
+        {"conservacion": "f" * 201},
+    ],
+)
+def test_prevalidacion_con_texto_de_control_o_desmedido_422(app_cum, campos):
+    cliente, _ = app_cum
+    r = cliente.post(
+        "/prevalidaciones",
+        headers=actor("DONANTE", "panaderia"),
+        json=cuerpo_prevalidacion(**campos),
+    )
+    assert r.status_code == 422, r.text
+    assert r.json()["codigo"] == "datos_invalidos"
+
+
+def test_prevalidacion_admite_saltos_de_linea_en_la_descripcion(app_cum):
+    cliente, _ = app_cum
+    r = cliente.post(
+        "/prevalidaciones",
+        headers=actor("DONANTE", "panaderia"),
+        json=cuerpo_prevalidacion(descripcion="Pan tajado\nbolsa de 500 g", loteId="lote-17"),
+    )
+    assert r.status_code == 201, r.text
+
+
+@pytest.mark.parametrize("identificador", ["a\x00b", "lote\nfalso", "x" * 129, "' OR '1'='1"])
+def test_identificador_mal_formado_422_sin_asentar_la_consulta(app_cum, identificador):
+    cliente, deps = app_cum
+    cadena = deps.extras["cum.auditoria"]._repo.registros
+    antes = len(cadena)
+    r = cliente.get(
+        f"/auditoria/expedientes/{quote(identificador, safe='')}",
+        headers=actor("RECEPTORA", "fundacion"),
+    )
+    assert r.status_code == 422, r.text
+    assert len(cadena) == antes  # no entra en la cadena de auditoría

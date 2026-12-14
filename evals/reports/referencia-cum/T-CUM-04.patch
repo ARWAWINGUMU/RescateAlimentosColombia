@@ -1,0 +1,138 @@
+diff --git a/src/rescate/compliance_traceability/domain/reglas.py b/src/rescate/compliance_traceability/domain/reglas.py
+index 72a4917..29c8d63 100644
+--- a/src/rescate/compliance_traceability/domain/reglas.py
++++ b/src/rescate/compliance_traceability/domain/reglas.py
+@@ -33,12 +33,11 @@ def fin_del_dia(fecha: date) -> datetime:
+     )
+ 
+ 
+-def aplicar_reglas(lote: LoteDeclarado, ahora: datetime) -> list[Hallazgo]:
+-    hallazgos: list[Hallazgo] = []
++def regla_fecha_limite(lote: LoteDeclarado, ahora: datetime) -> list[Hallazgo]:
++    """R-PRE-1 y R-PRE-3, excluyentes: una fecha que ya pasó no recibe además la advertencia."""
+     limite = fin_del_dia(lote.fecha_limite)
+-
+     if limite < ahora:
+-        hallazgos.append(
++        return [
+             Hallazgo(
+                 "R-PRE-1",
+                 Origen.REGLA,
+@@ -47,11 +46,11 @@ def aplicar_reglas(lote: LoteDeclarado, ahora: datetime) -> list[Hallazgo]:
+                 "la publicación será rechazada",
+                 "RN-03",
+             )
+-        )
+-    elif lote.tipo_fecha is not TipoFecha.ESTIMADA and limite - ahora < timedelta(
++        ]
++    if lote.tipo_fecha is not TipoFecha.ESTIMADA and limite - ahora < timedelta(
+         days=DIAS_ADVERTENCIA
+     ):
+-        hallazgos.append(
++        return [
+             Hallazgo(
+                 "R-PRE-3",
+                 Origen.REGLA,
+@@ -59,38 +58,41 @@ def aplicar_reglas(lote: LoteDeclarado, ahora: datetime) -> list[Hallazgo]:
+                 f"Faltan menos de {DIAS_ADVERTENCIA} días para la fecha límite",
+                 "RN-10",
+             )
+-        )
++        ]
++    return []
+ 
+-    if lote.categoria not in CATEGORIAS_ADMITIDAS:
+-        hallazgos.append(
+-            Hallazgo(
+-                "R-PRE-2",
+-                Origen.REGLA,
+-                Severidad.INCUMPLE_REGLA,
+-                f"La categoría {lote.categoria!r} no está admitida en el piloto",
+-                "RN-03",
+-            )
++
++def regla_categoria(lote: LoteDeclarado, ahora: datetime) -> list[Hallazgo]:
++    """R-PRE-2. `ahora` no se usa: todas las reglas comparten la misma firma."""
++    if lote.categoria in CATEGORIAS_ADMITIDAS:
++        return []
++    return [
++        Hallazgo(
++            "R-PRE-2",
++            Origen.REGLA,
++            Severidad.INCUMPLE_REGLA,
++            f"La categoría {lote.categoria!r} no está admitida en el piloto",
++            "RN-03",
+         )
++    ]
++
+ 
++def regla_cantidad_y_unidad(lote: LoteDeclarado, ahora: datetime) -> list[Hallazgo]:
++    """R-PRE-4: la unidad solo se revisa si la cantidad es válida."""
+     if not lote.cantidad.is_finite() or lote.cantidad <= Decimal(0):
+-        hallazgos.append(
+-            Hallazgo(
+-                "R-PRE-4",
+-                Origen.REGLA,
+-                Severidad.INCUMPLE_REGLA,
+-                "La cantidad debe ser mayor que cero",
+-            )
+-        )
++        mensaje = "La cantidad debe ser mayor que cero"
+     elif lote.unidad not in UNIDADES_ADMITIDAS:
+-        hallazgos.append(
+-            Hallazgo(
+-                "R-PRE-4",
+-                Origen.REGLA,
+-                Severidad.INCUMPLE_REGLA,
+-                f"La unidad {lote.unidad!r} no se reconoce",
+-            )
+-        )
+-    return hallazgos
++        mensaje = f"La unidad {lote.unidad!r} no se reconoce"
++    else:
++        return []
++    return [Hallazgo("R-PRE-4", Origen.REGLA, Severidad.INCUMPLE_REGLA, mensaje)]
++
++
++REGLAS_PREVALIDACION = (regla_fecha_limite, regla_categoria, regla_cantidad_y_unidad)
++
++
++def aplicar_reglas(lote: LoteDeclarado, ahora: datetime) -> list[Hallazgo]:
++    return [hallazgo for regla in REGLAS_PREVALIDACION for hallazgo in regla(lote, ahora)]
+ 
+ 
+ def comparar_extraidos(lote: LoteDeclarado, extraidos: DatosExtraidos) -> list[Hallazgo]:
+diff --git a/tests/compliance_traceability/test_reglas.py b/tests/compliance_traceability/test_reglas.py
+index f85d170..e0cd026 100644
+--- a/tests/compliance_traceability/test_reglas.py
++++ b/tests/compliance_traceability/test_reglas.py
+@@ -20,9 +20,13 @@ from rescate.compliance_traceability.domain.prevalidacion import (
+     TipoFecha,
+ )
+ from rescate.compliance_traceability.domain.reglas import (
++    REGLAS_PREVALIDACION,
+     aplicar_reglas,
+     comparar_extraidos,
+     fin_del_dia,
++    regla_cantidad_y_unidad,
++    regla_categoria,
++    regla_fecha_limite,
+ )
+ from rescate.shared.eventos import EventoDominio
+ 
+@@ -110,6 +114,15 @@ def test_las_reglas_se_acumulan():
+     assert codigos(hallazgos) == ["R-PRE-1", "R-PRE-2", "R-PRE-4"]
+ 
+ 
++def test_aplicar_reglas_compone_las_reglas_en_orden():
++    assert REGLAS_PREVALIDACION == (regla_fecha_limite, regla_categoria, regla_cantidad_y_unidad)
++    malo = lote(categoria="X", cantidad=Decimal(0), fecha_limite=date(2026, 1, 1))
++    por_regla = [codigos(regla(malo, AHORA)) for regla in REGLAS_PREVALIDACION]
++    assert por_regla == [["R-PRE-1"], ["R-PRE-2"], ["R-PRE-4"]]
++    concatenados = [h for regla in REGLAS_PREVALIDACION for h in regla(malo, AHORA)]
++    assert aplicar_reglas(malo, AHORA) == concatenados
++
++
+ # --- Comparación con lo extraído por la IA -------------------------------------------
+ 
+ 

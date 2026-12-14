@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "rescate-cum": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "python",
+        "-m",
+        "rescate.compliance_traceability.adapters.mcp",
+        "--demo"
+      ],
+      "env": {
+        "CUM_MCP_HABILITADO": "1",
+        "CUM_MCP_ADMIN_USUARIO": "u-admin-demo",
+        "CUM_MCP_ADMIN_ORGANIZACION": "plataforma",
+        "AUTENTICACION": "fake",
+        "DATABASE_URL": ""
+      }
+    }
+  }
+}

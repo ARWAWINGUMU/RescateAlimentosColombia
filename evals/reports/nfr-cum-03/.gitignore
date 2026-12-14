@@ -1,0 +1,3 @@
+# Solo se versionan las mediciones con el modelo real.
+fake-*.json
+pendiente-*.json

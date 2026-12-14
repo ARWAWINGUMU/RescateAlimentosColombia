@@ -1,0 +1,39 @@
+{
+  "aprobado": true,
+  "controles": {
+    "compilacion": {
+      "codigo_salida": 0
+    },
+    "lint": {
+      "codigo_salida": 0
+    },
+    "arquitectura": {
+      "codigo_salida": 0
+    },
+    "esquemas_openapi": {
+      "codigo_salida": 0
+    },
+    "contratos_api": {
+      "codigo_salida": 0
+    },
+    "pruebas_y_contratos": {
+      "codigo_salida": 0
+    },
+    "aceptacion_1": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_reglas.py::test_verificar_cadena_vacia_es_integra"
+    },
+    "aceptacion_2": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_reglas.py::test_verificar_cadena_con_el_primer_registro_alterado"
+    },
+    "aceptacion_3": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_reglas.py::test_verificar_cadena_detecta_registros_reordenados"
+    },
+    "aceptacion_4": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_reglas.py::test_verificar_cadena_rechaza_un_registro_resellado_desde_la_genesis"
+    }
+  }
+}

@@ -8,6 +8,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 
 from rescate.compliance_traceability.domain.prevalidacion import (
+    CitaNormativa,
     DatosExtraidos,
     Hallazgo,
     LoteDeclarado,
@@ -23,6 +24,15 @@ DIAS_ADVERTENCIA = 5
 CATEGORIAS_ADMITIDAS = frozenset({"CAT-01", "CAT-02", "CAT-03", "CAT-04", "CAT-05", "CAT-06"})
 UNIDADES_ADMITIDAS = frozenset(
     {"unidad", "kg", "g", "l", "ml", "paquete", "caja", "bolsa", "lata", "botella", "pan"}
+)
+
+# Fuente de RN-10 en el corpus normativo (ESC-CUM-09). Una prueba comprueba que el
+# fragmento existe en el corpus troceado con este mismo id, norma, sección y URL.
+CITA_RN_10 = CitaNormativa(
+    "normativa/ley-1990-2019/art-8-num-2",
+    "Ley 1990 de 2019",
+    "Art. 8, num. 2",
+    "https://normograma.invima.gov.co/compilacion/docs/ley_1990_2019.htm",
 )
 
 
@@ -58,6 +68,7 @@ def aplicar_reglas(lote: LoteDeclarado, ahora: datetime) -> list[Hallazgo]:
                 Severidad.ADVERTENCIA,
                 f"Faltan menos de {DIAS_ADVERTENCIA} días para la fecha límite",
                 "RN-10",
+                citas=(CITA_RN_10,),
             )
         )
 

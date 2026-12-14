@@ -1,0 +1,151 @@
+diff --git a/src/rescate/compliance_traceability/application/prevalidacion.py b/src/rescate/compliance_traceability/application/prevalidacion.py
+index 1bfc068..ae87ea2 100644
+--- a/src/rescate/compliance_traceability/application/prevalidacion.py
++++ b/src/rescate/compliance_traceability/application/prevalidacion.py
+@@ -95,7 +95,7 @@ class ServicioPrevalidacion:
+                 try:
+                     extraidos = self._extractor.extraer(imagen.contenido, imagen.mime)
+                     modo = Modo.IA
+-                    hallazgos += comparar_extraidos(lote, extraidos)
++                    hallazgos += comparar_extraidos(lote, extraidos, ahora)
+                 except FallaIA as falla:
+                     estado, motivo = Estado.DEGRADADA, _motivo(falla)
+                     log.warning(
+diff --git a/src/rescate/compliance_traceability/domain/reglas.py b/src/rescate/compliance_traceability/domain/reglas.py
+index 72a4917..1382f00 100644
+--- a/src/rescate/compliance_traceability/domain/reglas.py
++++ b/src/rescate/compliance_traceability/domain/reglas.py
+@@ -93,7 +93,9 @@ def aplicar_reglas(lote: LoteDeclarado, ahora: datetime) -> list[Hallazgo]:
+     return hallazgos
+ 
+ 
+-def comparar_extraidos(lote: LoteDeclarado, extraidos: DatosExtraidos) -> list[Hallazgo]:
++def comparar_extraidos(
++    lote: LoteDeclarado, extraidos: DatosExtraidos, ahora: datetime
++) -> list[Hallazgo]:
+     """Hallazgos de origen IA, generados de forma determinista (research R6).
+ 
+     La IA solo aporta datos; nunca escribe el hallazgo ni cita normas, así que no hay
+@@ -120,6 +122,18 @@ def comparar_extraidos(lote: LoteDeclarado, extraidos: DatosExtraidos) -> list[H
+                 "RN-03",
+             )
+         )
++    # La etiqueta dice que ya venció, pero lo declarado sigue vigente: R-PRE-1 no lo ve.
++    if fin_del_dia(extraidos.fecha_limite) < ahora <= fin_del_dia(lote.fecha_limite):
++        hallazgos.append(
++            Hallazgo(
++                "IA-FECHA-VENCIDA",
++                Origen.IA,
++                Severidad.ADVERTENCIA,
++                f"La fecha límite de la etiqueta, {extraidos.fecha_limite.isoformat()}, ya "
++                "pasó; confirme la fecha antes de publicar",
++                "RN-03",
++            )
++        )
+     if extraidos.tipo_fecha is not None and extraidos.tipo_fecha is not lote.tipo_fecha:
+         hallazgos.append(
+             Hallazgo(
+diff --git a/tests/compliance_traceability/test_prevalidacion.py b/tests/compliance_traceability/test_prevalidacion.py
+index e72f3a6..8128021 100644
+--- a/tests/compliance_traceability/test_prevalidacion.py
++++ b/tests/compliance_traceability/test_prevalidacion.py
+@@ -135,6 +135,21 @@ def test_esc_cum_08_la_ia_detecta_fecha_distinta_y_el_dato_queda_por_confirmar()
+     assert_nunca_aprueba_ni_rechaza(p)
+ 
+ 
++def test_prevalidacion_con_etiqueta_vencida_advierte_y_no_bloquea():
++    """La etiqueta dice 4-dic y se declaró 20-dic: advertencia consultiva, sin bloquear."""
++    extraidos = DatosExtraidos("Pan tajado", date(2026, 12, 4), TipoFecha.DURACION_MINIMA)
++    servicio, _, almacen = sistema(ExtractorSimulado(extraidos))
++    p = servicio.prevalidar(DONANTE, LOTE, imagen=IMAGEN)
++    assert (p.modo, p.estado) == (Modo.IA, Estado.COMPLETADA)
++    assert [h.codigo for h in p.hallazgos] == ["IA-FECHA", "IA-FECHA-VENCIDA"]
++    assert almacen.outbox[0].evento.datos["resultado"] == {
++        "IncumpleRegla": 0,
++        "Advertencia": 2,
++        "Informativo": 0,
++    }
++    assert_nunca_aprueba_ni_rechaza(p)
++
++
+ @pytest.mark.parametrize(
+     ("falla", "motivo"),
+     [
+diff --git a/tests/compliance_traceability/test_reglas.py b/tests/compliance_traceability/test_reglas.py
+index f85d170..6e1e033 100644
+--- a/tests/compliance_traceability/test_reglas.py
++++ b/tests/compliance_traceability/test_reglas.py
+@@ -16,6 +16,7 @@ from rescate.compliance_traceability.domain.auditoria import (
+ from rescate.compliance_traceability.domain.prevalidacion import (
+     DatosExtraidos,
+     LoteDeclarado,
++    Origen,
+     Severidad,
+     TipoFecha,
+ )
+@@ -116,22 +117,22 @@ def test_las_reglas_se_acumulan():
+ def test_esc_cum_08_fecha_extraida_distinta_genera_hallazgo_ia():
+     """@RF-CUM-04 @ESC-CUM-08: la IA detecta que la fecha declarada no coincide con la etiqueta."""
+     extraidos = DatosExtraidos("Arroz", date(2027, 2, 1), TipoFecha.DURACION_MINIMA)
+-    hallazgos = comparar_extraidos(lote(), extraidos)
++    hallazgos = comparar_extraidos(lote(), extraidos, AHORA)
+     assert codigos(hallazgos) == ["IA-FECHA"]
+     assert "2027-02-01" in hallazgos[0].mensaje and "2027-03-01" in hallazgos[0].mensaje
+ 
+ 
+ def test_datos_coincidentes_no_generan_hallazgos():
+     extraidos = DatosExtraidos("Arroz", date(2027, 3, 1), TipoFecha.DURACION_MINIMA)
+-    assert comparar_extraidos(lote(), extraidos) == []
++    assert comparar_extraidos(lote(), extraidos, AHORA) == []
+ 
+ 
+ def test_tipo_de_fecha_distinto_y_sin_fecha_son_informativos():
+     distinto = comparar_extraidos(
+-        lote(), DatosExtraidos("Arroz", date(2027, 3, 1), TipoFecha.VENCIMIENTO)
++        lote(), DatosExtraidos("Arroz", date(2027, 3, 1), TipoFecha.VENCIMIENTO), AHORA
+     )
+     assert codigos(distinto) == ["IA-TIPO-FECHA"]
+-    sin_fecha = comparar_extraidos(lote(), DatosExtraidos("Arroz", None, None))
++    sin_fecha = comparar_extraidos(lote(), DatosExtraidos("Arroz", None, None), AHORA)
+     assert codigos(sin_fecha) == ["IA-SIN-FECHA"]
+     assert all(h.severidad is Severidad.INFORMATIVO for h in distinto + sin_fecha)
+ 
+@@ -139,10 +140,37 @@ def test_tipo_de_fecha_distinto_y_sin_fecha_son_informativos():
+ def test_ningun_hallazgo_de_ia_cita_normas_ni_aprueba():
+     """FR-010 por diseño: los hallazgos de IA los genera el dominio, sin citas normativas."""
+     extraidos = DatosExtraidos(None, date(2026, 1, 1), TipoFecha.VENCIMIENTO)
+-    for h in comparar_extraidos(lote(), extraidos):
++    for h in comparar_extraidos(lote(), extraidos, AHORA):
+         assert "aprob" not in h.mensaje.lower() and "rechaz" not in h.mensaje.lower()
+ 
+ 
++def test_fecha_extraida_vencida_con_declarada_vigente_advierte():
++    """La etiqueta dice 5-dic (ya pasó) y se declaró 1-mar-2027: R-PRE-1 no lo detecta."""
++    extraidos = DatosExtraidos("Arroz", date(2026, 12, 5), TipoFecha.DURACION_MINIMA)
++    hallazgos = comparar_extraidos(lote(), extraidos, AHORA)
++    assert codigos(hallazgos) == ["IA-FECHA", "IA-FECHA-VENCIDA"]
++    vencida = hallazgos[1]
++    assert (vencida.origen, vencida.severidad, vencida.regla) == (
++        Origen.IA,
++        Severidad.ADVERTENCIA,
++        "RN-03",
++    )
++    assert "2026-12-05" in vencida.mensaje
++
++
++def test_fecha_extraida_del_mismo_dia_no_es_vencida():
++    # 15:00 del 6-dic en Colombia: una etiqueta del 6-dic vale hasta el final del día
++    extraidos = DatosExtraidos("Arroz", date(2026, 12, 6), TipoFecha.DURACION_MINIMA)
++    assert codigos(comparar_extraidos(lote(), extraidos, AHORA)) == ["IA-FECHA"]
++
++
++def test_fecha_extraida_vencida_con_declarada_vencida_no_duplica():
++    """Si lo declarado ya pasó, R-PRE-1 lo informa: la IA no agrega otra advertencia."""
++    extraidos = DatosExtraidos("Arroz", date(2026, 12, 5), TipoFecha.DURACION_MINIMA)
++    hallazgos = comparar_extraidos(lote(fecha_limite=date(2026, 12, 1)), extraidos, AHORA)
++    assert codigos(hallazgos) == ["IA-FECHA"]
++
++
+ # --- Huellas -------------------------------------------------------------------------
+ 
+ 

@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import text
 
 from rescate.compliance_traceability.domain.prevalidacion import (
+    CitaNormativa,
     DatosExtraidos,
     Estado,
     Hallazgo,
@@ -58,6 +59,15 @@ def prevalidacion_a_dict(p: Prevalidacion) -> dict[str, Any]:
                 "severidad": h.severidad.value,
                 "mensaje": h.mensaje,
                 "regla": h.regla,
+                "citas": [
+                    {
+                        "fragmentoId": c.fragmento_id,
+                        "norma": c.norma,
+                        "seccion": c.seccion,
+                        "url": c.url,
+                    }
+                    for c in h.citas
+                ],
             }
             for h in p.hallazgos
         ],
@@ -66,6 +76,7 @@ def prevalidacion_a_dict(p: Prevalidacion) -> dict[str, Any]:
             "versionPrompt": p.traza.version_prompt,
             "latenciaMs": p.traza.latencia_ms,
             "descartados": p.traza.descartados,
+            "versionCorpus": p.traza.version_corpus,
         },
         "creadaEn": p.creada_en,
     }
@@ -100,6 +111,11 @@ def prevalidacion_desde_dict(d: dict[str, Any]) -> Prevalidacion:
                 Severidad(h["severidad"]),
                 h["mensaje"],
                 h["regla"],
+                # Las prevalidaciones de E2 se guardaron sin citas.
+                tuple(
+                    CitaNormativa(c["fragmentoId"], c["norma"], c["seccion"], c["url"])
+                    for c in h.get("citas", [])
+                ),
             )
             for h in d["hallazgos"]
         ),
@@ -120,6 +136,7 @@ def prevalidacion_desde_dict(d: dict[str, Any]) -> Prevalidacion:
             version_prompt=traza["versionPrompt"],
             latencia_ms=traza["latenciaMs"],
             descartados=traza["descartados"],
+            version_corpus=traza.get("versionCorpus"),
         ),
     )
 
