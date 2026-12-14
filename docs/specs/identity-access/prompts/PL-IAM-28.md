@@ -15,3 +15,7 @@ Base React/Vite/TypeScript y lockfile. Node v24.24.0, Vite v8.4.2. npm informa 0
 ## Incremento 2 — cliente y acceso
 
 Contrato TypeScript generado desde identity-access.json. Cliente /api con Bearer, no-store, timeout y manejo de 204/errores; formularios de registro/login sin pedir roles. Token solo en memoria. Siete pruebas frontend de solicitudes, rechazo de credenciales, revocación, 401 y timeout pasan con HTTP simulado; no son ejecución del backend real. La primera corrida bajo sandbox falló antes de ejecutar por spawn EPERM; reejecutada fuera del sandbox, pasa. No se cambia la política del sistema para ocultar el error.
+
+## Incremento 3 — sesión compartida y RES
+
+App monta Acceso y consulta la organización por su API antes de derivar el perfil. El token y el contexto se exportan mediante ProveedorSesion/useSesion; la sesión de RES recibe las mismas propiedades que definió Jose. Cambiar organización desmonta las vistas y el cierre invoca revocación, elimina el contexto incluso sin conexión y distingue el fallo de revocación. El tiempo absoluto se toma de expiraEn con limpieza por timer/foco/visibilidad. Diez pruebas frontend pasan y build correcto; RES se sustituye por un componente de control en las pruebas de ciclo de sesión, sin atribuirlas a un recorrido real de reservas.
