@@ -1,0 +1,14 @@
+.don-panel{max-width:54rem;margin:auto;color:#173d35;font:1rem/1.55 system-ui;overflow-wrap:anywhere}
+.don-panel :is(article,form,nav,aside,fieldset){display:flex;gap:.85rem;flex-wrap:wrap;align-items:center;padding:1rem;margin:.8rem 0;border-radius:.8rem}
+.don-panel article{display:block;background:white;border:1px solid #cbded7}
+.don-panel article div{font-size:.9rem;color:#405b55}
+.don-panel :is(form,nav,fieldset){background:#eff7f3}
+.don-panel nav{justify-content:space-between}
+.don-panel fieldset{border:1px dashed #9bb6ae}
+.don-panel aside{background:#fff0ca;display:block}
+.don-panel aside strong{display:block}
+.don-panel :is(input,button,select){max-width:100%;box-sizing:border-box;font:inherit;border:1px solid #738b85;border-radius:.45rem;padding:.45rem .7rem}
+.don-panel input:not([type=checkbox]){display:block;width:100%}
+.don-panel button{background:#11604c;color:white;cursor:pointer;margin:.35rem 0}
+.don-panel button:disabled{opacity:.55;cursor:default}
+.don-panel :focus-visible{outline:3px solid #b86800;outline-offset:3px}
