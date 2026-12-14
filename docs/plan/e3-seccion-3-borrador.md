@@ -2,11 +2,37 @@
 
 ## Cobertura y criterios de aceptación
 
-La línea base [19d098d](../../evals/reports/cobertura-base-19d098d.json) cubrió 1.399 de 1.455 líneas de dominio y aplicación (96,15 %). IAM alcanzó 94,02 %, DON 97,76 %, RES 94,74 % y CUM 97,34 %. Los cuatro superaron el mínimo del 80 %. En [877ac13](https://github.com/kellysolanomt/RescateAlimentosColombia/actions/runs/49106890199) pasaron el grader y la integración con PostgreSQL. El cierre requiere repetir la medición sobre la rama integrada.
+La línea base [19d098d](../../evals/reports/cobertura-base-19d098d.json) cubrió 1.399 de 1.455 líneas de dominio y aplicación (96,15 %). IAM alcanzó 94,02 %, DON 97,76 %, RES 94,74 % y CUM 97,34 %. Los cuatro superaron el mínimo del 80 %. En [877ac13](https://github.com/kellysolanomt/RescateAlimentosColombia/actions/runs/49106890199) pasaron el grader y la integración con PostgreSQL. En la [integración temporal del 14 de diciembre](../../evals/reports/corte-temporal-14.json), coverage 7.8.2 registró 1.551/1.615 líneas (96,04 %) en las mismas capas. El alcance del código cambió entre mediciones. La verificación de la rama de entrega debe repetirse tras las fusiones.
 
-El grader comprueba compilación, Ruff, arquitectura, esquemas, concordancia de contratos, pruebas y cobertura. Para cada tarea comprueba también el alcance y la ejecución de la prueba de aceptación en una copia aislada. En el [corte de evals](../../evals/reports/consolidado-e3.json) aprobaron seis tareas RES, cinco casos de borde y una refactorización de la normalización decimal en código productivo. La sexta tarea se evaluó sobre 43899c6 con coverage 7.8.2 y obtuvo 96,22 % sin regresiones. El parche se conserva como evidencia. Faltan los otros contextos para evaluar al grupo.
+| Contexto | Líneas cubiertas / totales | Cobertura |
+|---|---:|---:|
+| IAM | 409/435 | 94,02 % |
+| DON | 481/492 | 97,76 % |
+| RES | 185/195 | 94,87 % |
+| CUM | 476/493 | 96,55 % |
 
-El adaptador se probó con un proceso simulado. El dictamen conjunto requiere aprobación determinista y del juez Gemini. Aún faltan la rúbrica definitiva, las evaluaciones reales y las notas humanas independientes sobre los mismos parches. Se informarán tamaño de muestra, acuerdo y kappa de Cohen por criterio y dictamen. No se computan notas de Codex como humanas.
+El grader comprueba compilación, Ruff, arquitectura, esquemas, concordancia de contratos, pruebas y cobertura. Para cada tarea comprueba también el alcance y la ejecución de la prueba de aceptación en una copia aislada. En el [corte inicial de evals](../../evals/reports/consolidado-e3.json) aprobaron seis tareas RES, cinco casos de borde y una refactorización de la normalización decimal en código productivo. La sexta tarea se evaluó sobre 43899c6 con coverage 7.8.2 y obtuvo 96,22 % sin regresiones. El parche se conserva como evidencia.
+
+## Calibración humano–Gemini en Reservas
+
+El [corte de seis tareas](../../evals/reports/calibracion-res.json) obtuvo 6/6 aprobaciones conjuntas del grader determinista y Gemini 3.5 Flash Lite. José asignó las notas sin conocer los resultados de Gemini. Recibió explicaciones funcionales y había visto una propuesta de IA y resultados de mutación. La revisión fue asistida. Solo las notas de José se cuentan como humanas.
+
+| Criterio | Coincidencias | Kappa de Cohen |
+|---|---:|---:|
+| Legibilidad | 6/6 | Indefinido |
+| Casos de borde | 6/6 | Indefinido |
+| Pruebas no engañosas | 4/6 | 0 |
+| Veredicto | 6/6 | Indefinido |
+
+Gemini dio 5 en todos los criterios. José dio 4 en efectividad a T-RES-01 por la dificultad de reproducir manualmente el instante, aunque la prueba controla el reloj, y a T-RES-06 por no verificar la compatibilidad histórica. Coincidieron 16 de 18 notas. Sin rechazos no se puede estimar el kappa del veredicto. En efectividad el acuerdo observado iguala al esperado por las frecuencias marginales.
+
+Las pruebas detectaron [13 de 14 mutaciones seleccionadas](../../evals/reports/mutaciones-res14.json). Cambiar los separadores de la serialización en T-RES-06 conservó la equivalencia decimal pero alteró la huella histórica de solicitudes con varios campos. Una aserción experimental con la huella previa detectó el cambio. Se propone exigir una salida histórica conocida en refactorizaciones de compatibilidad. La rúbrica original y las notas permanecen intactas. La [sonda complementaria](../../evals/reports/sonda-res/README.md) se excluye del dataset y de la calibración. Gemini la rechazó por aceptar un saldo de 34 cuando se esperaban 40. El evaluador humano la aprobó sin puntuar los criterios. La mutación confirmó que la sonda no detecta la falta de restitución.
+
+## Exactitud de prevalidación de etiquetas · NFR-CUM-03
+
+En la [medición de CUM con Gemini 3.5 Flash Lite](../../evals/reports/nfr-cum-03/medicion-gemini-3.5-flash-lite-20261213T165539Z.json) del 13 de diciembre, la fecha límite coincidió en 33 de 34 etiquetas sintéticas (97,06 %, meta ≥ 90 %). Se detectaron las seis discrepancias sembradas (100 %, meta ≥ 90 %). Hubo cero hallazgos sin cita válida y cero decisiones de aprobación o rechazo. Un límite de solicitudes HTTP 429 impidió procesar una etiqueta, que se mantuvo en el denominador. Se comprobó la huella del archivo de anotaciones. Estos resultados describen el conjunto sintético y no permiten inferir exactitud sobre fotografías reales.
+
+La [corrida previa con Gemini 3.8 Flash](../../evals/reports/nfr-cum-03/medicion-gemini-3.8-flash-20261213T155706Z.json) tuvo 33 respuestas degradadas por errores del proveedor y otra versión de las anotaciones. Se conserva como incidencia operativa y no se utiliza para ordenar los modelos por calidad.
 
 ## Rendimiento anterior al ajuste de conexiones
 
@@ -51,3 +77,39 @@ La [repetición de ESC-RES-16](../../evals/reports/rep13/recuperacion-corregida.
 Las 79.200 respuestas evaluadas fueron las esperadas. RES mantuvo los percentiles de 17 y 18 ms. El tramo interno de DON registró 2,391 y 2,740 ms. Los [controles HTTP con PostgreSQL](../../evals/reports/seguridad-res/http-postgres-e1df55b.json) confirmaron una sola asignación y restitución del inventario tras cancelar.
 
 El [piloto](../../evals/reports/final13/sondas.jsonl) registró 69 éxitos, 1 fallo y 0 minutos ausentes. La primera sonda repitió la clave del ensayo manual del mismo minuto y recibió 200 en lugar de 201. Se conserva como fallo del piloto. Falta un mes calendario para calificar disponibilidad.
+
+### Corte temporal del 14 de diciembre · base 77f8b16
+
+El [corte temporal](../../evals/reports/corte-temporal-14.json) combina la rama de RES con las propuestas IAM y DON y el CUM de develop. Las 21 tareas superan el mínimo de 20 y comprenden 13 casos de borde, 2 correcciones de defectos, 4 refactorizaciones y 2 reglas de negocio. La distribución de evidencias determina el denominador de cada tasa.
+
+| Contexto | Tareas | Evidencia determinista | Aprobación conjunta documentada |
+|---|---:|---|---|
+| RES | 6 | 6/6 corridas | 6/6 corridas |
+| IAM | 5 | 5/5 referencias | Pendiente |
+| DON | 5 | 5/5 referencias | 5/5 referencias |
+| CUM | 5 | 5/5 referencias | Pendiente |
+
+El acuerdo de RES no se extrapola al equipo. DON documenta su revisión humana en su propia evidencia. El consolidador solo agrega notas estructuradas con huellas verificables. El corte definitivo depende de la integración de ramas.
+
+Se verificó el listado de reservas activas por nginx, IAM y PostgreSQL con dos receptoras verificadas. La titular vio su reserva sin código y la segunda recibió lista vacía y total cero. Para reproducir, usar las variables de tests/security/README.md con RESCATE_API_URL apuntando a la URL web seguida de /api y ejecutar `python -m pytest tests/security/test_res_listado.py -m seguridad`. Las pruebas de React usan HTTP simulado y cubren filtro, cambio de organización, 401 y 403. No se midió rendimiento en este recorrido.
+
+### Reintentos de Reservas · 13 de diciembre
+
+En el entorno local con nginx, IAM y PostgreSQL, la prueba
+`tests/security/test_res_listado.py::test_reserva_y_cancelacion_repetidas_conservan_inventario`
+publicó 10 unidades. La reserva de 3 obtuvo 201 y su reintento obtuvo 200 con
+el mismo identificador, sin devolver el código. Quedaron 7 unidades. Ambas
+cancelaciones con la misma clave devolvieron 200 y dejaron 10 unidades.
+En el ensayo independiente de solape con PostgreSQL, una recogida autorizada antes de la suspensión terminó después. Las operaciones nuevas recibieron 403. El saldo final conservó 6 unidades disponibles, 2 comprometidas y 2 entregadas. Falta acordar con IAM la garantía de negocio.
+
+## Recorrido RES con auditoría · 14 de diciembre
+
+La [prueba HTTP](../../tests/security/test_res_listado.py) publicó un lote de diez unidades con IAM y PostgreSQL a través de nginx. Tras reservar tres, repitió la recogida y la confirmación con la misma clave por operación. Quedaron siete disponibles, cero comprometidas y tres entregadas. El expediente íntegro mostró una creación, una recogida y una confirmación.
+
+Las [pruebas React](../../web/src/reservas/Reservas.test.tsx) simulan HTTP y el aviso de aceptación. Verifican el bloqueo sin aviso, la aceptación obligatoria, la justificación de faltantes y el reintento tras 503. El recorrido HTTP utiliza la versión v1. Falta proporcionar a la interfaz el texto aprobado del aviso para demostrar la confirmación en navegador.
+
+## Reproducción del corte temporal
+
+En una copia desechable se combinaron, en orden, RES 5ea2adc, IAM 1bfe1f2 y 97b4d22, y DON 2bed06e. Se conservaron ambas entradas de la bitácora IAM y las variables de CUM y del juez en .env.example. Se añadió la prueba HTTP de recogida de este cambio. No se fusionaron ramas remotas.
+
+La medición sin integración registró 567 pruebas aprobadas y 37 omitidas. La selección de integración pasó 48 con PostgreSQL y omitió dos de IAM que también requieren HTTP. Al ejecutar la suite de seguridad en Compose con IAM configurado para pruebas, se aprobaron 38 sin omisiones, incluidas esas dos. SEG-CUM-08 sigue marcado como fallo esperado por falta de anclaje externo de la cadena. Las selecciones se solapan y no deben sumarse. En la rama RES se aprobaron además 21 pruebas web, incluida la [simulación de reserva y entrega](e3-vistas-res.md), y 13 de evals.

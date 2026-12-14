@@ -122,12 +122,14 @@ Se suman a los términos base de `AGENTS.md` §3.
 | `norma` | Texto | P. ej., "Ley 1990 de 2019" |
 | `url`, `fechaConsulta` | Texto, fecha | Fuente oficial (ver `docs/research/normativa.md`) |
 | `vigente` | Booleano | Solo los vigentes se recuperan |
-| `fragmentos` | Lista de entidad `FragmentoNormativo` | Artículo, texto literal, *embedding* |
+| `fragmentos` | Lista de entidad `FragmentoNormativo` | Id estable de cita (`documento/norma/seccion`, p. ej. `normativa/ley-1990-2019/art-8-num-2`), artículo, texto, *embedding*. En E3 el texto es el de `docs/research/` (citas textuales y resumen), no el texto oficial íntegro |
 
 **Invariantes**
 
 - I-NOR-1: todo fragmento conserva el texto literal y el artículo de origen; no se indexan resúmenes.
 - I-NOR-2: solo el administrador agrega o retira documentos, y queda auditado.
+
+**Estado en E3 (2026-12-13).** La primera versión del corpus **no cumple todavía** estas dos invariantes: I-NOR-1, porque los fragmentos salen de `docs/research/normativa.md` y `fechas-consumo.md` §3, que mezclan citas textuales con resumen del equipo; e I-NOR-2, porque el corpus se versiona en Git y se indexa con un comando, sin alta por administrador ni registro en la auditoría. Tampoco hay atributo `vigente`: todo lo indexado se puede recuperar. La cita conserva la URL oficial. `[PENDIENTE: reemplazar el texto de cada fragmento por el texto oficial del artículo y decidir si el alta de documentos pasa por el administrador]`.
 
 ### 3.5 Modelo de lectura: `IndicadorImpacto`
 
@@ -181,16 +183,12 @@ No es un agregado: es una proyección de los soportes `Emitido`.
 | `PrevalidadorDonaciones` | Entrada (lo usa DON) | `prevalidar(loteDeclarado) → Prevalidacion` |
 | `ConsultaHistorial` | Entrada (API) | Historial por entidad, con control de acceso por rol |
 | `ExtractorEtiquetas` | Salida | GenAI multimodal (Gemini) |
-| `RecuperadorNormativo` | Salida | Búsqueda semántica en pgvector |
+| `RecuperadorNormativo` | Salida | Búsqueda semántica en pgvector (E3: `RecuperadorVectorial` con `ProveedorEmbeddings` y `RepositorioCorpus`) |
+| `RedactorHallazgos` | Salida | GenAI que propone hallazgos citando fragmentos por id (E3) |
+| `AgentePrevalidacion` | Salida | Orquesta extraer → recuperar → redactar → validar citas con un límite global (E3, LangGraph en el adaptador) |
 | `CatalogoCategorias` | Salida (DON, solo lectura) | Categorías admitidas |
 
-**Herramientas MCP del agente.** Todas de solo lectura, para que el agente no pueda publicar, aprobar ni modificar nada:
-
-| Herramienta | Devuelve |
-|---|---|
-| `consultar_categorias_admitidas` | Categorías del piloto y si requieren cadena de frío |
-| `buscar_requisitos_normativos(consulta, k)` | Hasta `k` fragmentos del corpus, con norma, artículo y URL |
-| `consultar_lote_borrador(id)` | Datos declarados del lote en prevalidación |
+**Herramientas del agente.** El agente solo usa los puertos de salida anteriores, en proceso y de solo lectura sobre el corpus: no puede publicar, aprobar ni modificar nada. La recuperación normativa es interna al contexto. MCP queda como canal de consulta de solo lectura para clientes externos, fuera del agente.
 
 ## 7. Decisiones de modelado
 

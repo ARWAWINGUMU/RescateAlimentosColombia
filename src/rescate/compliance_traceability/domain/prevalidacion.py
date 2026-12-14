@@ -66,12 +66,23 @@ class DatosExtraidos:
 
 
 @dataclass(frozen=True)
+class CitaNormativa:
+    """Referencia a un fragmento del corpus normativo (domain.md §2, §3.4)."""
+
+    fragmento_id: str
+    norma: str
+    seccion: str
+    url: str
+
+
+@dataclass(frozen=True)
 class Hallazgo:
     codigo: str
     origen: Origen
     severidad: Severidad
     mensaje: str
     regla: str | None = None
+    citas: tuple[CitaNormativa, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -80,6 +91,7 @@ class Traza:
     version_prompt: str | None = None
     latencia_ms: int | None = None
     descartados: int = 0
+    version_corpus: str | None = None
 
 
 @dataclass(frozen=True)

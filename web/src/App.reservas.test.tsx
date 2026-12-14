@@ -1,0 +1,72 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { App } from "./App";
+
+const org = {
+  id: "e6f2f96a-21fe-4f5b-9117-f3ed879700c5", nombre: "Receptora fixture", perfil: "RECEPTORA",
+  estado: "Verificada", version: 1, evidencias: [], identificacionTipo: "SINTETICA",
+  identificacionValor: "fixture", municipio: "Funza", contacto: "Fixture",
+};
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear(); sessionStorage.clear(); });
+
+async function ingresar() {
+  const usuario = userEvent.setup();
+  await usuario.type(screen.getByLabelText("Correo electrónico"), "fixture@example.org");
+  await usuario.type(screen.getByLabelText("Contraseña"), "sintetica");
+  await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
+  await screen.findByRole("button", { name: "Continuar" });
+  return usuario;
+}
+
+function red(estado: number) {
+  const fetch = vi.fn(async (ruta: string, opciones?: RequestInit) => {
+    if (ruta === "/api/iam/sesiones") return new Response(JSON.stringify({
+      accessToken: "fixture-token-no-real", tokenType: "bearer", expiraEn: new Date(Date.now() + 1_800_000).toISOString(),
+    }), { status: 201 });
+    if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
+    if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
+    if (ruta.startsWith("/api/lotes?")) return new Response(JSON.stringify({ lotes: [], total: 0 }));
+    if (ruta.startsWith("/api/reservas?")) return new Response(
+      JSON.stringify({ reservas: [], total: 0 }), { status: estado });
+    return new Response("{}", { status: 404 });
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+
+async function abrir(estado: number) {
+  const peticiones = red(estado);
+  render(<App />);
+  const usuario = await ingresar();
+  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
+  await usuario.click(screen.getByRole("button", { name: "Continuar" }));
+  return { usuario, peticiones };
+}
+
+it("consulta y filtra Mis reservas con la identidad de la organización elegida", async () => {
+  const { usuario, peticiones } = await abrir(200);
+  await screen.findByText("No hay reservas para esta selección.");
+  await usuario.selectOptions(screen.getByLabelText("Estado"), "activa");
+  expect(peticiones).toHaveBeenCalledWith("/api/reservas?pagina=1&tamanoPagina=10&estado=activa",
+    expect.objectContaining({ cache: "no-store", headers: {
+      Authorization: "Bearer fixture-token-no-real", "X-Organizacion-Id": org.id
+    }}));
+  await usuario.click(screen.getByRole("button", { name: "Cambiar organización" }));
+  expect(screen.queryByText("Mis reservas")).toBeNull();
+});
+
+it("un 401 desde RES desmonta el panel y vuelve al acceso", async () => {
+  const { peticiones } = await abrir(401);
+  await screen.findByLabelText("Correo electrónico");
+  expect(peticiones.mock.calls.some(([ruta]) => ruta.startsWith("/api/reservas?"))).toBe(true);
+  expect(screen.queryByText("Mis reservas")).toBeNull();
+});
+
+it("un 403 mantiene la sesión y explica la restricción", async () => {
+  await abrir(403);
+  expect((await screen.findByText("Tu organización no tiene permiso para esta operación.")).textContent).toContain("no tiene permiso");
+  expect(screen.getByText("Mis reservas")).toBeTruthy();
+});

@@ -1,0 +1,68 @@
+name: Seguridad HTTP
+
+# Pruebas negativas de tests/security contra la API levantada con Docker Compose,
+# AUTENTICACION=iam y JWT reales. Sin GEMINI_API_KEY: la prevalidación corre en modo reglas.
+
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  seguridad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROYECTO: seguridad-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar dependencias
+        run: |
+          python -m pip install uv
+          uv sync --locked
+      # Variables solo para Compose: las pruebas en proceso de tests/security usan su
+      # propia configuración y no deben heredar AUTENTICACION=iam.
+      - name: Levantar la API con IAM
+        env:
+          POSTGRES_PUERTO: 127.0.0.1:55510
+          API_PUERTO: 127.0.0.1:18010
+          AUTENTICACION: iam
+          IAM_JWT_KEY: ci-seguridad-${{ github.run_id }}-${{ github.run_attempt }}-clave-sintetica
+          OUTBOX_INTERVALO_S: "1"
+          GEMINI_API_KEY: ""
+        run: docker compose -p "$PROYECTO" up -d --build --wait
+      - name: Ejecutar pruebas de seguridad
+        env:
+          RESCATE_API_URL: http://127.0.0.1:18010
+          RESCATE_DOCKER_PROYECTO: ${{ env.PROYECTO }}
+          DATABASE_URL: postgresql+psycopg://rescate:rescate@127.0.0.1:55510/rescate
+        # Falla también si alguna prueba se omite: aquí la API y la base están arriba.
+        run: |
+          set +e
+          uv run --locked python -m pytest tests/security -v --tb=short -rs \
+            --junitxml=seguridad.xml > seguridad.txt 2>&1
+          estado=$?
+          tail -n 40 seguridad.txt
+          if grep -q "^SKIPPED" seguridad.txt; then
+            echo "::error::Hay pruebas de seguridad omitidas"
+            exit 1
+          fi
+          exit $estado
+      - name: Guardar reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seguridad-http
+          path: |
+            seguridad.txt
+            seguridad.xml
+      - name: Bajar la API
+        if: always()
+        run: docker compose -p "$PROYECTO" down -v

@@ -1,0 +1,42 @@
+diff --git a/src/rescate/compliance_traceability/domain/reglas.py b/src/rescate/compliance_traceability/domain/reglas.py
+index 72a4917..45a7a15 100644
+--- a/src/rescate/compliance_traceability/domain/reglas.py
++++ b/src/rescate/compliance_traceability/domain/reglas.py
+@@ -21,9 +21,10 @@ DIAS_ADVERTENCIA = 5
+ 
+ # Provisionales hasta que DON exponga su catálogo (research R8).
+ CATEGORIAS_ADMITIDAS = frozenset({"CAT-01", "CAT-02", "CAT-03", "CAT-04", "CAT-05", "CAT-06"})
+-UNIDADES_ADMITIDAS = frozenset(
+-    {"unidad", "kg", "g", "l", "ml", "paquete", "caja", "bolsa", "lata", "botella", "pan"}
+-)
++# Las mismas que admite DON al publicar (donations-inventory/domain.md §3, PL-DON-17): una
++# unidad que DON rechaza debe dar R-PRE-4 y una que admite, no. Se copian, no se importan
++# (ADR-001 r4).
++UNIDADES_ADMITIDAS = frozenset({"unidad", "kg", "litro", "paquete"})
+ 
+ 
+ def fin_del_dia(fecha: date) -> datetime:
+diff --git a/tests/compliance_traceability/test_reglas.py b/tests/compliance_traceability/test_reglas.py
+index f85d170..d2e23db 100644
+--- a/tests/compliance_traceability/test_reglas.py
++++ b/tests/compliance_traceability/test_reglas.py
+@@ -103,6 +103,19 @@ def test_r_pre_4_cantidad_o_unidad_invalida(cambios):
+     assert hallazgos[0].severidad is Severidad.INCUMPLE_REGLA
+ 
+ 
++def test_r_pre_4_unidad_litro_admitida_por_don_no_genera_hallazgo():
++    """DON admite unidad, kg, litro y paquete: la prevalidación no debe contradecirlo."""
++    assert aplicar_reglas(lote(unidad="litro"), AHORA) == []
++
++
++@pytest.mark.parametrize("unidad", ["g", "l", "ml", "caja", "pan"])
++def test_r_pre_4_unidades_que_don_rechaza_incumplen(unidad):
++    hallazgos = aplicar_reglas(lote(unidad=unidad), AHORA)
++    assert codigos(hallazgos) == ["R-PRE-4"]
++    assert hallazgos[0].severidad is Severidad.INCUMPLE_REGLA
++    assert repr(unidad) in hallazgos[0].mensaje
++
++
+ def test_las_reglas_se_acumulan():
+     hallazgos = aplicar_reglas(
+         lote(categoria="X", cantidad=Decimal(0), fecha_limite=date(2026, 1, 1)), AHORA

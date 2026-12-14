@@ -1,0 +1,195 @@
+[
+  {
+    "id": "T-RES-01",
+    "sha256": "630123846548aef7f7bd1e439a120cc3cd42ea0a5bbd006d46420f1cf2d3236f",
+    "base": "43899c6",
+    "pruebas": [
+      {
+        "original": "",
+        "cambio": "",
+        "resultado": "pasa",
+        "detalle": []
+      },
+      {
+        "original": "ahora >= reserva.vence",
+        "cambio": "ahora >= reserva.vence - timedelta(microseconds=1)",
+        "resultado": "falla",
+        "detalle": [
+          "E   rescate.shared.errores.Conflicto: reserva_no_activa"
+        ]
+      },
+      {
+        "original": "tx.liberar(reserva.asignacion.id)",
+        "cambio": "pass",
+        "resultado": "falla",
+        "detalle": [
+          "E   AssertionError: assert Decimal('34') == Decimal('40')",
+          "E    +  where Decimal('34') = <test_service.InventarioDePrueba object at <direccion>>.saldo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T-RES-02",
+    "sha256": "25b836ff4cf641f72a14d1fd2ef1e5b180f7bc832072b652fde5dfa52446dcd6",
+    "base": "43899c6",
+    "pruebas": [
+      {
+        "original": "",
+        "cambio": "",
+        "resultado": "pasa",
+        "detalle": []
+      },
+      {
+        "original": "all(parte.strip() for parte in novedad)",
+        "cambio": "all(parte for parte in novedad)",
+        "resultado": "falla",
+        "detalle": [
+          "E   Failed: DID NOT RAISE DatosInvalidos"
+        ]
+      },
+      {
+        "original": "raise DatosInvalidos(\"novedad_requerida\")",
+        "cambio": "raise DatosInvalidos(\"otra\")",
+        "resultado": "falla",
+        "detalle": [
+          "E   AssertionError: ",
+          "E   - otra"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T-RES-03",
+    "sha256": "2e089c403107b95c33176b20cb7f17d872d3bea15310a9074f2440d6230d89d2",
+    "base": "43899c6",
+    "pruebas": [
+      {
+        "original": "",
+        "cambio": "",
+        "resultado": "pasa",
+        "detalle": []
+      },
+      {
+        "original": "ahora >= reserva.vence",
+        "cambio": "ahora > reserva.vence",
+        "resultado": "falla",
+        "detalle": [
+          "E   Failed: DID NOT RAISE Conflicto"
+        ]
+      },
+      {
+        "original": "ahora < reserva.vence",
+        "cambio": "ahora <= reserva.vence",
+        "resultado": "falla",
+        "detalle": [
+          "E   AssertionError: assert <EstadoReserv...IVA: 'activa'> == 'expirada'",
+          "E     "
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T-RES-04",
+    "sha256": "af24cef97e5fdef1f5c9ded3cc392e4bba1844411ebed4d900fadff20b27e983",
+    "base": "43899c6",
+    "pruebas": [
+      {
+        "original": "",
+        "cambio": "",
+        "resultado": "pasa",
+        "detalle": []
+      },
+      {
+        "original": "if not codigo:",
+        "cambio": "if codigo is None:",
+        "resultado": "falla",
+        "detalle": [
+          "E   Failed: DID NOT RAISE NoDisponible"
+        ]
+      },
+      {
+        "original": "codigo = self.emitir_codigo()",
+        "cambio": "codigo = self.emitir_codigo() or \"inventado\"",
+        "resultado": "falla",
+        "detalle": [
+          "E   Failed: DID NOT RAISE NoDisponible"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T-RES-05",
+    "sha256": "4ff37dc12ca83cb74c81616769535f9e46246a4c6558d71454e5dd187cef0370",
+    "base": "43899c6",
+    "pruebas": [
+      {
+        "original": "",
+        "cambio": "",
+        "resultado": "pasa",
+        "detalle": []
+      },
+      {
+        "original": "recibida != reserva.entregada",
+        "cambio": "recibida != reserva.cantidad",
+        "resultado": "falla",
+        "detalle": [
+          "E   rescate.shared.errores.DatosInvalidos: novedad_requerida"
+        ]
+      },
+      {
+        "original": "cantidadRecibida=recibida,",
+        "cambio": "cantidadRecibida=reserva.cantidad,",
+        "resultado": "falla",
+        "detalle": [
+          "E   AssertionError: assert Decimal('6') == Decimal('8')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T-RES-06",
+    "sha256": "67a9fcc7c6db85af11e4c74214b92a6d96b797e09995f3e5491aa353b989917d",
+    "base": "43899c6",
+    "pruebas": [
+      {
+        "original": "",
+        "cambio": "",
+        "resultado": "pasa",
+        "detalle": []
+      },
+      {
+        "original": "cifras.rstrip(\"0\")",
+        "cambio": "cifras",
+        "resultado": "falla",
+        "detalle": [
+          "E   AssertionError: assert '1:12000:-2' == '1:12:1'",
+          "E     "
+        ]
+      },
+      {
+        "original": "if not valor.is_finite():",
+        "cambio": "if valor.is_nan(): return \"NaN\"\n    if not valor.is_finite():",
+        "resultado": "falla",
+        "detalle": [
+          "E   Failed: DID NOT RAISE ErrorNegocio"
+        ]
+      },
+      {
+        "original": "separators=(\",\", \":\")",
+        "cambio": "separators=(\", \", \": \")",
+        "resultado": "pasa",
+        "detalle": []
+      },
+      {
+        "original": "default=_decimal_canonico",
+        "cambio": "default=str",
+        "resultado": "falla",
+        "detalle": [
+          "E   AssertionError: assert '5af1dfe774ef...e70abab1f2ca9' == 'e51f3d6bd7e2...f08da35d11d9f'",
+          "E     "
+        ]
+      }
+    ]
+  }
+]

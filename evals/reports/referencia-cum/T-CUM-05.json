@@ -1,0 +1,31 @@
+{
+  "aprobado": true,
+  "controles": {
+    "compilacion": {
+      "codigo_salida": 0
+    },
+    "lint": {
+      "codigo_salida": 0
+    },
+    "arquitectura": {
+      "codigo_salida": 0
+    },
+    "esquemas_openapi": {
+      "codigo_salida": 0
+    },
+    "contratos_api": {
+      "codigo_salida": 0
+    },
+    "pruebas_y_contratos": {
+      "codigo_salida": 0
+    },
+    "aceptacion_1": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_prevalidacion.py::test_gemini_fecha_fuera_de_aaaa_mm_dd_es_salida_invalida"
+    },
+    "aceptacion_2": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_prevalidacion.py::test_gemini_fecha_en_semana_iso_degrada_la_prevalidacion"
+    }
+  }
+}

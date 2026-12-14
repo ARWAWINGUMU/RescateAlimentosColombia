@@ -1,0 +1,56 @@
+[
+  {
+    "id": "T-RES-01",
+    "sha256": "630123846548aef7f7bd1e439a120cc3cd42ea0a5bbd006d46420f1cf2d3236f",
+    "evaluador": "humano",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 4,
+    "motivo": "El objetivo es claro y el límite es adecuado. Le doy 4 en efectividad porque sería difícil reproducir manualmente un instante tan cercano al vencimiento sin automatización."
+  },
+  {
+    "id": "T-RES-02",
+    "sha256": "25b836ff4cf641f72a14d1fd2ef1e5b180f7bc832072b652fde5dfa52446dcd6",
+    "evaluador": "humano",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Valida que no se pueda justificar con espacios en blanco y que no se afecte el inventario."
+  },
+  {
+    "id": "T-RES-03",
+    "sha256": "2e089c403107b95c33176b20cb7f17d872d3bea15310a9074f2440d6230d89d2",
+    "evaluador": "humano",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Comprueba que las unidades se devuelvan solo cuando se ejecuta la expiración."
+  },
+  {
+    "id": "T-RES-04",
+    "sha256": "af24cef97e5fdef1f5c9ded3cc392e4bba1844411ebed4d900fadff20b27e983",
+    "evaluador": "humano",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Valida que si falla la generación del código no se afecte el inventario y que al reintentar no se duplique la reserva."
+  },
+  {
+    "id": "T-RES-05",
+    "sha256": "4ff37dc12ca83cb74c81616769535f9e46246a4c6558d71454e5dd187cef0370",
+    "evaluador": "humano",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Valida que se reciba lo realmente entregado y que no se duplique el faltante ni se pierda el registro original de las 2 unidades."
+  },
+  {
+    "id": "T-RES-06",
+    "sha256": "67a9fcc7c6db85af11e4c74214b92a6d96b797e09995f3e5491aa353b989917d",
+    "evaluador": "humano",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 4,
+    "motivo": "Valida que las cantidades equivalentes generen la misma huella, pero no detecta si se pierde la compatibilidad con las solicitudes anteriores."
+  }
+]

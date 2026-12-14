@@ -1,0 +1,39 @@
+{
+  "aprobado": true,
+  "controles": {
+    "compilacion": {
+      "codigo_salida": 0
+    },
+    "lint": {
+      "codigo_salida": 0
+    },
+    "arquitectura": {
+      "codigo_salida": 0
+    },
+    "esquemas_openapi": {
+      "codigo_salida": 0
+    },
+    "contratos_api": {
+      "codigo_salida": 0
+    },
+    "pruebas_y_contratos": {
+      "codigo_salida": 0
+    },
+    "aceptacion_1": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_reglas.py::test_fecha_extraida_vencida_con_declarada_vigente_advierte"
+    },
+    "aceptacion_2": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_reglas.py::test_fecha_extraida_del_mismo_dia_no_es_vencida"
+    },
+    "aceptacion_3": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_reglas.py::test_fecha_extraida_vencida_con_declarada_vencida_no_duplica"
+    },
+    "aceptacion_4": {
+      "codigo_salida": 0,
+      "nodo": "tests/compliance_traceability/test_prevalidacion.py::test_prevalidacion_con_etiqueta_vencida_advierte_y_no_bloquea"
+    }
+  }
+}

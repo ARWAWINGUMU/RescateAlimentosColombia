@@ -47,6 +47,18 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Correccion:** incluir el vencimiento y registrar el evento con la unidad de trabajo compartida, que aplica la validacion del catalogo.
 - **Evidencia:** `test_flujo_con_contratos_compartidos` ejecuta la creacion contra esa unidad de trabajo y verifica la publicacion.
 - **Leccion:** el doble anterior permitia aprobar la creacion con un evento incompleto. La prueba de composicion utiliza el validador compartido.
+
+### RH-RES-02 · Compatibilidad de la huella decimal en T-RES-06
+
+- **Fecha y responsable:** 14 de diciembre de 2026, José David Anacona.
+- **Herramienta:** Codex generó el parche de evaluación. Gemini 3.5 Flash Lite lo calificó.
+- **Qué se pidió:** extraer la normalización decimal conservando las huellas anteriores.
+- **Limitación:** la prueba compara decimales equivalentes y distintos, pero deja pasar un cambio en los separadores de solicitudes con varios campos.
+- **Categoría:** prueba insuficiente.
+- **Detección:** una mutación sobrevivió. Tras revisar el caso con asistencia de IA, José asignó 4/5 en efectividad por la falta de una comprobación histórica. Gemini asignó 5/5.
+- **Corrección ensayada:** comparar con una huella fija de la versión previa detectó el cambio. Se preservó el parche evaluado sin modificaciones.
+- **Evidencia:** [mutaciones](../evals/reports/mutaciones-res14.json) y [valoración humana](../evals/reports/revision-res-humano.json).
+
 ### RH-SHA-02 — Contrato de inventario que carga SQLAlchemy de forma indirecta
 
 - **Fecha / autor:** 2026-12-06 · David
@@ -154,6 +166,114 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Corrección:** se pidió reescribir esa rama del diagrama según el contrato: el lote queda en `Borrador` con sus motivos, respuesta 201 y sin `LotePublicado`.
 - **Evidencia:** PR #15 (`feature/cum-e2-cierre`), revisión de Kelly.
 - **Lección / límite de la IA:** al dibujar el lado de otro contexto, la IA completó el comportamiento con lo habitual ("inválido, entonces rechazo") en lugar de leer su contrato. En los diagramas que cruzan contextos, cada mensaje del otro contexto debe citar su contrato o su escenario.
+
+### RH-CUM-07 — Entradas de CUM sin largo máximo ni control de caracteres
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** en E2, validar los cuerpos de `POST /prevalidaciones` y la ruta `GET /auditoria/expedientes/{id}`. En E3, atacar la API en ejecución para el vector V4 (`docs/security/vector-cum.md`).
+- **Qué generó mal:** en E2 la validación solo exigía `min_length=1`. Un byte nulo en cualquiera de los cinco textos o en el identificador producía un 500, porque psycopg lanza `DataError` y el manejador lo relanza. Además, cualquier usuario autenticado podía grabar en la cadena de auditoría, que no se puede borrar, un identificador de miles de caracteres o con salto de línea, porque RF-CUM-02 audita cada consulta negada. Una descripción de 1 MB se guardaba completa, lo que choca con la supresión de datos de la Ley 1581.
+- **Categoría:** `seguridad`
+- **Cómo se detectó:** las pruebas negativas por HTTP de V4. En la base 19d098d fallaron 10 casos (SEG-CUM-06 y 14), con la cobertura de la lógica de negocio por encima del 96 %.
+- **Corrección:** se pidió acotar cada campo (categoría y unidad 20, descripción 500, conservación 200, identificador 128 con patrón) y rechazar los caracteres de control con 422. Se actualizaron RF-CUM-02 y RF-CUM-04, se agregaron ESC-CUM-32 y 33 y se regeneró el OpenAPI.
+- **Evidencia:** `fix(cum): valida forma y largo de identificadores y textos de entrada`; `evals/reports/seguridad-cum/antes.txt` (24 pasan, 10 fallan) y `despues.txt` (34 pasan, 1 xfail).
+- **Lección / límite de la IA:** la IA cumplió el requisito funcional (auditar la consulta negada) sin ver que lo volvía una vía de escritura en un registro inmutable. Una cobertura alta no lo reveló: hizo falta atacar el sistema levantado. El mismo fallo de byte nulo y textos sin tope aparecía en IAM, DON y RES. Se reportó a sus dueños y se corrigió en #32 (16cc277 y aee5ece); la verificación por HTTP sobre e5914ac da 422 en los 18 casos.
+
+### RH-CUM-08 — Las unidades de R-PRE-4 contradicen las que admite DON
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** en E2, implementar R-PRE-4 (cantidad y unidad) de la prevalidación. En E3, redactar tareas del Golden Dataset sobre CUM.
+- **Qué generó mal:** `UNIDADES_ADMITIDAS` en `domain/reglas.py` es la lista provisional de research R8 (g, l, ml, caja, bolsa, lata, botella, pan…) y no se actualizó cuando DON fijó las suyas (unidad, kg, litro, paquete; PL-DON-17). La prevalidación marca `IncumpleRegla` en "litro", que DON acepta, y deja pasar unidades que DON rechaza.
+- **Categoría:** `regla-rota`
+- **Cómo se detectó:** al buscar defectos reales para el Golden Dataset, comparando `domain/reglas.py` de CUM con `donations_inventory/domain/lote.py`.
+- **Corrección:** queda como tarea T-CUM-01 (`correccion_defecto`) con su solución de referencia en `evals/reports/referencia-cum/T-CUM-01.patch`. Se aplica a `develop` después de correr el pipeline de evals, para no invalidar la tarea; con ella se actualiza research R8.
+- **Evidencia:** `evals/dataset/tareas-cum.jsonl` (T-CUM-01): en la base fallan 6 de 6 casos y con la referencia pasan 6 de 6 y el grader determinista.
+- **Lección / límite de la IA:** la IA tomó una lista "provisional" como definitiva y nadie la volvió a cruzar con el contexto que manda sobre el dato. Las reglas que duplican datos de otro contexto deben leerlos de su contrato o tener una prueba que los compare.
+
+### RH-CUM-09 — El adaptador de Gemini aceptaba fechas que no son AAAA-MM-DD
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** en E2, que `interpretar_respuesta` (`adapters/ia/gemini.py`) exija la fecha en ISO AAAA-MM-DD y trate cualquier otra cosa como `IASalidaInvalida` (ADR-004).
+- **Qué generó mal:** validó con `date.fromisoformat`, suponiendo que solo acepta AAAA-MM-DD. En Python 3.12 también acepta `20261215`, `2026W502`, `2026-W50` y `2026-W50-2` (que convierte en 2026-12-08). Una salida del modelo fuera del esquema se aceptaba como dato extraído.
+- **Categoría:** `api-inventada`
+- **Cómo se detectó:** al redactar T-CUM-05 se probó `fromisoformat` con esos valores en Python 3.12.
+- **Corrección:** queda como tarea T-CUM-05 (`correccion_defecto`), con referencia que exige el patrón `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` antes de convertir. Se aplica a `develop` después de correr el pipeline. En la misma sesión, la IA justificó `[0-9]` con "evita otros dígitos Unicode"; al verificarlo, `fromisoformat` ya los rechaza, y la justificación se quitó del parche.
+- **Evidencia:** `evals/dataset/tareas-cum.jsonl` (T-CUM-05): 5 de 5 fallan en la base y pasan con la referencia.
+- **Lección / límite de la IA:** la IA da por hecho el comportamiento de una función estándar por su nombre. Las afirmaciones sobre una biblioteca se comprueban ejecutándola, incluidas las que la IA usa para justificar su propia corrección.
+
+### RH-CUM-10 — El adaptador de Gemini ocultaba la causa de las fallas del proveedor
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** en E3, medir NFR-CUM-03 con la clave real sobre el conjunto de evaluación.
+- **Qué generó mal:** `ExtractorEtiquetasGemini` convierte cualquier excepción del SDK en `IAErrorProveedor` con solo el nombre del tipo, y los logs no guardan el código HTTP. En la primera corrida, 33 de 34 casos quedaron `Degradada` por `ErrorProveedor` sin forma de saber por qué.
+- **Categoría:** `otro`
+- **Cómo se detectó:** la corrida real. Una llamada de diagnóstico aparte mostró `429 RESOURCE_EXHAUSTED` (cuota agotada); en otra prueba el proveedor respondió 504 y 503.
+- **Corrección:** el evaluador envuelve el puerto (`ConDiagnostico`) y guarda el tipo, la causa y el código y estado HTTP, sin el mensaje del proveedor. El adaptador no se cambió: queda pendiente que registre el código para distinguir cuota, clave inválida y modelo retirado en producción.
+- **Evidencia:** `evals/reports/nfr-cum-03/medicion-gemini-3.8-flash-20261213T155706Z.json`; `feat(evals): registra la causa de cada falla del extractor en NFR-CUM-03`.
+- **Lección / límite de la IA:** el fallback a reglas funcionó como se diseñó, y por eso mismo la falla pasó inadvertida. Un respaldo que oculta la causa vuelve imposible operar el sistema; el diagnóstico debe diseñarse junto con el respaldo.
+
+### RH-CUM-11 — El filtro de datos personales del servidor MCP borraba el código de los hallazgos
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** un servidor MCP de solo lectura que no exponga datos personales (Ley 1581).
+- **Qué generó mal:** reutilizó `CAMPOS_PROHIBIDOS` como filtro genérico; esa lista incluye `codigo` (el de recogida), y el filtro borraba también el `codigo` de cada hallazgo de la prevalidación (p. ej. `R-PRE-3`).
+- **Categoría:** `regla-rota`
+- **Cómo se detectó:** la prueba desde el cliente MCP del SDK falló con `KeyError: 'codigo'` (`test_consulta_la_prevalidacion_por_id`).
+- **Corrección:** el filtro amplio quedó solo para los `datos` de los eventos del expediente; a la prevalidación, de forma fija, solo se le quita `usuarioId`.
+- **Evidencia:** `tests/compliance_traceability/test_mcp.py`; `docs/architecture/mcp-cum.md` §7.
+- **Lección / límite de la IA:** reutilizar una lista por su nombre ("prohibidos") sin revisar su contenido mezcló dos propósitos. El filtro sigue siendo una lista de exclusión y no de campos permitidos; queda como riesgo A4 del documento.
+
+### RH-CUM-12 — Los logs a stdout habrían corrompido el canal del servidor MCP
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** que el servidor MCP construya sus dependencias igual que la aplicación.
+- **Qué generó mal:** la composición llama a `configurar_logs`, que escribe JSON en `sys.stdout`. Con transporte stdio, stdout es el canal del protocolo: cualquier log al arrancar rompe la sesión del cliente.
+- **Categoría:** `integracion`
+- **Cómo se detectó:** revisión del código de arranque contra la documentación del transporte stdio, antes de la primera sesión real.
+- **Corrección:** se pidió redirigir stdout a stderr durante la composición (`redirect_stdout(sys.stderr)`) y una prueba que verifica que no sale nada por stdout fuera del protocolo.
+- **Evidencia:** `src/rescate/compliance_traceability/adapters/mcp/arranque.py`; `tests/compliance_traceability/test_mcp.py`.
+- **Lección / límite de la IA:** al reutilizar la composición, la IA no consideró que el transporte cambia qué significa escribir en stdout. Integrar un protocolo exige revisar los efectos laterales del código reutilizado.
+
+### RH-CUM-13 — Claude Code interpretó mal la huella inicial de la cadena en una sesión MCP real
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5), como cliente del servidor MCP de CUM
+- **Qué se pidió:** consultar por MCP el expediente `lote-demo-1` y resumir su estado.
+- **Qué generó mal:** el servidor respondió `integra: true, verificados: 2`. Al resumir, el modelo afirmó que la `huellaAnterior` del primer registro, al no ser ceros, mostraba que el expediente era un tramo de una cadena más larga. Es falso: ese valor es `HUELLA_GENESIS`.
+- **Categoría:** `otro`
+- **Cómo se detectó:** al revisar la transcripción de la sesión contra `domain/auditoria.py`.
+- **Corrección:** ninguna en el código: la integridad la calcula el servidor. Se anotó en `docs/architecture/mcp-cum.md` §6 junto a la transcripción literal.
+- **Evidencia:** `docs/architecture/mcp-cum.md` §6.
+- **Lección / límite de la IA:** el modelo agrega interpretaciones plausibles a datos correctos. Por eso el veredicto de integridad lo da el servidor y el LLM solo lo presenta; un administrador no debe tomar como dictamen el resumen del asistente.
+
+### RH-CUM-14 — El corpus del RAG mezcla resúmenes con texto normativo
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** trocear el corpus normativo de `docs/research/` para el RAG, con identificadores de cita estables.
+- **Qué generó mal:** los fragmentos toman el texto del documento de investigación, que mezcla citas literales con resúmenes del equipo. Eso incumple I-NOR-1 (`domain.md` §3.4: solo texto literal) y deja que un hallazgo citado se apoye en una paráfrasis. Tampoco existe I-NOR-2 (alta de documentos por el administrador, auditada).
+- **Categoría:** `regla-rota`
+- **Cómo se detectó:** la IA lo encontró al releer `domain.md` después de implementar, no antes.
+- **Corrección:** se dejó declarado `[PENDIENTE]` en `domain.md` §3.4 y en ADR-004 §4.1. Falta cotejar los extractos de la Res. 5109 con el texto oficial y separar las citas literales del resumen.
+- **Evidencia:** `docs/architecture/adr/ADR-004.md` §4.1; `docs/specs/compliance-traceability/domain.md` §3.4.
+- **Lección / límite de la IA:** la IA usó la fuente disponible en lugar de la que exige el invariante y verificó el invariante solo al final. Los invariantes del dominio se revisan antes de elegir los datos de entrada.
+
+### RH-CUM-15 — El redactor del agente pedía un plazo que Gemini no acepta
+
+- **Fecha / autor:** 2026-12-13 · David
+- **Herramienta y modelo:** Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** el agente LangGraph de prevalidación, con un límite propio por paso dentro del límite global de 20 s.
+- **Qué generó mal:** el redactor de hallazgos (`adapters/ia/redactor.py`) creaba el cliente del SDK con `HttpOptions(timeout=8000)`. El SDK envía ese plazo al servidor y Gemini responde `400 INVALID_ARGUMENT: Minimum allowed deadline is 10s`. Con el proveedor real, toda prevalidación con agente terminaba `Degradada` por `ErrorProveedor`.
+- **Categoría:** `api-inventada`
+- **Cómo se detectó:** la prueba de humo con la clave real. El primer `POST /prevalidaciones` quedó `Degradada` y la causa no aparecía en el log (RH-CUM-10); llamando a cada paso del agente por separado se vio el 400.
+- **Corrección:** se pidió separar el plazo HTTP del límite del paso: `plazo_http_ms` fija el del cliente en al menos 10 s en los tres adaptadores, y `llamar_con_limite` sigue cortando a los 8 s. Prueba `test_plazo_http_nunca_es_menor_que_el_minimo_del_servidor`. Después, la misma prevalidación terminó en modo `IA` en 2,8 s.
+- **Evidencia:** `specs/004-compliance-traceability/evidencias/2026-12-13-humo-rag-agente.md` §6.
+- **Lección / límite de la IA:** las 30 pruebas del agente pasaban porque el doble del SDK no valida el plazo. Un límite que el proveedor rechaza solo aparece contra el servicio real, y el *fallback* lo ocultaba. Las pruebas con dobles no sustituyen una ejecución real por cada adaptador.
 
 ### RH-DON-01 — Rama creada con seguimiento a la rama de otro integrante
 

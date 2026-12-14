@@ -1,7 +1,8 @@
 """Caso de uso de prevalidación con respaldo de reglas (RF-CUM-04, RF-CUM-05, RN-09).
 
-Las reglas corren siempre. La IA, si hay imagen, solo aporta datos extraídos; ante cualquier
-falla la prevalidación termina `Degradada` en modo `Reglas` y el donante puede seguir.
+Las reglas corren siempre. La IA, si hay imagen, aporta datos extraídos y, con el agente
+(E3), hallazgos normativos con cita ya validada (I-PRE-3); ante cualquier falla la
+prevalidación termina `Degradada` en modo `Reglas` y el donante puede seguir.
 """
 
 import logging
@@ -12,6 +13,8 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from rescate.compliance_traceability.application.puertos import (
+    AgentePrevalidacion,
+    AnalisisIA,
     ExtractorEtiquetas,
     FallaIA,
     IADeshabilitada,
@@ -65,12 +68,20 @@ class ServicioPrevalidacion:
         autorizacion: PuertoAutorizacion,
         reloj: Callable[[], datetime],
         extractor: ExtractorEtiquetas | None,
+        agente: AgentePrevalidacion | None = None,
     ):
         self._uow = unidad_de_trabajo
         self._repo = repositorio
         self._autorizacion = autorizacion
         self._reloj = reloj
         self._extractor = extractor
+        self._agente = agente  # si está, reemplaza al extractor solo (ADR-004, E3)
+
+    def _analizar(self, lote: LoteDeclarado, imagen: Imagen) -> AnalisisIA:
+        if self._agente is not None:
+            return self._agente.analizar(lote, imagen.contenido, imagen.mime)
+        assert self._extractor is not None
+        return AnalisisIA(self._extractor.extraer(imagen.contenido, imagen.mime))
 
     def prevalidar(
         self,
@@ -88,14 +99,17 @@ class ServicioPrevalidacion:
         modo, estado, motivo, extraidos, traza = Modo.REGLAS, Estado.COMPLETADA, None, None, Traza()
 
         if imagen is not None:
-            if self._extractor is None:
+            ia = self._agente or self._extractor
+            if ia is None:
                 estado, motivo = Estado.DEGRADADA, MotivoDegradacion.IA_DESHABILITADA
             else:
                 inicio = time.perf_counter()
+                analisis = None
                 try:
-                    extraidos = self._extractor.extraer(imagen.contenido, imagen.mime)
-                    modo = Modo.IA
+                    analisis = self._analizar(lote, imagen)
+                    extraidos, modo = analisis.datos_extraidos, Modo.IA
                     hallazgos += comparar_extraidos(lote, extraidos)
+                    hallazgos += analisis.hallazgos
                 except FallaIA as falla:
                     estado, motivo = Estado.DEGRADADA, _motivo(falla)
                     log.warning(
@@ -103,9 +117,11 @@ class ServicioPrevalidacion:
                         extra={"motivo": motivo.value, "error": type(falla).__name__},
                     )
                 traza = Traza(
-                    modelo=self._extractor.modelo,
-                    version_prompt=self._extractor.version_prompt,
+                    modelo=ia.modelo,
+                    version_prompt=ia.version_prompt,
                     latencia_ms=round((time.perf_counter() - inicio) * 1000),
+                    descartados=analisis.descartados if analisis else 0,
+                    version_corpus=analisis.version_corpus if analisis else None,
                 )
 
         prevalidacion = Prevalidacion(
@@ -150,6 +166,7 @@ class ServicioPrevalidacion:
                 "estado": estado.value,
                 "hallazgos": len(hallazgos),
                 "latenciaMs": traza.latencia_ms,
+                "descartados": traza.descartados,
             },
         )
         return prevalidacion
