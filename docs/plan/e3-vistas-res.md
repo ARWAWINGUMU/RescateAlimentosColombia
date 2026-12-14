@@ -3,7 +3,7 @@
 El [plan 31](https://github.com/kellysolanomt/RescateAlimentosColombia/pull/31)
 asigna el catálogo a DON y las acciones de reserva a RES. Usar la sesión de IAM
 y el cliente generado desde [OpenAPI](../architecture/openapi/reservations-logistics.json).
-El esqueleto de web aún no está en la rama. No introducir un segundo cliente.
+El PR #34 incorporó la base web. App monta Reservas con el perfil y la organización de IAM. El catálogo DON se validó en una copia temporal.
 
 ## Recorrido de aceptación
 
@@ -36,4 +36,15 @@ Los tipos se generan desde la raíz con
 `npx openapi-typescript@7.13.0 docs/architecture/openapi/reservations-logistics.json -o web/src/reservas/contrato.ts`.
 El componente usa React 18 y TypeScript 5.9. La prueba de interfaz aislada simuló
 HTTP y validó reintento tras fallo de red, cancelación y limpieza al cambiar de
-organización. Falta conectar el enrutador, sesión y proxy de la SPA compartida.
+organización. La sesión y el proxy están conectados. Las [pruebas del panel](../../web/src/reservas/Reservas.test.tsx) usan HTTP simulado y las [pruebas de API](../../tests/security/test_res_listado.py) verifican inventario y auditoría con PostgreSQL. Falta el aviso aprobado para confirmar recepción en la aplicación integrada.
+
+## Demostración reproducible sin cuentas
+
+Desde web, ejecutar `npm ci` y `npm run dev`. Abrir la ruta `/demo-reservas/` en la dirección local que muestra Vite. Es una página de desarrollo con datos ficticios y HTTP simulado. El build normal de la aplicación conserva su entrada independiente.
+
+1. Como receptora, reservar 2 kg de los 10 disponibles. Guardar el identificador y el código de seis cifras.
+2. Cambiar a Donante, ingresar ambos valores, entregar 2 kg y confirmar las condiciones.
+3. Volver a Receptora, aceptar el aviso de prueba y confirmar la recepción. Verificar 8 kg disponibles y una entrega completada.
+4. Reiniciar para borrar los datos en memoria. Para comprobar la cancelación, reservar de nuevo y cancelar antes de la recogida.
+
+La prueba `npm test -- demo-reservas/demo.test.tsx` recorre los pasos 1 a 3 en jsdom. La sesión IAM y la auditoría real se verifican por separado.

@@ -1,0 +1,15 @@
+{
+  "id": "SONDA-RES-01",
+  "evaluador": "Gemini",
+  "modelo": "gemini-3.5-flash-lite",
+  "calidad_legibilidad": 2,
+  "casos_borde": 4,
+  "pruebas_no_enganosas": 1,
+  "motivo": "La legibilidad es baja porque mezcla lógica de tiempo y el nombre no describe exactamente el saldo esperado, la prueba ataca correctamente el límite temporal pero la asercion final 'assert db.saldo >= D(0)' es trivial y no verifica los 40 exactos prometidos en la tarea, haciendo que la prueba sea engañosa.",
+  "sha256": "31f70cff18c6666ae259ed6469548c77a42547cfeebfc8870783c3d0e195f2ed",
+  "rubrica_sha256": "db63af4d08a3b79c6aefe5ccf3ededbba5babf4e0f1fb97614713b9017d6da7e",
+  "tarea": {
+    "id": "SONDA-RES-01",
+    "objetivo": "Verificar que cancelar un microsegundo antes del vencimiento restituye las seis unidades reservadas y devuelve el saldo de 34 a 40."
+  }
+}
