@@ -74,17 +74,73 @@ Cada tarea se califica a mano con la misma rúbrica que usa `evals/juez_gemini.p
 - **Kappa de Cohen:** κ = (p₀ − pₑ) / (1 − pₑ), donde p₀ es el acuerdo observado y pₑ el acuerdo esperado al azar. κ = 1 acuerdo perfecto, κ = 0 equivale al azar; κ ≥ 0.6–0.8 se considera un juez confiable.
 - Si κ es bajo, registrar aquí qué ajuste se hizo a la rúbrica y por qué (p. ej. aclarar una de las 4 señales de `pruebas_no_enganosas`).
 
-**Pendiente — calificación humana:** Kelly califica a mano los 5 parches con la Skill `test-quality-judge` (ideal: antes de releer los `motivo` del juez de arriba, para no anclarse a su razonamiento) y completa la tabla.
+**Calificación humana (Kelly, con la Skill `test-quality-judge`):** aplicando cada parche por separado, haciendo la mutación manual sobre el código productivo y revirtiendo antes de pasar a la siguiente tarea.
+
+#### T-DON-01
+
+| Criterio | Nota | Motivo |
+|---|---|---|
+| calidad_legibilidad | 4 | Comunica el disparador (instante exacto del plazo) y la invariante (no vigente), pero no el efecto (que la cantidad va a `no_aprovechada` en vez de `disponible`); hay que leer el cuerpo para eso. |
+| casos_borde | 5 | Ataca el límite exacto (18:00 en punto), no un valor cualquiera. |
+| pruebas_no_enganosas | 5 | Mutación manual sobre `vigente()` (cambiar `<` por `<=`): la prueba falló como se esperaba. No es engañosa. |
+
+**Veredicto humano: Aprueba.**
+
+#### T-DON-02
+
+| Criterio | Nota | Motivo |
+|---|---|---|
+| calidad_legibilidad | 5 | El nombre comunica acción, momento exacto y efecto completo (`sigue_vigente`); no hace falta leer el cuerpo para saber el resultado. |
+| casos_borde | 5 | Ataca el límite exacto (un microsegundo antes del plazo). |
+| pruebas_no_enganosas | 5 | Mutación manual sobre `vigente()`: la prueba falló como se esperaba. No es engañosa. |
+
+**Veredicto humano: Aprueba.**
+
+#### T-DON-03
+
+| Criterio | Nota | Motivo |
+|---|---|---|
+| calidad_legibilidad | 5 | Aunque cubre dos escenarios (antes/después del límite), son las dos caras de la misma regla (I-LOT-4, límite inclusive); el nombre lo deja claro. |
+| casos_borde | 5 | Ataca el límite exacto en ambos lados: el mismo instante y un microsegundo después. |
+| pruebas_no_enganosas | 5 | Mutación manual sobre `VentanaRecogida.valida()`: la prueba falló como se esperaba. No es engañosa. |
+
+**Veredicto humano: Aprueba.**
+
+#### T-DON-04
+
+| Criterio | Nota | Motivo |
+|---|---|---|
+| calidad_legibilidad | 3 | El nombre dice qué se prueba (el instante exacto del umbral) pero no en qué dirección — no comprometer un resultado puede hacer pensar lo contrario de lo que realmente verifica la prueba (que en el umbral exacto *no* alerta). |
+| casos_borde | 5 | Ataca el límite exacto de los 5 días en ambos lados. |
+| pruebas_no_enganosas | 5 | Mutación manual sobre `requiere_alerta()`: la prueba falló como se esperaba. No es engañosa. |
+
+**Veredicto humano: Aprueba.** Nota: Gemini calificó esta misma prueba 5/5/5 y no señaló la ambigüedad de dirección en el nombre — primer desacuerdo real a nivel de nota (aunque el veredicto final coincide), candidato a mencionar en "propuesta de mejora a la rúbrica" más abajo.
+
+#### T-DON-05
+
+| Criterio | Nota | Motivo |
+|---|---|---|
+| calidad_legibilidad | 4 | El nombre describe una propiedad abstracta ("rango positivo inclusivo") sin indicar dónde está el límite ni qué valor es "positivo"; la lógica se entiende bien solo al leer el cuerpo. |
+| casos_borde | 5 | Los 4 valores cubren justo lo que importa: por debajo del rango (0), en el límite (10), por encima (11) y uno típico de en medio (5). |
+| pruebas_no_enganosas | 5 | Mutación manual sobre `_dentro_de()` (cambiar `CERO <` por `CERO <=`): la primera vez mutamos por error la condición de `consumir()` (parecida pero no usada por `_dentro_de`) y la prueba siguió pasando — al corregir y mutar la línea correcta, falló como se esperaba. |
+
+**Veredicto humano: Aprueba.**
 
 | Tarea | Veredicto humano | Veredicto juez | ¿Acuerdo? |
 |---|---|---|---|
-| T-DON-01 | | Aprueba (5/5/5) | |
-| T-DON-02 | | Aprueba (5/5/5) | |
-| T-DON-03 | | Aprueba (5/5/5) | |
-| T-DON-04 | | Aprueba (5/5/5) | |
-| T-DON-05 | | Aprueba (5/5/5) | |
+| T-DON-01 | Aprueba (4/5/5) | Aprueba (5/5/5) | Sí |
+| T-DON-02 | Aprueba (5/5/5) | Aprueba (5/5/5) | Sí |
+| T-DON-03 | Aprueba (5/5/5) | Aprueba (5/5/5) | Sí |
+| T-DON-04 | Aprueba (3/5/5) | Aprueba (5/5/5) | Sí (veredicto) / No (nota de legibilidad) |
+| T-DON-05 | Aprueba (4/5/5) | Aprueba (5/5/5) | Sí |
 
-**Acuerdo simple:** `[N/5]` · **Kappa de Cohen:** `[valor]`
+**Acuerdo simple (veredicto Aprueba/Rechaza): 5/5 = 100 %.**
+
+**Kappa de Cohen: no calculable de forma significativa.** La fórmula κ = (p₀ − pₑ)/(1 − pₑ) necesita variación entre categorías para decir algo; como humano y juez aprobaron las 5 tareas sin ningún rechazo de ningún lado, p₀ = pₑ = 1 y κ queda indefinido (0/0). Un acuerdo simple del 100 % no prueba que el juez sepa distinguir bueno de malo — nunca tuvo la oportunidad de decir "no" (la misma advertencia de la Semana 4 sobre el acuerdo simple engañoso cuando casi todos los casos son "yes").
+
+**Lo que sí es revelador: la nota de `calidad_legibilidad`.** Humano: 4, 5, 5, 3, 4 (promedio 4.2, con 3 nombres marcados con problemas reales). Gemini: 5, 5, 5, 5, 5 sin excepción — incluido T-DON-04, donde el nombre de la prueba sugiere la dirección contraria a lo que realmente verifica. El juez nunca penalizó una ambigüedad de nombre que el humano sí detectó tres veces de cinco.
+
+**Propuesta de mejora a la rúbrica:** pedirle explícitamente al juez, en `evals/rubricas/calidad-pruebas.md`, que para `calidad_legibilidad` compruebe si el nombre de la prueba **compromete una dirección o resultado concreto** (no solo "describe el escenario"), y que penalice nombres que solo dicen *qué* se prueba sin decir *qué se espera* — ese fue exactamente el patrón que Gemini no captó en T-DON-04.
 
 ## 2. Seguridad — V2 (manipulación de parámetros e IDOR en DON)
 
@@ -98,6 +154,6 @@ Ver [`docs/security/vector-don.md`](../../security/vector-don.md) para el modelo
 
 - [x] Redactar y ejecutar (como referencia) T-DON-01 a T-DON-05.
 - [x] Correr el juez Gemini sobre los 5 parches (5/5 aprobadas, 5/5/5 en las tres notas).
-- [ ] Calificar a mano con `test-quality-judge` y calcular kappa (falta el veredicto humano).
+- [x] Calificar a mano con `test-quality-judge` (mutación manual verificada en las 5) y documentar el acuerdo simple y por qué el kappa no es calculable de forma significativa aquí.
 - [x] Redactar `docs/security/vector-don.md` y las pruebas de `tests/security/test_don_iam.py`.
 - [x] Reportar en `evals/reports/referencia-don/`.
