@@ -282,3 +282,9 @@
 - **Resultado:** siete escenarios, nueve casos de seguridad ejecutados contra API real con JWT y PostgreSQL; antes 19d098d y después 7e05888 pasan. IAM/shared son idénticos entre 7e05888 y la base 471f3e2; no se atribuye el nuevo CUM a esa imagen local.
 - **Artefactos:** tests/security/test_iam_http.py, docs/security/vector-iam.md y reportes UTF-8 de ambas corridas. CI recibe la clave sintética de su propia API para probar expiración correctamente.
 - **Límite:** sin nuevo hallazgo productivo, NFR ni carrera concurrente. Firma/fechas y membresía de casos específicos se preparan como fixtures en la BD de prueba; no se simula la autorización HTTP.
+
+## PL-IAM-33 — Cierre documental
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Detalle: [PL-IAM-33](./prompts/PL-IAM-33.md).
+- PR #35, #37 y #38 fusionados. Guía humana preparada; informe fuera del repo. Notas humanas pendientes del evaluador.
