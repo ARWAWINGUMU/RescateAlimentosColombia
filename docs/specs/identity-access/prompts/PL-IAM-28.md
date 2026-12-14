@@ -1,0 +1,13 @@
+# PL-IAM-28 — SPA compartida, incrementos y validación
+
+2026-12-13 · Yeiner · Codex (modelo específico no verificado).
+
+Entrada: el usuario comparte el avance del equipo y que Kelly/Jose dependen de la UI de Yeiner. Precisión literal: «si bien hay prioridades la mideas es trabajar en varios commit».
+
+Decisión de ejecución: separar base web, cliente y acceso IAM, sesión/conexión RES, revisión de organizaciones y Docker/documentación. No modificar el componente de RES ni confundir una vista administrativa con permiso concedido; IAM valida cada operación. Sesión/token/código permanecen en memoria, sin localStorage.
+
+## Incremento 1 — base
+
+Se aplica typescript-setup con React 18 y TypeScript 5.9 por compatibilidad con la vista RES existente. Node no estaba en PATH: se descarga Node LTS 24 portable desde nodejs.org dentro del workspace y se verifica el SHA-256 publicado. La primera instalación npm falla por certificados; se reintenta con NODE_USE_SYSTEM_CA=1, manteniendo TLS verificado. No se instala globalmente ni se cambia la configuración TLS del sistema.
+
+Base React/Vite/TypeScript y lockfile. Node v24.24.0, Vite v8.4.2. npm informa 0 vulnerabilidades en la instalación; build de la base pasa. Esto no es validación de todos los flujos HTTP ni despliegue. El contrato IAM se genera desde OpenAPI local para el incremento siguiente.
