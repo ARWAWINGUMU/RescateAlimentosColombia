@@ -7,6 +7,9 @@
 .don-panel fieldset{border:1px dashed #9bb6ae}
 .don-panel aside{background:#fff0ca;display:block}
 .don-panel aside strong{display:block}
+.don-panel .lote-ok{border-left:4px solid #11604c;padding-left:.7rem;margin:.6rem 0}
+.don-panel .lote-borrador{border-left:4px solid #8b3023;background:#fff0e9;padding:.6rem .7rem;margin:.6rem 0;border-radius:.4rem}
+.don-panel .lote-borrador strong{color:#8b3023}
 .don-panel :is(input,button,select){max-width:100%;box-sizing:border-box;font:inherit;border:1px solid #738b85;border-radius:.45rem;padding:.45rem .7rem}
 .don-panel input:not([type=checkbox]){display:block;width:100%}
 .don-panel button{background:#11604c;color:white;cursor:pointer;margin:.35rem 0}

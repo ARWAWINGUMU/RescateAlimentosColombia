@@ -166,8 +166,8 @@ function PanelDonante({headers}:{headers:Record<string,string>}){
     {errorPublicar&&<p role="alert">{errorPublicar}</p>}
     {resultado&&<aside>
       <strong>Donación {resultado.donacionId}</strong>
-      {resultado.lotes.map(l=><div key={l.loteId}>
-        Lote {l.loteId} · {l.estado}{l.alertaVencimiento&&" · con alerta de vencimiento"}
+      {resultado.lotes.map(l=><div key={l.loteId} className={l.estado==="Publicado"?"lote-ok":"lote-borrador"} role={l.estado==="Publicado"?"status":"alert"}>
+        Lote {l.loteId} · <strong>{l.estado==="Publicado"?"Publicado":"Borrador — revisa los motivos"}</strong>{l.alertaVencimiento&&" · con alerta de vencimiento"}
         {l.motivos.length>0&&<ul>{l.motivos.map(m=><li key={m}>{motivosTexto[m]||m}</li>)}</ul>}
       </div>)}
     </aside>}
