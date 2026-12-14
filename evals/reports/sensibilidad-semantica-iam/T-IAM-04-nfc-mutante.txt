@@ -1,0 +1,21 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________________ test_registro_nombre_nfc_y_limites ______________________
+
+acceso = (<rescate.identity_access.application.identidad.ServicioIdentidad object at 0x000002A55862B530>, <rescate.identity_acc...eguridadIdentidad object at 0x000002A55862B7D0>, [datetime.datetime(2026, 12, 6, 20, 0, tzinfo=datetime.timezone.utc)])
+
+    def test_registro_nombre_nfc_y_limites(acceso):
+        from rescate.identity_access.domain.identidad import normalizar_nombre
+        from rescate.shared.errores import DatosInvalidos
+    
+        servicio, repo, _, _ = acceso
+>       assert normalizar_nombre("  Cafe\u0301  ") == "Café"
+E       AssertionError: assert 'Cafe\u0301' == 'Caf\xe9'
+E         
+E         - Café
+E         + Cafe\u0301
+
+tests\identity_access\test_registro_sesiones.py:113: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/identity_access/test_registro_sesiones.py::test_registro_nombre_nfc_y_limites
+1 failed in 0.73s

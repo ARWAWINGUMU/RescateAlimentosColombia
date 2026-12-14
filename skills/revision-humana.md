@@ -421,3 +421,12 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Corrección:** conservar solicitante_id desde sesión y comprobarlo junto con membresías en revisión, decisión y asignación de representación; migración 005 recupera historial disponible sin inventar solicitantes.
 - **Categoría:** regla-negocio-rota.
 - **Evidencia:** pruebas de servicio y recarga PostgreSQL, ESC-IAM-42, PL-IAM-19. Revisar el arreglo por Kelly; no marcarlo aprobado por la revisión del defecto.
+
+### RH-IAM-07 — ImportError confundido con sensibilidad semántica
+
+- Fecha / responsable / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado); juez Gemini gemini-3.5-flash-lite.
+- Detección: revisión compartida por Yeiner y contrastada con logs T-IAM-04/05. Al restaurar src base faltan normalizar_nombre y _PATRON_CORREO; el fallo no demuestra detección de comportamiento incorrecto.
+- Corrección: precisar validacion-iam.md y registrar valoración humana 4/5/3 y 5/4/3; no inflar sensibilidad ni reemplazar notas por 5. Se conserva evidencia original.
+- Resultado: grader y Gemini 5/5, aprobación humana 3/5. Pendiente nueva mutación semántica para 04/05; no se declara ejecutada.
+
+Seguimiento RH-IAM-07 (2026-12-14): cuatro mutantes semánticos detectados sin romper símbolos importados. Evidencia en evals/reports/sensibilidad-semantica-iam/. Los controles restaurados y ambas suites IAM pasan (94 por referencia, 21 de integración deseleccionadas). Se conserva la valoración humana inicial; no se recalifica de oficio.

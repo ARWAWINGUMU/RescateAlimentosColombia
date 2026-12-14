@@ -7,13 +7,7 @@
     "T-IAM-04": true,
     "T-IAM-05": true
   },
-  "pendientes_humano": [
-    "T-IAM-01",
-    "T-IAM-02",
-    "T-IAM-03",
-    "T-IAM-04",
-    "T-IAM-05"
-  ],
+  "pendientes_humano": [],
   "pendientes_juez": [],
   "doble_grader": {
     "n": 5,
@@ -22,25 +16,34 @@
   },
   "calibracion": {
     "calidad_legibilidad": {
-      "n": 0,
-      "acuerdo": null,
-      "kappa": null
+      "n": 5,
+      "acuerdo": 0.8,
+      "kappa": 0.0
     },
     "casos_borde": {
-      "n": 0,
-      "acuerdo": null,
-      "kappa": null
+      "n": 5,
+      "acuerdo": 0.8,
+      "kappa": 0.0
     },
     "pruebas_no_enganosas": {
-      "n": 0,
-      "acuerdo": null,
-      "kappa": null
+      "n": 5,
+      "acuerdo": 0.6,
+      "kappa": 0.0
     },
     "aprueba": {
-      "n": 0,
-      "acuerdo": null,
-      "kappa": null
+      "n": 5,
+      "acuerdo": 0.6,
+      "kappa": 0.0
     }
   },
-  "discrepancias": {}
+  "discrepancias": {
+    "T-IAM-04": [
+      "calidad_legibilidad",
+      "pruebas_no_enganosas"
+    ],
+    "T-IAM-05": [
+      "casos_borde",
+      "pruebas_no_enganosas"
+    ]
+  }
 }
