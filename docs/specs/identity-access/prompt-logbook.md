@@ -240,3 +240,11 @@
 - **Resultado:** suite integrada 447 aprobadas con PostgreSQL; nueva regresión aislada 1 aprobada, con saldo y auditoría íntegra. Se revisan #26/#27; el equipo los fusionó durante el trabajo.
 - **Aporte al informe:** [limitaciones de IA](./limitaciones-ia-e2.md), con ejemplos RH-IAM y límites funcionales/NFR/exportaciones.
 - **Pendientes honestos:** NFR, carrera concurrente, consolidación RTM y exportación nativa de sesión; no se cierran por urgencia.
+
+## PL-IAM-29 — Seguridad V1 por HTTP
+
+- **Fecha / autor / herramienta:** 2026-12-13 COT / Yeiner / Codex (modelo específico no verificado).
+- **Solicitud y secuencia:** [PL-IAM-29](./prompts/PL-IAM-29.md).
+- **Resultado:** siete escenarios, nueve casos de seguridad ejecutados contra API real con JWT y PostgreSQL; antes 19d098d y después 7e05888 pasan. IAM/shared son idénticos entre 7e05888 y la base 471f3e2; no se atribuye el nuevo CUM a esa imagen local.
+- **Artefactos:** tests/security/test_iam_http.py, docs/security/vector-iam.md y reportes UTF-8 de ambas corridas. CI recibe la clave sintética de su propia API para probar expiración correctamente.
+- **Límite:** sin nuevo hallazgo productivo, NFR ni carrera concurrente. Firma/fechas y membresía de casos específicos se preparan como fixtures en la BD de prueba; no se simula la autorización HTTP.
