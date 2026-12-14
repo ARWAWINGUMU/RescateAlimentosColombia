@@ -108,3 +108,40 @@ José pidió revisar y resolver el comentario de David. Se reprodujeron tres res
 
 ### E3 · Segunda revisión de validaciones
 José pidió revisar a fondo la observación sobre campos no cubiertos. Se reprodujo el 500 en seis entradas adicionales, se unificaron las restricciones de texto de IAM, DON y RES y se ajustó la recolección de pytest. Ambas formas de ejecutar la suite sin integración aprobaron las mismas 426 pruebas. Las 44 de PostgreSQL se ejecutaron por separado.
+
+### E3 · Integración con el PR 34 y corte de referencias
+
+13 de diciembre de 2026. José solicitó avanzar con la integración tras los cambios de Yeiner. Codex conectó RES al evento de sesión vencida, probó App con el panel real y HTTP simulado, agregó verificación del contrato y comprobó el listado con dos receptoras en Compose. El entorno anterior carecía de langgraph y mcp. Se sincronizó el entorno aislado con uv.lock. Pasaron 16 pruebas web, 574 de Python sin integración ni seguridad HTTP y 48 de integración.
+
+En la API directa pasaron 27 verificaciones HTTP con un xfail conocido de CUM. Por nginx pasaron 26, con el mismo xfail y una discrepancia en SEG-CUM-06 (byte nulo, 400 frente a 403 o 422 esperados). Pendiente de acordar con CUM e IAM. Se preservó la aserción original. Se separaron referencias y corridas en el consolidador tras comprobar que combinar sus carpetas inflaría las métricas del agente. No se ejecutó Gemini ni se asignaron calificaciones humanas.
+
+### E3 · Integración temporal DON y calibración reanudable
+
+13 de diciembre de 2026. José pidió continuar el trabajo independiente.
+Codex probó App y Donaciones de 2bed06e en una copia temporal. Falló la
+selección genérica del aviso 403. Tras separar las respuestas de catálogo y
+RES y buscar el mensaje específico pasaron las 16 pruebas con HTTP simulado.
+Pasaron dos pruebas RES por nginx y 12 de evals. Se unificó el dictamen
+determinista y se completó el campo de rol de la plantilla sin asignar notas.
+El ensayo con la rúbrica DON identificó seis tareas pendientes. La reanudación
+se probó con un doble local, sin enviar datos a Gemini.
+
+### E3 · Calibración y cruce de ramas, 14 de diciembre
+
+José solicitó contrastar seis parches con la rúbrica de Kelly, ejecutar Gemini y consolidar IAM. Codex explicó los escenarios y ensayó mutaciones. José emitió las notas antes de ver los resultados del juez, con exposición previa a una propuesta auxiliar. Se documentó la limitación. La primera clasificación por carpeta confundía las referencias interactivas de IAM con corridas. Se corrigió leyendo el manifiesto de Yeiner y se verificó el cruce temporal de 21 tareas. Se conservan las referencias y la sonda fuera de la métrica de corridas.
+
+### E3 · Verificación de SONDA-RES-01
+
+14 de diciembre de 2026. José autorizó evaluar la sonda con Gemini y la rúbrica de Kelly. Codex verificó las huellas y el rechazo del juez frente al veredicto humano de aprobación. Se conservó la discrepancia fuera de la calibración de las seis tareas.
+
+### E3 · Cierre de pruebas de recepción y consolidación
+
+14 de diciembre. José solicitó cerrar las tareas independientes. Codex añadió cuatro pruebas React con aviso sintético y una prueba HTTP de reintentos, saldo y expediente. Se midió cobertura sobre una integración temporal. El primer resumen de consola falló por codificación después de generar el JSON. La repetición confirmó 96,04 %. Las dos pruebas IAM omitidas por falta de configuración HTTP se ejecutaron en un Compose aislado. La sección 3 distingue resultados del agente, referencias, cobertura temporal y la medición de exactitud publicada por CUM.
+
+### E3 · Preparación para la sustentación
+
+14 de diciembre. José pidió comprobar los pendientes antes de informar al equipo. Codex corrigió la guía de integración, agregó la entrada HTML de la demo y comprobó reserva, recogida y recepción en jsdom. Pasaron las 21 pruebas web. El navegador integrado bloqueó la apertura del archivo local, por lo que no se atribuye una validación visual a esta prueba. Se registró RH-RES-02 con el hallazgo de compatibilidad histórica.
+
+### E3 · Revisión de procedencia de la rúbrica
+
+14 de diciembre. Tras la revisión de David en #36, José pidió corregir las observaciones. Codex sustituyó la tubería de texto por lectura y escritura binaria y añadió una comprobación de SHA-256 previa al juez. La prueba simula una decodificación OEM y verifica que no se invoca al proveedor. Se mantienen las seis notas originales.

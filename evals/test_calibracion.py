@@ -124,3 +124,104 @@ def test_adaptador_gemini_local():
         evaluar(cliente, "simulado", datos)
     with pytest.raises(ValueError):
         evaluar(cliente, "simulado", dict(datos, rubrica=""))
+
+
+def test_referencias_no_inflan_resultados_del_agente(tmp_path):
+    import hashlib
+
+    from evals.consolidar import consolidar
+
+    (tmp_path / "dataset").mkdir()
+    tarea = {"id": "T-DON-01", "pytest_nodes": ["prueba"]}
+    (tmp_path / "dataset/tareas-don.jsonl").write_text(json.dumps(tarea))
+    base = tmp_path / "reports/referencia-don"
+    base.mkdir(parents=True)
+    (base / "T-DON-01.patch").write_bytes(b"referencia")
+    (base / "T-DON-01.json").write_text('{"aprobado": false}')
+    nota = {
+        "id": tarea["id"],
+        "sha256": hashlib.sha256(b"referencia").hexdigest(),
+        "motivo": "Ejemplo",
+        "evaluador": "Gemini",
+        **dict.fromkeys(CAMPOS, 5),
+    }
+    (base / "juez-gemini.json").write_text(json.dumps([nota]))
+    normal = consolidar(tmp_path)["total"]
+    assert normal["determinista"]["pendientes"] == normal["gemini"]["pendientes"] == 1
+    referencia = consolidar(tmp_path, referencias=True)["total"]
+    assert referencia["determinista"]["rechazadas"] == 1
+    assert referencia["gemini"]["aprobadas"] == 1
+    assert referencia["conjunta"]["rechazadas"] == 1
+    (base / "T-DON-01.patch").write_bytes(b"otro")
+    with pytest.raises(ValueError):
+        consolidar(tmp_path, referencias=True)
+
+
+def test_juez_res_reanuda_y_rechaza_cambio_de_rubrica(tmp_path, monkeypatch):
+    import shutil
+    from argparse import Namespace
+    from pathlib import Path
+
+    from evals import juzgar_res
+
+    raiz = Path(__file__).parent
+    (tmp_path / "dataset").mkdir()
+    shutil.copy(raiz / "dataset/tareas-res.jsonl", tmp_path / "dataset")
+    shutil.copytree(raiz / "reports/artefactos-res", tmp_path / "reports/artefactos-res")
+    args = Namespace(enviar=False, rubrica=tmp_path / "rubrica")
+    original = "Rúbrica de evaluación\n".encode()
+    monkeypatch.setattr(juzgar_res, "RUBRICA_SHA256", juzgar_res.huella(original))
+    args.rubrica.write_bytes(original.replace(b"\n", b"\r\n"))
+    llamadas = []
+
+    def simular(args, tarea, parche, tmp):
+        llamadas.append(tarea["id"])
+        return {
+            "id": tarea["id"],
+            "modelo": "local",
+            "evaluador": "Gemini",
+            "sha256": juzgar_res.huella(parche),
+            "motivo": "Prueba local",
+            **dict.fromkeys(CAMPOS, 4),
+        }
+
+    monkeypatch.setattr(juzgar_res, "evaluar_juez", simular)
+    monkeypatch.setenv("GEMINI_API_KEY", "simulada")
+    monkeypatch.setenv("GEMINI_JUEZ_MODELO", "local")
+    juzgar_res.ejecutar(args, tmp_path)
+    assert not llamadas
+    args.enviar = True
+    args.rubrica.write_bytes(original.decode("cp850").encode())
+    with pytest.raises(ValueError, match="SHA-256"):
+        juzgar_res.ejecutar(args, tmp_path)
+    assert not llamadas
+    args.rubrica.write_bytes(original)
+    juzgar_res.ejecutar(args, tmp_path)
+    juzgar_res.ejecutar(args, tmp_path)
+    assert len(llamadas) == len(set(llamadas)) == 6
+    args.rubrica.write_text("otra")
+    monkeypatch.setattr(juzgar_res, "RUBRICA_SHA256", juzgar_res.huella(b"otra"))
+    with pytest.raises(ValueError, match="procedencia"):
+        juzgar_res.ejecutar(args, tmp_path)
+
+
+def test_referencia_interactiva_no_cuenta_como_corrida(tmp_path):
+    from evals.consolidar import consolidar
+
+    (tmp_path / "dataset").mkdir()
+    tarea = {"id": "T-IAM-01", "pytest_nodes": ["nodo"]}
+    (tmp_path / "dataset/tareas-iam.jsonl").write_text(json.dumps(tarea))
+    r = tmp_path / "reports"
+    a = r / "artefactos-iam"
+    a.mkdir(parents=True)
+    (a / "T-IAM-01.patch").write_bytes(b"parche")
+    (a / "T-IAM-01.json").write_text('{"aprobado": false}')
+    manifiesto = {"modo": "referencia_generada_en_sesion_interactiva", "tareas": [tarea]}
+    (r / "referencia-iam.json").write_text(json.dumps(manifiesto))
+    assert consolidar(tmp_path)["total"]["determinista"]["pendientes"] == 1
+    ref = consolidar(tmp_path, referencias=True)
+    assert ref["total"]["determinista"]["rechazadas"] == 1
+    manifiesto["tareas"] = [{"id": "T-IAM-99"}]
+    (r / "referencia-iam.json").write_text(json.dumps(manifiesto))
+    with pytest.raises(ValueError, match="Referencias"):
+        consolidar(tmp_path)

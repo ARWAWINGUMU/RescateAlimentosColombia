@@ -36,6 +36,11 @@ function Panel({sesion,lote,aviso,alCambiar}:Props){
   const intento=useRef<{ruta:string; cuerpo:string; clave:string}>();
   const headers={Authorization:"Bearer "+sesion.token,"X-Organizacion-Id":sesion.organizacion};
   const donante=sesion.perfil==="DONANTE";
+  const vigente=useRef(false);
+  useEffect(()=>{
+    vigente.current=true;
+    return ()=>{vigente.current=false};
+  },[]);
   useEffect(()=>{
     if(donante)return;
     const controlador=new AbortController();
@@ -44,6 +49,8 @@ function Panel({sesion,lote,aviso,alCambiar}:Props){
     if(estado)q.set("estado",estado);
     fetch("/api/reservas?"+q,{headers,signal:controlador.signal,cache:"no-store"})
       .then(async r=>{
+        if(controlador.signal.aborted)return;
+        if(r.status===401)window.dispatchEvent(new Event("iam:sesion-vencida"));
         if(!r.ok)throw Error(mensajes[r.status]||"No se pudieron consultar las reservas.");
         const d:S["PaginaReservas"]=await r.json();
         if(controlador.signal.aborted)return;
@@ -80,6 +87,8 @@ function Panel({sesion,lote,aviso,alCambiar}:Props){
     try{
       const res=await fetch(ruta,{method:"POST",headers:{...headers,"Content-Type":"application/json",
         "Idempotency-Key":intento.current.clave},body:cuerpo?texto:undefined});
+      if(!vigente.current)return;
+      if(res.status===401)window.dispatchEvent(new Event("iam:sesion-vencida"));
       if(!res.ok){
         avisar(mensajes[res.status]||"No se pudo confirmar el resultado. Reintenta con los mismos datos.");
         return;
