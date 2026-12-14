@@ -30,6 +30,8 @@ Los commits 3–6 pueden avanzar después del esqueleto sin esperar a que estén
 
 ## Coordinación y límites de alcance
 
+Avance de esta rama: commits de base, cliente/acceso, sesión/RES y revisión administrativa subidos por separado. Servicio web/proxy y guía añadidos. Build y 13 pruebas frontend pasan; humo nginx/API/PostgreSQL real pasa para registro, login, solicitud y logout; 470 pruebas backend pasan. El build multi-stage sigue bloqueado por DNS de Docker al descargar Node. Falta revisar e integrar este PR y conectar las vistas DON/CUM y el aviso de recepción con sus dueños. No marcar V1, dataset, Skill ni carrera concurrente como completados por este incremento.
+
 - Kelly revisa cambios propios de Yeiner; los dueños integran sus vistas sobre una sola SPA. No duplicar DON/CUM ni modificar su lógica sin coordinación.
 - Cambios necesarios en `shared/`, Compose o contratos compartidos se mantienen identificados en PR y con revisión de consumidores.
 - Reutilizar mediciones de Jose para IAM cuando corresponda, contrastando entorno/carga y resultados; no repetir por defecto más de una hora de carga ya documentada.
