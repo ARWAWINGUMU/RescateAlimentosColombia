@@ -169,7 +169,9 @@ def test_juez_res_reanuda_y_rechaza_cambio_de_rubrica(tmp_path, monkeypatch):
     shutil.copy(raiz / "dataset/tareas-res.jsonl", tmp_path / "dataset")
     shutil.copytree(raiz / "reports/artefactos-res", tmp_path / "reports/artefactos-res")
     args = Namespace(enviar=False, rubrica=tmp_path / "rubrica")
-    args.rubrica.write_text("piloto")
+    original = "Rúbrica de evaluación\n".encode()
+    monkeypatch.setattr(juzgar_res, "RUBRICA_SHA256", juzgar_res.huella(original))
+    args.rubrica.write_bytes(original.replace(b"\n", b"\r\n"))
     llamadas = []
 
     def simular(args, tarea, parche, tmp):
@@ -189,10 +191,16 @@ def test_juez_res_reanuda_y_rechaza_cambio_de_rubrica(tmp_path, monkeypatch):
     juzgar_res.ejecutar(args, tmp_path)
     assert not llamadas
     args.enviar = True
+    args.rubrica.write_bytes(original.decode("cp850").encode())
+    with pytest.raises(ValueError, match="SHA-256"):
+        juzgar_res.ejecutar(args, tmp_path)
+    assert not llamadas
+    args.rubrica.write_bytes(original)
     juzgar_res.ejecutar(args, tmp_path)
     juzgar_res.ejecutar(args, tmp_path)
     assert len(llamadas) == len(set(llamadas)) == 6
     args.rubrica.write_text("otra")
+    monkeypatch.setattr(juzgar_res, "RUBRICA_SHA256", juzgar_res.huella(b"otra"))
     with pytest.raises(ValueError, match="procedencia"):
         juzgar_res.ejecutar(args, tmp_path)
 

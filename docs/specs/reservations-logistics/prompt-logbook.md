@@ -141,3 +141,7 @@ José solicitó contrastar seis parches con la rúbrica de Kelly, ejecutar Gemin
 ### E3 · Preparación para la sustentación
 
 14 de diciembre. José pidió comprobar los pendientes antes de informar al equipo. Codex corrigió la guía de integración, agregó la entrada HTML de la demo y comprobó reserva, recogida y recepción en jsdom. Pasaron las 21 pruebas web. El navegador integrado bloqueó la apertura del archivo local, por lo que no se atribuye una validación visual a esta prueba. Se registró RH-RES-02 con el hallazgo de compatibilidad histórica.
+
+### E3 · Revisión de procedencia de la rúbrica
+
+14 de diciembre. Tras la revisión de David en #36, José pidió corregir las observaciones. Codex sustituyó la tubería de texto por lectura y escritura binaria y añadió una comprobación de SHA-256 previa al juez. La prueba simula una decodificación OEM y verifica que no se invoca al proveedor. Se mantienen las seis notas originales.

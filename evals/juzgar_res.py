@@ -11,6 +11,9 @@ from evals.calibracion import leer
 from evals.consolidar import consolidar
 from evals.pipeline import ROOT, escribir, evaluar_juez
 
+# Rúbrica de DON en 2bed06e usada para las seis evaluaciones RES de E3.
+RUBRICA_SHA256 = "db63af4d08a3b79c6aefe5ccf3ededbba5babf4e0f1fb97614713b9017d6da7e"
+
 
 def huella(datos):
     return hashlib.sha256(datos.replace(b"\r\n", b"\n")).hexdigest()
@@ -20,6 +23,8 @@ def ejecutar(args, raiz=ROOT):
     rubrica = args.rubrica.read_bytes()
     if not rubrica.strip():
         raise ValueError("Rúbrica vacía")
+    if huella(rubrica) != RUBRICA_SHA256:
+        raise ValueError("Revisar procedencia de la rúbrica RES: SHA-256 distinto al de E3")
     modelo = os.getenv("GEMINI_JUEZ_MODELO")
     if args.enviar and not (modelo and os.getenv("GEMINI_API_KEY")):
         raise ValueError("Configura GEMINI_API_KEY y GEMINI_JUEZ_MODELO localmente")
