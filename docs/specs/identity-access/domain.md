@@ -172,3 +172,7 @@ Actualización E2 de representación (2026-12-07): propuesta implementada de alt
 - [Base normativa del equipo](../../research/normativa.md): referencia interna, sin nueva verificación jurídica en esta iteración.
 - Contratos leídos en `origin/feature/donations-inventory`, `origin/feature/reservations-logistics` y `origin/feature/compliance-traceability`, no integrados aún en el main local de partida. Sus carpetas no se modificaron.
 - No hay implementación, pruebas de aplicación ni métricas medidas. La presente revisión incorpora propuestas de Kelly/David en IAM; la aprobación formal del PR y los pendientes de integración siguen separados.
+
+## Precisión E3: suspensión y operaciones en curso
+
+El [acuerdo IAM–RES de E3](./acuerdo-suspension-res-e3.md) sustituye el pendiente histórico de continuidad con RES: una operación autorizada antes de suspender puede terminar; nuevas operaciones quedan bloqueadas. No resuelve el retiro de lotes DON.

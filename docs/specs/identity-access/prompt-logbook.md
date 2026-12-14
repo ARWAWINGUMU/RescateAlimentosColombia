@@ -256,6 +256,12 @@
 - **Entorno:** Node LTS portable verificado por SHA-256 y certificados del sistema para npm; sin instalación global ni TLS desactivado.
 - **Cierre del incremento web:** cinco commits funcionales separados; 13 pruebas frontend y build correctos; 470 pruebas backend con PostgreSQL. Humo real por nginx de registro/login/solicitud/logout y revocación comprobada. Docker build completo bloqueado por DNS al descargar Node; configuración y proxy sí comprobados. Guía de integración en web/README.md; evidencias detalladas en PL-IAM-28.
 
+## PL-IAM-31 — Skill y continuidad IAM–RES
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Entrada y resultados: [PL-IAM-31](./prompts/PL-IAM-31.md).
+- Skill edge-case-tests: tres mutaciones detectadas con controles restaurados correctos.
+- Acuerdo de continuidad: [IAM–RES](./acuerdo-suspension-res-e3.md).
 ## PL-IAM-30 — Dataset y referencias IAM
 
 - **Fecha / autor / herramienta:** 2026-12-14 COT / Yeiner / Codex (modelo específico no verificado).
