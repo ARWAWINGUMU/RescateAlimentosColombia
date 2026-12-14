@@ -165,7 +165,7 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Cómo se detectó:** las pruebas negativas por HTTP de V4. En la base 19d098d fallaron 10 casos (SEG-CUM-06 y 14), con la cobertura de la lógica de negocio por encima del 96 %.
 - **Corrección:** se pidió acotar cada campo (categoría y unidad 20, descripción 500, conservación 200, identificador 128 con patrón) y rechazar los caracteres de control con 422. Se actualizaron RF-CUM-02 y RF-CUM-04, se agregaron ESC-CUM-32 y 33 y se regeneró el OpenAPI.
 - **Evidencia:** `fix(cum): valida forma y largo de identificadores y textos de entrada`; `evals/reports/seguridad-cum/antes.txt` (24 pasan, 10 fallan) y `despues.txt` (34 pasan, 1 xfail).
-- **Lección / límite de la IA:** la IA cumplió el requisito funcional (auditar la consulta negada) sin ver que lo volvía una vía de escritura en un registro inmutable. Una cobertura alta no lo reveló: hizo falta atacar el sistema levantado. El mismo fallo de byte nulo y textos sin tope aparece en IAM, DON y RES y se reportó a sus dueños.
+- **Lección / límite de la IA:** la IA cumplió el requisito funcional (auditar la consulta negada) sin ver que lo volvía una vía de escritura en un registro inmutable. Una cobertura alta no lo reveló: hizo falta atacar el sistema levantado. El mismo fallo de byte nulo y textos sin tope aparecía en IAM, DON y RES. Se reportó a sus dueños y se corrigió en #32 (16cc277 y aee5ece); la verificación por HTTP sobre e5914ac da 422 en los 18 casos.
 
 ### RH-CUM-08 — Las unidades de R-PRE-4 contradicen las que admite DON
 

@@ -84,11 +84,11 @@ Totales de pytest: antes 24 pasan, 10 fallan, 1 `xfail`; después 34 pasan, 1 `x
 - **`loteId` de la prevalidación no se vincula a DON.** Un donante puede asociar su prevalidación al `loteId` de otro; hoy no tiene efecto (el evento `Prevalidacion*` no es auditable y nadie lo consume), pero si la UI llega a mostrar prevalidaciones por lote, habrá que comprobar la titularidad.
 - **`producto` extraído por la IA sin tope ni filtro.** Se muestra como dato «por confirmar» y no entra en ningún hallazgo (SEG-CUM-18); la UI debe tratarlo como texto, nunca como HTML. Lo mismo vale para la categoría reflejada en el mensaje de R-PRE-2, ahora acotada a 20 caracteres.
 
-## 6. Hallazgos para otros contextos (no corregidos aquí)
+## 6. Hallazgos para otros contextos (corregidos en #32)
 
-Sondeo manual con la misma API, después del control de CUM:
+Sondeo manual por HTTP sobre la API de `develop` en 19d098d, ya con el control de CUM y antes de los cambios de #32. Se reportó a los dueños el 13-dic-2026.
 
-| Dueño | Ruta y campo | Observado | Sugerencia |
+| Dueño | Ruta y campo | Observado en 19d098d | Sugerencia |
 | --- | --- | --- | --- |
 | IAM | `POST /iam/usuarios`, `nombre` con `\u0000` | 500 | Rechazar caracteres de control con 422 |
 | IAM | `POST /iam/usuarios`, `nombre` de 1 MB | 201 | Tope de largo |
@@ -96,6 +96,10 @@ Sondeo manual con la misma API, después del control de CUM:
 | DON | `POST /donaciones`, `alimento` de 1 MB | 201 | Tope de largo |
 | RES | `POST /reservas`, `loteId` con `\u0000` | 500 | Patrón del identificador |
 | Fase 0 (`shared/api.py`) | `_error_base_datos` vuelve a lanzar `DataError` | Todo `\0` que llega a PostgreSQL es 500 | Traducir `psycopg.DataError` de datos a 422 como red común |
+
+**Corrección en #32.** 16cc277 cubrió los tres campos de la tabla. En la revisión de #32 el mismo ensayo encontró 500 en seis campos más: `correo` en el registro y en el inicio de sesión, que no exige sesión, y `direccion`, `categoria`, `unidad` y `conservacion` en donaciones. La causa es que psycopg rechaza el NUL en el cliente con un `DataError` sin SQLSTATE, así que el 422 por SQLSTATE de `shared/api.py` no lo atrapaba. aee5ece aplicó tipos de texto comunes (`shared/textos.py`) a todas las entradas de IAM, DON y RES.
+
+**Verificación después** (e5914ac, esta rama integrada con `develop`). Por HTTP contra la API levantada con Compose y `AUTENTICACION=iam`, los 18 casos (9 campos, con U+0000 y con 1 MiB) responden 422: [resultados](../../evals/reports/seguridad-cum/otros-contextos-e5914ac.json). La suite completa de `tests/security` pasa sobre la misma API, sin pruebas omitidas: [salida](../../evals/reports/seguridad-cum/despues-e5914ac.txt). El job `Seguridad HTTP` del CI (`.github/workflows/seguridad-http.yml`) repite esa ejecución en cada PR a `develop` y falla si alguna prueba se omite.
 
 ## 7. Superficie futura: agente, RAG y MCP
 

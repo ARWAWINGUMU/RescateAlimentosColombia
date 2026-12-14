@@ -1,0 +1,26 @@
+{
+ "descripcion": "Sondeo HTTP de textos en IAM, DON y RES contra la API de e5914ac (docker compose, AUTENTICACION=iam, PostgreSQL 16 con pgvector). Valores: U+0000 incrustado y texto de 1 MiB. Sesiones sintéticas construidas con tests/security/cum_entorno.py.",
+ "commit": "e5914ac",
+ "fecha": "2026-12-13",
+ "esperado": 422,
+ "resultados": {
+  "IAM POST /iam/usuarios nombre U+0000": 422,
+  "IAM POST /iam/usuarios correo U+0000": 422,
+  "IAM POST /iam/sesiones correo U+0000": 422,
+  "DON POST /donaciones alimento U+0000": 422,
+  "DON POST /donaciones categoria U+0000": 422,
+  "DON POST /donaciones unidad U+0000": 422,
+  "DON POST /donaciones conservacion U+0000": 422,
+  "DON POST /donaciones direccion U+0000": 422,
+  "RES POST /reservas loteId U+0000": 422,
+  "IAM POST /iam/usuarios nombre 1 MiB": 422,
+  "IAM POST /iam/usuarios correo 1 MiB": 422,
+  "IAM POST /iam/sesiones correo 1 MiB": 422,
+  "DON POST /donaciones alimento 1 MiB": 422,
+  "DON POST /donaciones categoria 1 MiB": 422,
+  "DON POST /donaciones unidad 1 MiB": 422,
+  "DON POST /donaciones conservacion 1 MiB": 422,
+  "DON POST /donaciones direccion 1 MiB": 422,
+  "RES POST /reservas loteId 1 MiB": 422
+ }
+}
