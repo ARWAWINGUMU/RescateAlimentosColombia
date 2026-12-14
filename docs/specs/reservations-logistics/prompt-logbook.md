@@ -149,3 +149,7 @@ José solicitó contrastar seis parches con la rúbrica de Kelly, ejecutar Gemin
 ### E3 · Acuerdo IAM/RES y seguimiento de calibración
 
 14 de diciembre de 2026. José compartió la confirmación de Yeiner sobre la recogida previamente autorizada. Codex actualizó el vector y la sección 3 sin modificar el comportamiento. Se reprodujo el consolidado de referencias IAM en una copia temporal de 71e6dba y se verificó el acuerdo de 3/5 con kappa 0. Se mantiene separado del corte anterior.
+
+### E3 · Balance y estilos compartidos
+
+14 de diciembre. José pidió cerrar los aportes propios antes de informar al grupo. Codex contrastó el balance con la sección 3 y comprobó que encaja en el espacio de José del borrador de Kelly en f7293a4. Se entrega por separado para que Kelly lo consolide. Se conservaron la paleta y la tipografía de la base web y se añadió una prueba del estado textual de la tarjeta de reserva. La compilación y las 21 pruebas web pasaron tanto con la base de develop 21f031f como con el código web del PR #39 en una copia temporal, aplicando los ajustes en ambos casos. Se usaron imágenes locales de pruebas y jsdom. Estas verificaciones no evalúan el aspecto en dispositivos reales ni incluyen el parche experimental de actualización del catálogo.

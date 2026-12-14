@@ -126,7 +126,7 @@ function Panel({sesion,lote,aviso,alCambiar}:Props){
       <button onClick={()=>actualizar(n=>n+1)}>Actualizar</button></nav>
     {errorLista?<p role="alert">{errorLista}</p>:!datos?<p>Cargando reservas…</p>:<>
     {!datos.total&&<p>No hay reservas para esta selección.</p>}
-    {datos.reservas.map(r=><article key={r.reservaId}>
+    {datos.reservas.map(r=><article key={r.reservaId} data-estado={r.estado}>
       <strong>{r.cantidadReservada} {r.unidad} · {r.estado}</strong>
       <div>Lote {r.loteId}</div><div>Reserva {r.reservaId}</div>
       {r.estado==="activa"&&<><div>Vence el {fecha.format(new Date(r.venceEn))} (Colombia)</div>
