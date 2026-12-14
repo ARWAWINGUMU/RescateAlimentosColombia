@@ -7,6 +7,11 @@ sección en este README. El modelo de amenazas de cada vector está en `docs/sec
 - Las pruebas por HTTP llevan el marcador `seguridad` y leen la URL base de
   `RESCATE_API_URL`. Sin esa variable se omiten con un aviso, así que la suite por defecto
   (`uv run pytest -m "not integracion"`) no las ejecuta contra nada.
+- En CI las ejecuta el job `Seguridad HTTP` (`.github/workflows/seguridad-http.yml`): levanta
+  la API con Compose y `AUTENTICACION=iam`, define `RESCATE_API_URL`,
+  `RESCATE_DOCKER_PROYECTO` y `DATABASE_URL`, y falla si alguna prueba se omite. Las
+  variables de Compose (`AUTENTICACION`, `IAM_JWT_KEY`) solo van en el paso que levanta la
+  API: las pruebas en proceso de `tests/security` no deben heredarlas.
 - Las pruebas sin red (p. ej. `test_cum_ia_inyeccion.py`) no llevan el marcador y corren
   siempre.
 - Todas las identidades, organizaciones y claves que crean las pruebas son sintéticas.
