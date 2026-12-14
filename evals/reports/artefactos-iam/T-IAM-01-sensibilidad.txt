@@ -1,0 +1,20 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_sesion_rechaza_instante_anterior_a_creacion _______________
+
+acceso = (<rescate.identity_access.application.identidad.ServicioIdentidad object at 0x000001EA21E36990>, <rescate.identity_acc...idad object at 0x000001EA21E37800>, [datetime.datetime(2026, 12, 6, 19, 59, 59, 999999, tzinfo=datetime.timezone.utc)])
+
+    def test_sesion_rechaza_instante_anterior_a_creacion(acceso):
+        servicio, repo, _, instante = acceso
+        persona = servicio.registrar("borde@example.org", "Fixture", "sintetica")
+        token, sesion = servicio.iniciar("borde@example.org", "sintetica")
+        original = repo.sesiones[sesion.id]
+        instante[0] = sesion.creada_en - timedelta(microseconds=1)
+>       with pytest.raises(NoAutenticado) as fallo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NoAutenticado
+
+tests\identity_access\test_registro_sesiones.py:114: Failed
+=========================== short test summary info ===========================
+FAILED tests/identity_access/test_registro_sesiones.py::test_sesion_rechaza_instante_anterior_a_creacion
+1 failed in 1.18s

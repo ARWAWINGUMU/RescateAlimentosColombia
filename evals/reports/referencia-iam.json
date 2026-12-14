@@ -1,0 +1,59 @@
+{
+  "modo": "referencia_generada_en_sesion_interactiva",
+  "base": "77f8b168f73fb7a1e7090e198a8a95afd4abbbcd",
+  "tareas": [
+    {
+      "id": "T-IAM-01",
+      "base": "77f8b168f73fb7a1e7090e198a8a95afd4abbbcd",
+      "aceptacion": 0,
+      "sensibilidad": 1,
+      "control_restaurado": 0,
+      "archivos": [
+        "tests/identity_access/test_registro_sesiones.py"
+      ]
+    },
+    {
+      "id": "T-IAM-02",
+      "base": "77f8b168f73fb7a1e7090e198a8a95afd4abbbcd",
+      "aceptacion": 0,
+      "sensibilidad": 1,
+      "control_restaurado": 0,
+      "archivos": [
+        "tests/identity_access/test_registro_sesiones.py"
+      ]
+    },
+    {
+      "id": "T-IAM-03",
+      "base": "77f8b168f73fb7a1e7090e198a8a95afd4abbbcd",
+      "aceptacion": 0,
+      "sensibilidad": 1,
+      "control_restaurado": 0,
+      "archivos": [
+        "tests/identity_access/test_autorizacion.py"
+      ]
+    },
+    {
+      "id": "T-IAM-04",
+      "base": "77f8b168f73fb7a1e7090e198a8a95afd4abbbcd",
+      "aceptacion": 0,
+      "sensibilidad": 1,
+      "control_restaurado": 0,
+      "archivos": [
+        "src/rescate/identity_access/application/identidad.py",
+        "src/rescate/identity_access/domain/identidad.py",
+        "tests/identity_access/test_registro_sesiones.py"
+      ]
+    },
+    {
+      "id": "T-IAM-05",
+      "base": "77f8b168f73fb7a1e7090e198a8a95afd4abbbcd",
+      "aceptacion": 0,
+      "sensibilidad": 1,
+      "control_restaurado": 0,
+      "archivos": [
+        "src/rescate/identity_access/domain/identidad.py",
+        "tests/identity_access/test_registro_sesiones.py"
+      ]
+    }
+  ]
+}
