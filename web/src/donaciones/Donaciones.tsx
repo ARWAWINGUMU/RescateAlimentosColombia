@@ -8,6 +8,7 @@ type LoteElegido = {id:string; alimento:string; disponible:string; unidad:string
 type Props = {
   sesion: Sesion;
   alSeleccionarLote?: (lote: LoteElegido) => void;
+  revisionCatalogo?: number;
 };
 
 const municipios = ["Funza","Mosquera","Madrid"] as const;
@@ -41,12 +42,12 @@ export function Donaciones(props:Props){
   return <Panel key={organizacion+":"+perfil} {...props}/>;
 }
 
-function Panel({sesion,alSeleccionarLote}:Props){
+function Panel({sesion,alSeleccionarLote,revisionCatalogo}:Props){
   const donante = sesion.perfil==="DONANTE";
   const headers={Authorization:"Bearer "+sesion.token,"X-Organizacion-Id":sesion.organizacion};
   return <section className="don-panel">
     <h2>{donante?"Donaciones":"Catálogo de donaciones"}</h2>
-    {donante?<PanelDonante headers={headers}/>:<PanelReceptora headers={headers} alSeleccionarLote={alSeleccionarLote}/>}
+    {donante?<PanelDonante headers={headers}/>:<PanelReceptora headers={headers} alSeleccionarLote={alSeleccionarLote} revisionCatalogo={revisionCatalogo}/>}
   </section>;
 }
 
@@ -198,7 +199,7 @@ function PanelDonante({headers}:{headers:Record<string,string>}){
   </>;
 }
 
-function PanelReceptora({headers,alSeleccionarLote}:{headers:Record<string,string>; alSeleccionarLote?: (l:LoteElegido)=>void}){
+function PanelReceptora({headers,alSeleccionarLote,revisionCatalogo}:{headers:Record<string,string>; alSeleccionarLote?: (l:LoteElegido)=>void; revisionCatalogo?: number}){
   const [pagina,paginar]=useState(1);
   const [municipio,fijarMunicipio]=useState("");
   const [categoria,fijarCategoria]=useState("");
@@ -223,7 +224,7 @@ function PanelReceptora({headers,alSeleccionarLote}:{headers:Record<string,strin
         else mostrarCatalogo(d);
       }).catch(e=>{if(!controlador.signal.aborted)fallar(e.message)});
     return ()=>controlador.abort();
-  },[pagina,municipio,categoria,disponibleMinimo,revision,headers.Authorization,headers["X-Organizacion-Id"]]);
+  },[pagina,municipio,categoria,disponibleMinimo,revision,revisionCatalogo,headers.Authorization,headers["X-Organizacion-Id"]]);
 
   return <>
     <nav aria-label="Filtros del catálogo">

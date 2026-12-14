@@ -12,6 +12,7 @@ export function App() {
   const [contexto, seleccionar] = useState<SesionTrabajo>();
   const [org, mostrarOrg] = useState<Organizacion>();
   const [lote, elegirLote] = useState<{id:string; alimento:string; disponible:string; unidad:string}>();
+  const [revisionCatalogo, actualizarCatalogo] = useState(0);
   const [aviso, informar] = useState("");
   const [saliendo, bloquear] = useState(false);
 
@@ -76,9 +77,9 @@ export function App() {
         </div>
         {contexto.perfil === "ADMINISTRADOR" ? <Organizaciones token={contexto.token} administrativa /> : <>
           <Donaciones sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
-            alSeleccionarLote={contexto.perfil === "RECEPTORA" ? elegirLote : undefined} />
+            alSeleccionarLote={contexto.perfil === "RECEPTORA" ? elegirLote : undefined} revisionCatalogo={revisionCatalogo} />
           <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
-            lote={lote} alCambiar={() => elegirLote(undefined)} />
+            lote={lote} alCambiar={() => { elegirLote(undefined); actualizarCatalogo(n => n + 1); }} />
         </>}
       </ProveedorSesion>}
     </main>

@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { App } from "./App";
+
+const org = {
+  id: "e6f2f96a-21fe-4f5b-9117-f3ed879700c5", nombre: "Receptora fixture", perfil: "RECEPTORA",
+  estado: "Verificada", version: 1, evidencias: [], identificacionTipo: "SINTETICA",
+  identificacionValor: "fixture", municipio: "Funza", contacto: "Fixture",
+};
+const lote = {
+  loteId: "8f3a1e2c-0000-4000-8000-000000000001", alimento: "Arroz", categoria: "CAT-01",
+  municipio: "Funza", direccion: "Calle 1", unidad: "kg", pesoUnitarioKg: "1",
+  fechaLimite: "2026-12-20", conservacion: "Ambiente",
+};
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear(); sessionStorage.clear(); });
+
+async function ingresar() {
+  const usuario = userEvent.setup();
+  await usuario.type(screen.getByLabelText("Correo electrónico"), "fixture@example.org");
+  await usuario.type(screen.getByLabelText("Contraseña"), "sintetica");
+  await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
+  await screen.findByRole("button", { name: "Continuar" });
+  return usuario;
+}
+
+function red() {
+  let consultasCatalogo = 0;
+  const fetch = vi.fn(async (ruta: string, opciones?: RequestInit) => {
+    if (ruta === "/api/iam/sesiones") return new Response(JSON.stringify({
+      accessToken: "fixture-token-no-real", tokenType: "bearer", expiraEn: new Date(Date.now() + 1_800_000).toISOString(),
+    }), { status: 201 });
+    if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
+    if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
+    if (ruta.startsWith("/api/lotes?")) {
+      consultasCatalogo += 1;
+      const disponible = consultasCatalogo === 1 ? "10" : "8";
+      return new Response(JSON.stringify({ lotes: [{ ...lote, disponible }], total: 1 }));
+    }
+    if (ruta.startsWith("/api/reservas?")) return new Response(JSON.stringify({ reservas: [], total: 0 }));
+    if (ruta === "/api/reservas" && opciones?.method === "POST") return new Response(JSON.stringify({
+      reservaId: "r-1", loteId: lote.loteId, cantidadReservada: "2", unidad: "kg",
+      estado: "activa", venceEn: new Date(Date.now() + 86_400_000).toISOString(), codigo: "123456",
+    }), { status: 201 });
+    return new Response("{}", { status: 404 });
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+
+it("al reservar un lote, el catálogo vuelve a consultarse y muestra el disponible actualizado", async () => {
+  const fetch = red(); render(<App />); const usuario = await ingresar();
+  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
+  await usuario.click(screen.getByRole("button", { name: "Continuar" }));
+  await screen.findByText("Disponible 10 kg", { exact: false });
+  await usuario.click(screen.getByRole("button", { name: "Reservar" }));
+  const cantidad = await screen.findByLabelText("Cantidad a reservar");
+  await usuario.type(cantidad, "2");
+  await usuario.click(within(cantidad.closest("form")!).getByRole("button", { name: "Reservar" }));
+  await screen.findByText("Reserva creada.");
+  await screen.findByText("Disponible 8 kg", { exact: false });
+  expect(fetch.mock.calls.filter(([ruta]) => String(ruta).startsWith("/api/lotes?")).length).toBe(2);
+});
