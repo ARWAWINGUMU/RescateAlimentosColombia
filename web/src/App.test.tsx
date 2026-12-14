@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from "vitest";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { App } from "./App";
+
+vi.mock("./reservas/Reservas", () => ({ Reservas: ({ sesion }: { sesion: { organizacion: string } }) => <div data-testid="reservas">Vista RES: {sesion.organizacion}</div> }));
+const org = {
+  id: "e6f2f96a-21fe-4f5b-9117-f3ed879700c5", nombre: "Receptora fixture", perfil: "RECEPTORA",
+  estado: "Verificada", version: 1, evidencias: [], identificacionTipo: "SINTETICA",
+  identificacionValor: "fixture", municipio: "Funza", contacto: "Fixture",
+};
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear(); sessionStorage.clear(); });
+
+async function ingresar() {
+  const usuario = userEvent.setup();
+  await usuario.type(screen.getByLabelText("Correo electrónico"), "fixture@example.org");
+  await usuario.type(screen.getByLabelText("Contraseña"), "sintetica");
+  await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
+  await screen.findByRole("button", { name: "Continuar" });
+  return usuario;
+}
+
+function red() {
+  const fetch = vi.fn(async (ruta: string, opciones?: RequestInit) => {
+    if (ruta === "/api/iam/sesiones") return new Response(JSON.stringify({
+      accessToken: "fixture-token-no-real", tokenType: "bearer", expiraEn: new Date(Date.now() + 1_800_000).toISOString(),
+    }), { status: 201 });
+    if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
+    if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
+    return new Response("{}", { status: 404 });
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+
+it("comparte con RES la organización consultada y desmonta al cambiarla", async () => {
+  const fetch = red(); render(<App />); const usuario = await ingresar();
+  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
+  await usuario.click(screen.getByRole("button", { name: "Continuar" }));
+  expect((await screen.findByTestId("reservas")).textContent).toContain(org.id);
+  expect(fetch).toHaveBeenCalledWith("/api/iam/organizaciones/" + org.id, expect.objectContaining({ headers: { Authorization: "Bearer fixture-token-no-real" } }));
+  await usuario.click(screen.getByRole("button", { name: "Cambiar organización" }));
+  expect(screen.queryByTestId("reservas")).toBeNull();
+  expect(localStorage.length).toBe(0); expect(sessionStorage.length).toBe(0);
+});
+
+it("revoca la sesión al salir y elimina las vistas protegidas", async () => {
+  const fetch = red(); render(<App />); const usuario = await ingresar();
+  await usuario.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+  await screen.findByText("Sesión cerrada.");
+  expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull();
+  expect(fetch).toHaveBeenCalledWith("/api/iam/sesiones/actual", expect.objectContaining({ method: "DELETE" }));
+});
+
+it("un 401 en una petición autenticada vuelve al acceso", async () => {
+  red(); render(<App />); await ingresar();
+  act(() => window.dispatchEvent(new Event("iam:sesion-vencida")));
+  expect(screen.getByRole("button", { name: "Ingresar" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull();
+});

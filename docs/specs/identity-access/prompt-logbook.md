@@ -240,3 +240,17 @@
 - **Resultado:** suite integrada 447 aprobadas con PostgreSQL; nueva regresión aislada 1 aprobada, con saldo y auditoría íntegra. Se revisan #26/#27; el equipo los fusionó durante el trabajo.
 - **Aporte al informe:** [limitaciones de IA](./limitaciones-ia-e2.md), con ejemplos RH-IAM y límites funcionales/NFR/exportaciones.
 - **Pendientes honestos:** NFR, carrera concurrente, consolidación RTM y exportación nativa de sesión; no se cierran por urgencia.
+
+## PL-IAM-27 — Arranque E3 y secuencia de commits
+
+- **Fecha / autor / herramienta:** 2026-12-13 / Yeiner / Codex (modelo específico no verificado).
+- **Solicitud y contraste:** [PL-IAM-27](./prompts/PL-IAM-27.md).
+- **Resultado:** develop actualizado a 7e05888 sin conflictos; E2 ya tiene rama y tag. Nueva rama feature/iam-e3 y [plan de actividades](./plan-e3.md).
+- **Validación:** planificación contrastada con plan E3 fusionado, avances RES y PR #33. Sin pruebas de producto en esta iteración documental.
+
+## PL-IAM-28 — SPA compartida por incrementos
+
+- **Fecha / autor / herramienta:** 2026-12-13 / Yeiner / Codex (modelo específico no verificado).
+- **Entrada y ejecución:** [PL-IAM-28](./prompts/PL-IAM-28.md).
+- **Incremento inicial:** base React/Vite/TypeScript y dependencias bloqueadas; build correcto, instalación npm sin vulnerabilidades reportadas. Acceso IAM, conexión RES y Docker se separan en commits posteriores.
+- **Entorno:** Node LTS portable verificado por SHA-256 y certificados del sistema para npm; sin instalación global ni TLS desactivado.

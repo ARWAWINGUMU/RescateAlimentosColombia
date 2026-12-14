@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { iniciar, registrar, type Sesion } from "./api";
+
+export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (sesion: Sesion) => void; aviso?: string; bloqueado?: boolean }) {
+  const [registro, cambiar] = useState(false);
+  const [ocupado, bloquear] = useState(false);
+  const [error, fallar] = useState("");
+  const [mensaje, informar] = useState("");
+  const peticion = useRef<AbortController>();
+  useEffect(() => () => peticion.current?.abort(), []);
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (ocupado || bloqueado) return;
+    const formulario = evento.currentTarget;
+    const datos = new FormData(formulario);
+    const correo = String(datos.get("correo") ?? "").trim();
+    const contrasena = String(datos.get("contrasena") ?? "");
+    const controlador = new AbortController();
+    peticion.current = controlador;
+    bloquear(true); fallar(""); informar("");
+    try {
+      if (registro) {
+        const usuario = await registrar({ correo, contrasena, nombre: String(datos.get("nombre") ?? "").trim() }, controlador.signal);
+        if (controlador.signal.aborted) return;
+        formulario.reset(); cambiar(false);
+        informar("Cuenta creada. Identificador de usuario: " + usuario.id + ". Ya puedes ingresar. Tu organización se verifica por separado.");
+      } else {
+        const sesion = await iniciar({ correo, contrasena }, controlador.signal);
+        if (!controlador.signal.aborted) alIngresar(sesion);
+      }
+    } catch (e) {
+      if (!controlador.signal.aborted) fallar(e instanceof Error ? e.message : "No se pudo ingresar.");
+    } finally {
+      if (!controlador.signal.aborted) bloquear(false);
+    }
+  }
+
+  return <main className="portada">
+    <div className="marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
+    <div className="acceso">
+      <section><span className="etiqueta">Cada alimento cuenta</span>
+        <h1>Lo que sobra<br />puede transformar.</h1>
+        <p>Conectamos donantes y organizaciones receptoras para aprovechar los alimentos y acompañar cada entrega.</p>
+        <p className="muted">Piloto · Funza, Mosquera y Madrid</p>
+      </section>
+      <section className="tarjeta" aria-label="Acceso">
+        <h2>{registro ? "Crea tu cuenta" : "Bienvenido de nuevo"}</h2>
+        <p className="muted">{registro ? "Comienza con tus datos personales." : "Ingresa para continuar con tu organización."}</p>
+        {(aviso || mensaje) && <p className="aviso" role="status">{mensaje || aviso}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        <form onSubmit={enviar} key={String(registro)}>
+          {registro && <label>Nombre<input name="nombre" required maxLength={255} autoComplete="name" /></label>}
+          <label>Correo electrónico<input name="correo" type="email" required maxLength={255} autoComplete="username" /></label>
+          <label>Contraseña<input name="contrasena" type="password" required maxLength={1024} autoComplete={registro ? "new-password" : "current-password"} /></label>
+          <button disabled={ocupado || bloqueado}>{ocupado || bloqueado ? "Un momento…" : registro ? "Crear cuenta" : "Ingresar"}</button>
+          <button disabled={ocupado || bloqueado} type="button" className="secundario" onClick={() => { cambiar(!registro); fallar(""); informar(""); }}>
+            {registro ? "Ya tengo cuenta" : "Registrarme"}
+          </button>
+        </form>
+        <p className="muted">El registro no asigna permisos administrativos ni habilita una organización automáticamente.</p>
+      </section>
+    </div>
+  </main>;
+}
