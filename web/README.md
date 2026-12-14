@@ -28,8 +28,8 @@ La API actual no expone un listado general de membresías ni una bandeja adminis
 - Solicitudes de los módulos: URL relativa `/api/...`, cabeceras `Authorization: Bearer ...` y `X-Organizacion-Id` cuando la operación exige representación. No usar las cabeceras fake ni persistir token o códigos.
 - Reservas ya está montado con sus propiedades originales. DON puede pasarle `lote` al seleccionar catálogo y usar `alCambiar` para actualizar saldos. El texto/versión de `aviso` debe provenir del acuerdo funcional, no inventarse; sin él, RES no permite confirmar recepción desde esa vista.
 - DON y CUM pueden añadir sus componentes y tipos en sus carpetas dentro de `src/`. Coordinar el cambio de menú/composición en App para evitar conflictos; no crear otra sesión, SPA ni otro servicio backend.
-- Al cambiar organización o cerrar sesión se desmontan las vistas. Token solo en memoria; recargar exige ingresar de nuevo. IAM limpia la sesión visible al recibir 401 en su cliente; el componente RES existente presenta su mensaje de reingreso cuando recibe 401.
-- Tipos IAM: `npm run generar:iam`, desde el OpenAPI versionado. Tipos RES ya estaban generados por Jose. Regenerar tipos no modifica el contrato del servidor.
+- Al cambiar organización o cerrar sesión se desmontan las vistas. Token solo en memoria; recargar exige ingresar de nuevo. IAM limpia la sesión visible al recibir 401 en su cliente; RES emite el mismo evento al recibir 401 en consultas o acciones. Un 403 conserva la sesión.
+- Tipos IAM: `npm run generar:iam`, desde el OpenAPI versionado. Tipos RES: `npm run generar:res`. CI verifica ambos contratos. Regenerar tipos no modifica el contrato del servidor.
 
 ## Validación y alcance
 
