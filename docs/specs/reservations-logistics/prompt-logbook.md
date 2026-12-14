@@ -129,3 +129,7 @@ se probó con un doble local, sin enviar datos a Gemini.
 ### E3 · Calibración y cruce de ramas, 14 de diciembre
 
 José solicitó contrastar seis parches con la rúbrica de Kelly, ejecutar Gemini y consolidar IAM. Codex explicó los escenarios y ensayó mutaciones. José emitió las notas antes de ver los resultados del juez, con exposición previa a una propuesta auxiliar. Se documentó la limitación. La primera clasificación por carpeta confundía las referencias interactivas de IAM con corridas. Se corrigió leyendo el manifiesto de Yeiner y se verificó el cruce temporal de 21 tareas. Se conservan las referencias y la sonda fuera de la métrica de corridas.
+
+### E3 · Verificación de SONDA-RES-01
+
+14 de diciembre de 2026. José autorizó evaluar la sonda con Gemini y la rúbrica de Kelly. Codex verificó las huellas y el rechazo del juez frente al veredicto humano de aprobación. Se conservó la discrepancia fuera de la calibración de las seis tareas.
