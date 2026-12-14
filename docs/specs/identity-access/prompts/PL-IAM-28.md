@@ -19,3 +19,7 @@ Contrato TypeScript generado desde identity-access.json. Cliente /api con Bearer
 ## Incremento 3 — sesión compartida y RES
 
 App monta Acceso y consulta la organización por su API antes de derivar el perfil. El token y el contexto se exportan mediante ProveedorSesion/useSesion; la sesión de RES recibe las mismas propiedades que definió Jose. Cambiar organización desmonta las vistas y el cierre invoca revocación, elimina el contexto incluso sin conexión y distingue el fallo de revocación. El tiempo absoluto se toma de expiraEn con limpieza por timer/foco/visibilidad. Diez pruebas frontend pasan y build correcto; RES se sustituye por un componente de control en las pruebas de ciclo de sesión, sin atribuirlas a un recorrido real de reservas.
+
+## Incremento 4 — expedientes administrativos
+
+Vista propia IAM para solicitar/consultar organización, añadir evidencias, aprobar/rechazar con versión y asignar representante con las dos evidencias requeridas. El backend conserva validación de permisos, suficiencia documental y conflicto de interés; abrir una vista administrativa no concede rol. Sin nuevas rutas backend ni duplicación de dominio. Trece pruebas frontend pasan: incluye 403 sin habilitar decisiones, envío de versión/evidencia y 409 que conserva el expediente; build correcto. Vista de acceso observada en navegador local mediante Vite. La verificación administrativa real se mantiene como validación siguiente, no se confunde con pruebas HTTP simuladas.

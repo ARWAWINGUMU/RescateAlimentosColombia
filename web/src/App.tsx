@@ -4,6 +4,7 @@ import { SeleccionarContexto } from "./iam/Contexto";
 import { cerrar, type Organizacion, type Sesion } from "./iam/api";
 import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
 import { Reservas } from "./reservas/Reservas";
+import { Organizaciones } from "./iam/Organizaciones";
 
 export function App() {
   const [sesion, autenticar] = useState<Sesion>();
@@ -62,15 +63,16 @@ export function App() {
       </div>
     </header>
     <main>
-      {!contexto ? <SeleccionarContexto key={sesion.accessToken} token={sesion.accessToken}
+      {!contexto ? <div className="rejilla"><SeleccionarContexto key={sesion.accessToken} token={sesion.accessToken}
         alElegir={organizacion => { mostrarOrg(organizacion); seleccionar(representar(sesion.accessToken, sesion.expiraEn, organizacion)); }}
-        alAdministrar={() => seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" })} /> :
+        alAdministrar={() => seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" })} />
+        <Organizaciones token={sesion.accessToken} /></div> :
       <ProveedorSesion sesion={contexto} key={contexto.organizacion + ":" + contexto.perfil}>
         <div className="contexto"><strong>{org?.nombre ?? "Revisión administrativa"}</strong>
           <div>{contexto.perfil} {org && "· " + org.estado}</div>
           {org && <small>Organización <code>{org.id}</code></small>}
         </div>
-        {contexto.perfil === "ADMINISTRADOR" ? <section className="tarjeta"><h2>Organizaciones</h2><p>El módulo de revisión administrativa se conectará en el siguiente incremento.</p></section> :
+        {contexto.perfil === "ADMINISTRADOR" ? <Organizaciones token={contexto.token} administrativa /> :
           <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }} />}
       </ProveedorSesion>}
     </main>
