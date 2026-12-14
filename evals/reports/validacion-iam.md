@@ -50,5 +50,26 @@ Esta ejecución reproduce parches de referencia; no mide una generación nueva
 con Codex CLI, su costo ni su tasa de éxito. La plantilla
 [revision-iam-humana.json](revision-iam-humana.json) vincula las calificaciones
 pendientes con la huella SHA-256 de cada parche. El evaluador humano debe
-completarla tras revisar los cinco cambios. La evaluación Gemini y el acuerdo
-humano/juez se calculan con sus calificaciones reales en una ejecución posterior.
+completarla tras revisar los cinco cambios.
+
+### Evaluación Gemini ejecutada
+
+El 2026-12-14 se evaluaron las cinco referencias con `gemini-3.5-flash-lite`,
+temperatura 0 y la rúbrica de Kelly cuya SHA-256 coincide con la usada en RES:
+`db63af4d08a3b79c6aefe5ccf3ededbba5babf4e0f1fb97614713b9017d6da7e`.
+Procedencia: rama `feature/donations-inventory-e3`, ruta
+`evals/rubricas/calidad-pruebas.md`. Se envió tarea y parche, no el archivo local
+de configuración ni otras credenciales.
+
+Resultado: **5/5 aprobadas por Gemini**, cada una con notas 5/5/5. Respuestas
+originales y huellas de tarea, parche y rúbrica en
+[revision-iam-gemini.json](revision-iam-gemini.json). T-IAM-03 contiene entidades
+y caracteres mal codificados en su justificación original; se conservan sin
+reescribir la respuesta del modelo. El juicio cualitativo no reemplaza las
+pruebas de sensibilidad ni las verificaciones deterministas.
+
+[calibracion-iam.json](calibracion-iam.json) verifica las huellas y registra
+**5/5 aprobadas por doble grader determinista/Gemini**. La calificación humana
+sigue pendiente; todavía no hay pares para calcular acuerdo o kappa.
+El consolidado reproduccion-iam.json conserva la ejecución determinista anterior
+al llamado de Gemini, como registro histórico separado.
