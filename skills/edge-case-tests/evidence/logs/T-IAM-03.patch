@@ -1,0 +1,28 @@
+diff --git a/tests/identity_access/test_autorizacion.py b/tests/identity_access/test_autorizacion.py
+index b446b5d..723b5da 100644
+--- a/tests/identity_access/test_autorizacion.py
++++ b/tests/identity_access/test_autorizacion.py
+@@ -237,3 +237,23 @@ def test_recepcion_suspendida_sin_membresia_activa_denegada(permisos):
+         ).motivo
+         is Motivo.SIN_MEMBRESIA
+     )
++
++
++def test_cambio_rol_membresia_invalida_permiso_vigente(permisos):
++    servicio, _, orgs, almacen, _ = permisos
++    actor = Actor("persona", "DONANTE", Perfil.DONANTE)
++    assert servicio.autorizar(actor, Accion.PUBLICAR).resultado is Resultado.PERMITIDO
++    modificada = replace(
++        orgs.organizaciones["DONANTE"],
++        membresias=(Membresia("persona", "RECEPTORA", True),),
++    )
++    orgs.organizaciones["DONANTE"] = modificada
++    decision = servicio.autorizar(actor, Accion.PUBLICAR)
++    assert decision.resultado is Resultado.DENEGADO
++    assert decision.motivo is Motivo.PERFIL_INCOMPATIBLE
++    assert decision.version_autorizacion == 4
++    assert decision.estado_organizacion == "Verificada"
++    with pytest.raises(NoAutorizado):
++        decision.exigir()
++    assert orgs.organizaciones["DONANTE"] == modificada
++    assert not almacen.outbox
