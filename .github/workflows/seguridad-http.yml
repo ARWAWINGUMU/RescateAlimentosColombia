@@ -43,6 +43,7 @@ jobs:
           RESCATE_API_URL: http://127.0.0.1:18010
           RESCATE_DOCKER_PROYECTO: ${{ env.PROYECTO }}
           DATABASE_URL: postgresql+psycopg://rescate:rescate@127.0.0.1:55510/rescate
+          IAM_SECURITY_JWT_KEY: ci-seguridad-${{ github.run_id }}-${{ github.run_attempt }}-clave-sintetica
         # Falla también si alguna prueba se omite: aquí la API y la base están arriba.
         run: |
           set +e

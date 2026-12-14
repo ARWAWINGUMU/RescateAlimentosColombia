@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________________ test_logout_vencido_no_revoca_otra_sesion __________________
+
+acceso = (<rescate.identity_access.application.identidad.ServicioIdentidad object at 0x000001FBE6A76660>, <rescate.identity_acc...guridadIdentidad object at 0x000001FBE6A77920>, [datetime.datetime(2026, 12, 6, 20, 30, tzinfo=datetime.timezone.utc)])
+
+    def test_logout_vencido_no_revoca_otra_sesion(acceso):
+        servicio, repo, _, instante = acceso
+        persona = servicio.registrar("sesiones@example.org", "Fixture", "sintetica")
+        token_a, sesion_a = servicio.iniciar("sesiones@example.org", "sintetica")
+        instante[0] += timedelta(minutes=20)
+        token_b, sesion_b = servicio.iniciar("sesiones@example.org", "sintetica")
+        originales = dict(repo.sesiones)
+        instante[0] = sesion_a.expira_en
+>       with pytest.raises(NoAutenticado) as fallo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NoAutenticado
+
+tests\identity_access\test_registro_sesiones.py:116: Failed
+=========================== short test summary info ===========================
+FAILED tests/identity_access/test_registro_sesiones.py::test_logout_vencido_no_revoca_otra_sesion
+1 failed in 1.01s

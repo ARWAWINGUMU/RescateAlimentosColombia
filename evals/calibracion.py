@@ -8,6 +8,24 @@ from pathlib import Path
 CAMPOS = ("calidad_legibilidad", "casos_borde", "pruebas_no_enganosas")
 
 
+def dictamen(reporte, nodos):
+    if reporte.get("aprobado") is False:
+        return False
+    controles = reporte.get("controles", {})
+    comunes = {"compilacion", "lint", "arquitectura", "esquemas_openapi", "contratos_api"}
+    pruebas = {"pruebas_y_cobertura", "pruebas_y_contratos"}
+    if (
+        reporte.get("aprobado") is not True
+        or not comunes <= controles.keys()
+        or not pruebas.intersection(controles)
+        or not nodos
+        or any(c.get("codigo_salida") != 0 or "error" in c for c in controles.values())
+        or not set(nodos) <= {c.get("nodo") for c in controles.values()}
+    ):
+        raise ValueError("Reporte aprobado sin evidencia suficiente")
+    return True
+
+
 def acuerdo(pares):
     n = len(pares)
     if not n:
@@ -62,18 +80,24 @@ def main():
         if i in huellas:
             raise ValueError(f"Tarea repetida: {i}")
         parche = (args.artefactos / f"{i}.patch").read_bytes().replace(b"\r\n", b"\n")
+        if not parche.strip():
+            raise ValueError(f"Parche vacío: {i}")
         huellas[i] = hashlib.sha256(parche).hexdigest()
         r = json.loads((args.artefactos / f"{i}.json").read_text(encoding="utf8"))
-        controles = r.get("controles", {})
-        nodos = {v.get("nodo") for v in controles.values() if v.get("codigo_salida") == 0}
-        determinista[i] = r["aprobado"] is True and set(tarea["pytest_nodes"]) <= nodos
+        determinista[i] = dictamen(r, tarea["pytest_nodes"])
     if not huellas:
         raise ValueError("Dataset vacío")
     if args.plantilla:
         print(
             json.dumps(
                 [
-                    {"id": i, "sha256": h, **dict.fromkeys(CAMPOS), "motivo": ""}
+                    {
+                        "id": i,
+                        "sha256": h,
+                        "evaluador": "humano",
+                        **dict.fromkeys(CAMPOS),
+                        "motivo": "",
+                    }
                     for i, h in huellas.items()
                 ],
                 indent=2,
@@ -104,7 +128,7 @@ def main():
                 "discrepancias": {
                     i: [c for c in CAMPOS if humano[i][c] != juez[i][c]]
                     for i in pares
-                    if humano[i] != juez[i]
+                    if any(humano[i][c] != juez[i][c] for c in CAMPOS)
                 },
             },
             indent=2,

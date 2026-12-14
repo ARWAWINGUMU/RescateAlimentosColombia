@@ -1,0 +1,24 @@
+diff --git a/tests/identity_access/test_registro_sesiones.py b/tests/identity_access/test_registro_sesiones.py
+index a2563dd..c90cc38 100644
+--- a/tests/identity_access/test_registro_sesiones.py
++++ b/tests/identity_access/test_registro_sesiones.py
+@@ -103,3 +103,19 @@ def test_token_alterado_y_firma_ajena(acceso):
+     for invalido in ["no-es-jwt", token + "x", ajeno.emitir(usuario.id, sesion)]:
+         with pytest.raises(NoAutenticado):
+             servicio.autenticar(invalido)
++
++
++def test_sesion_rechaza_instante_anterior_a_creacion(acceso):
++    servicio, repo, _, instante = acceso
++    persona = servicio.registrar("borde@example.org", "Fixture", "sintetica")
++    token, sesion = servicio.iniciar("borde@example.org", "sintetica")
++    original = repo.sesiones[sesion.id]
++    instante[0] = sesion.creada_en - timedelta(microseconds=1)
++    with pytest.raises(NoAutenticado) as fallo:
++        servicio.autenticar(token)
++    assert fallo.value.codigo == "sesion_invalida"
++    instante[0] = sesion.creada_en
++    assert servicio.autenticar(token).id == persona.id
++    assert repo.sesiones == {sesion.id: original}
++    assert repo.sesiones[sesion.id].creada_en == sesion.creada_en
++    assert repo.sesiones[sesion.id].expira_en == sesion.expira_en

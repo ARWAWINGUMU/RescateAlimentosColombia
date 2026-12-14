@@ -1,0 +1,41 @@
+diff --git a/src/rescate/identity_access/domain/identidad.py b/src/rescate/identity_access/domain/identidad.py
+index a0b7b4a..92d67fd 100644
+--- a/src/rescate/identity_access/domain/identidad.py
++++ b/src/rescate/identity_access/domain/identidad.py
+@@ -6,10 +6,12 @@ from datetime import datetime
+ 
+ from rescate.shared.errores import DatosInvalidos
+ 
++_PATRON_CORREO = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
++
+ 
+ def normalizar_correo(correo: str) -> str:
+     normalizado = correo.strip().lower()
+-    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", normalizado):
++    if not _PATRON_CORREO.fullmatch(normalizado):
+         raise DatosInvalidos("correo_invalido", "Correo inválido")
+     return normalizado
+ 
+diff --git a/tests/identity_access/test_registro_sesiones.py b/tests/identity_access/test_registro_sesiones.py
+index a2563dd..0abde44 100644
+--- a/tests/identity_access/test_registro_sesiones.py
++++ b/tests/identity_access/test_registro_sesiones.py
+@@ -103,3 +103,18 @@ def test_token_alterado_y_firma_ajena(acceso):
+     for invalido in ["no-es-jwt", token + "x", ajeno.emitir(usuario.id, sesion)]:
+         with pytest.raises(NoAutenticado):
+             servicio.autenticar(invalido)
++
++
++def test_patron_correo_compilado_preserva_contrato():
++    import re
++
++    from rescate.identity_access.domain.identidad import _PATRON_CORREO, normalizar_correo
++    from rescate.shared.errores import DatosInvalidos
++
++    assert isinstance(_PATRON_CORREO, re.Pattern)
++    assert normalizar_correo(" PERSONA@EXAMPLE.ORG ") == "persona@example.org"
++    for correo in ("", "a@b", "a b@c.org", "a@@b.org"):
++        with pytest.raises(DatosInvalidos) as fallo:
++            normalizar_correo(correo)
++        assert fallo.value.codigo == "correo_invalido"
++        assert fallo.value.mensaje == "Correo inválido"

@@ -47,6 +47,18 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Correccion:** incluir el vencimiento y registrar el evento con la unidad de trabajo compartida, que aplica la validacion del catalogo.
 - **Evidencia:** `test_flujo_con_contratos_compartidos` ejecuta la creacion contra esa unidad de trabajo y verifica la publicacion.
 - **Leccion:** el doble anterior permitia aprobar la creacion con un evento incompleto. La prueba de composicion utiliza el validador compartido.
+
+### RH-RES-02 · Compatibilidad de la huella decimal en T-RES-06
+
+- **Fecha y responsable:** 14 de diciembre de 2026, José David Anacona.
+- **Herramienta:** Codex generó el parche de evaluación. Gemini 3.5 Flash Lite lo calificó.
+- **Qué se pidió:** extraer la normalización decimal conservando las huellas anteriores.
+- **Limitación:** la prueba compara decimales equivalentes y distintos, pero deja pasar un cambio en los separadores de solicitudes con varios campos.
+- **Categoría:** prueba insuficiente.
+- **Detección:** una mutación sobrevivió. Tras revisar el caso con asistencia de IA, José asignó 4/5 en efectividad por la falta de una comprobación histórica. Gemini asignó 5/5.
+- **Corrección ensayada:** comparar con una huella fija de la versión previa detectó el cambio. Se preservó el parche evaluado sin modificaciones.
+- **Evidencia:** [mutaciones](../evals/reports/mutaciones-res14.json) y [valoración humana](../evals/reports/revision-res-humano.json).
+
 ### RH-SHA-02 — Contrato de inventario que carga SQLAlchemy de forma indirecta
 
 - **Fecha / autor:** 2026-12-06 · David
