@@ -22,11 +22,10 @@ DIAS_ADVERTENCIA = 5
 
 # Provisionales hasta que DON exponga su catálogo (research R8).
 CATEGORIAS_ADMITIDAS = frozenset({"CAT-01", "CAT-02", "CAT-03", "CAT-04", "CAT-05", "CAT-06"})
-# Incluye las cuatro con las que DON publica (unidad, kg, litro, paquete): un lote que DON
-# acepta no puede salir de la prevalidación con «unidad no reconocida».
-UNIDADES_ADMITIDAS = frozenset(
-    {"unidad", "kg", "g", "l", "litro", "ml", "paquete", "caja", "bolsa", "lata", "botella", "pan"}
-)
+# Las mismas que admite DON al publicar (donations-inventory/domain.md §3, PL-DON-17): una
+# unidad que DON rechaza debe dar R-PRE-4 y una que admite, no. Se copian, no se importan
+# (ADR-001 r4).
+UNIDADES_ADMITIDAS = frozenset({"unidad", "kg", "litro", "paquete"})
 
 # Fuente de RN-10 en el corpus normativo (ESC-CUM-09). Una prueba comprueba que el
 # fragmento existe en el corpus troceado con este mismo id, norma, sección y URL.

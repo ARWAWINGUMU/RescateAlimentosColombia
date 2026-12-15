@@ -12,7 +12,7 @@ import {
 
 // Provisionales en CUM hasta que DON exponga su catálogo (domain/reglas.py).
 const CATEGORIAS = ["CAT-01", "CAT-02", "CAT-03", "CAT-04", "CAT-05", "CAT-06"];
-const UNIDADES = ["unidad", "kg", "g", "l", "litro", "ml", "paquete", "caja", "bolsa", "lata", "botella", "pan"];
+const UNIDADES = ["unidad", "kg", "litro", "paquete"];
 const TIPOS_FECHA: [Solicitud["tipoFecha"], string][] = [
   ["vencimiento", "Fecha de vencimiento"],
   ["duracionMinima", "Consumir preferentemente antes de"],
