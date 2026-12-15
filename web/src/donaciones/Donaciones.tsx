@@ -1,5 +1,7 @@
 import React, {useEffect, useState, useRef} from "react";
 import type {components} from "./contrato";
+import {prevalidar, type Solicitud as SolicitudCum, type Prevalidacion as ResultadoCum} from "../cumplimiento/api";
+import {ResultadoPrevalidacion} from "../cumplimiento/Prevalidacion";
 import "./donaciones.css";
 
 type S = components["schemas"];
@@ -47,16 +49,20 @@ function Panel({sesion,alSeleccionarLote,revisionCatalogo}:Props){
   const headers={Authorization:"Bearer "+sesion.token,"X-Organizacion-Id":sesion.organizacion};
   return <section className="don-panel">
     <h2>{donante?"Donaciones":"Catálogo de donaciones"}</h2>
-    {donante?<PanelDonante headers={headers}/>:<PanelReceptora headers={headers} alSeleccionarLote={alSeleccionarLote} revisionCatalogo={revisionCatalogo}/>}
+    {donante?<PanelDonante headers={headers} sesion={sesion}/>:<PanelReceptora headers={headers} alSeleccionarLote={alSeleccionarLote} revisionCatalogo={revisionCatalogo}/>}
   </section>;
 }
 
-function PanelDonante({headers}:{headers:Record<string,string>}){
+function PanelDonante({headers,sesion}:{headers:Record<string,string>; sesion:Sesion}){
   const [filas,fijarFilas]=useState<string[]>([crypto.randomUUID()]);
   const [resultado,mostrarResultado]=useState<S["ResultadoPublicacion"]>();
   const [errorPublicar,fallarPublicar]=useState("");
   const [ocupado,bloquear]=useState(false);
   const intento=useRef<{cuerpo:string; clave:string}>();
+
+  const [prevalidando,marcarPrevalidando]=useState<Record<string,boolean>>({});
+  const [errorPrevalidar,fallarPrevalidar]=useState<Record<string,string>>({});
+  const [prevalidaciones,fijarPrevalidaciones]=useState<Record<string,ResultadoCum>>({});
 
   const [pagina,paginar]=useState(1);
   const [revision,actualizar]=useState(0);
@@ -91,6 +97,24 @@ function PanelDonante({headers}:{headers:Record<string,string>}){
       }).catch(e=>{if(!controlador.signal.aborted)fallarAvisos(e.message)});
     return ()=>controlador.abort();
   },[revision,headers.Authorization,headers["X-Organizacion-Id"]]);
+
+  async function prevalidarLote(id:string,form:HTMLFormElement){
+    if(prevalidando[id])return;
+    const campos=new FormData(form);
+    const valor=(k:string)=>String(campos.get(k+"__"+id)??"").trim();
+    marcarPrevalidando(p=>({...p,[id]:true}));
+    fallarPrevalidar(p=>({...p,[id]:""}));
+    try{
+      const solicitud:SolicitudCum={
+        categoria:valor("categoria"), descripcion:valor("alimento"), cantidad:valor("cantidad"),
+        unidad:valor("unidad"), fechaLimite:valor("fechaLimite"), tipoFecha:valor("tipoFecha") as SolicitudCum["tipoFecha"],
+        ...(valor("conservacion")&&{conservacion:valor("conservacion")}),
+      };
+      const dato=await prevalidar({token:sesion.token,organizacion:sesion.organizacion,perfil:sesion.perfil},solicitud);
+      fijarPrevalidaciones(p=>({...p,[id]:dato}));
+    }catch(e){fallarPrevalidar(p=>({...p,[id]:(e as Error).message}))}
+    finally{marcarPrevalidando(p=>({...p,[id]:false}))}
+  }
 
   async function publicar(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();
@@ -159,6 +183,11 @@ function PanelDonante({headers}:{headers:Record<string,string>}){
         <label>Ventana de recogida — fin<input required name={"ventanaFin__"+id} type="datetime-local"/></label>
         <label>Condiciones de conservación<input required name={"conservacion__"+id}/></label>
         <label><input type="checkbox" name={"declaracionAptitud__"+id}/> Declaro la aptitud para consumo humano</label>
+        <button type="button" disabled={prevalidando[id]} onClick={e=>prevalidarLote(id,e.currentTarget.form!)}>
+          {prevalidando[id]?"Prevalidando…":"Prevalidar este lote"}
+        </button>
+        {errorPrevalidar[id]&&<p role="alert">{errorPrevalidar[id]}</p>}
+        {prevalidaciones[id]&&<ResultadoPrevalidacion resultado={prevalidaciones[id]}/>}
         {filas.length>1&&<button type="button" onClick={()=>fijarFilas(filas.filter(f=>f!==id))}>Quitar este lote</button>}
       </fieldset>)}
       <button type="button" onClick={()=>fijarFilas([...filas,crypto.randomUUID()])}>+ Agregar otro lote</button>
