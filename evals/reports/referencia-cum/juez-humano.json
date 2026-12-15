@@ -3,45 +3,45 @@
     "id": "T-CUM-01",
     "sha256": "55f7bfacc0c77b5465929dcc56a4e100a02a5ebce2a114f94144441ba9cc8568",
     "evaluador": "humano",
-    "calidad_legibilidad": null,
-    "casos_borde": null,
-    "pruebas_no_enganosas": null,
-    "motivo": ""
+    "calidad_legibilidad": 4,
+    "casos_borde": 4,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Legibilidad: la prueba se entiende, pero el nombre es largo. Casos borde: además de litro, se evalúan las unidades que deben rechazarse (g, l, ml, caja, pan). No engañosas: las 9 mutaciones probadas en el código hicieron fallar alguna prueba; por ejemplo, al volver a admitir caja falla assert codigos(hallazgos) == [\"R-PRE-4\"]."
   },
   {
     "id": "T-CUM-02",
     "sha256": "a16a7a42d86a4f230eaca25999cba79fd59e36c427003c91cd93820b5b26b8ef",
     "evaluador": "humano",
-    "calidad_legibilidad": null,
-    "casos_borde": null,
-    "pruebas_no_enganosas": null,
-    "motivo": ""
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 4,
+    "motivo": "Legibilidad: es muy claro y aborda el problema de forma concreta. Casos borde: se declaran los casos en los que es válido hacer el contraste y generar la alerta (etiqueta vencida, del mismo día y declarada también vencida). No engañosas: de 11 mutaciones probadas en el código, 10 hicieron fallar alguna prueba; por ejemplo, al cambiar la severidad falla assert (vencida.origen, vencida.severidad, vencida.regla) == (Origen.IA, Severidad.ADVERTENCIA, \"RN-03\"). No se detectó el cambio de < por <= en el instante exacto del fin del día."
   },
   {
     "id": "T-CUM-03",
     "sha256": "e59f28ccbbfedb040a4e87d533f01049aa1e1887c534477d9355b742b4f1df8e",
     "evaluador": "humano",
-    "calidad_legibilidad": null,
-    "casos_borde": null,
-    "pruebas_no_enganosas": null,
-    "motivo": ""
+    "calidad_legibilidad": 4,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Legibilidad: los nombres son largos, pero se comprenden las pruebas y su contenido. Casos borde: se asegura la integridad de la cadena; si se modifica, la prueba falla (cadena vacía, primer registro alterado, registros reordenados y registro resellado). No engañosas: las 8 mutaciones probadas en verificar_cadena hicieron fallar alguna prueba; por ejemplo, al aceptar un registro que parte de la génesis falla assert verificar_cadena([r1, falso, r3]) == Integridad(False, 2, 1)."
   },
   {
     "id": "T-CUM-04",
     "sha256": "519a8cd6e9ece310acdf9a3646582e7781b37da7562403560a219109866ca1be",
     "evaluador": "humano",
-    "calidad_legibilidad": null,
-    "casos_borde": null,
-    "pruebas_no_enganosas": null,
-    "motivo": ""
+    "calidad_legibilidad": 4,
+    "casos_borde": 4,
+    "pruebas_no_enganosas": 5,
+    "motivo": "Legibilidad: se entiende, y la refactorización facilita la lectura y la ejecución de las reglas en el código. Casos borde: se afirma que las reglas se aplican de una forma más sintetizada y se comprueba con un lote que incumple todas a la vez; es coherente con las pruebas existentes, que siguen pasando. No engañosas: las 7 mutaciones probadas (orden, regla omitida, composición) hicieron fallar la prueba, de forma coherente con las anteriores; por ejemplo, al cambiar el orden falla assert REGLAS_PREVALIDACION == (regla_fecha_limite, regla_categoria, regla_cantidad_y_unidad)."
   },
   {
     "id": "T-CUM-05",
     "sha256": "36652f24c23b346655ffcce94203518e6123cb62bb62001000e810475b988b15",
     "evaluador": "humano",
-    "calidad_legibilidad": null,
-    "casos_borde": null,
-    "pruebas_no_enganosas": null,
-    "motivo": ""
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 4,
+    "motivo": "Legibilidad: cada prueba es muy clara tanto en su nombre como en su contenido, y las validaciones son oportunas y claves para el proceso. Casos borde: se controlan los formatos de fecha que deben rechazarse (20261215, 2026-W50-2, 2026W502, 2026-W50) y una prueba existente se encarga de aceptar las fechas válidas. No engañosas: de 7 mutaciones probadas, 5 hicieron fallar alguna prueba y se detectaron los casos esperados; por ejemplo, al borrar la validación falla with pytest.raises(IASalidaInvalida). No se detectaron el cambio de fullmatch por match ni el rechazo de una fecha vacía; es importante revisar las fechas vacías."
   }
 ]
