@@ -50,7 +50,7 @@ Un administrador miembro de la organización no aprueba su propia organización 
 **Reglas:** RN-01; RN-08.
 **Prioridad:** MVP.
 **Criterios:** ESC-IAM-20 (suspensión), ESC-IAM-21 (consulta sin persistencia), ESC-IAM-22 (fallo al registrar evento), ESC-IAM-29 (publicación tras suspensión).
-OrganizacionVerificada, OrganizacionRechazada y OrganizacionSuspendida llevan los campos propuestos en el dominio; ningún secreto ni documento completo. Estado y registro durable del evento cambian juntos; si falla uno, se revierte todo. La entrega a CUM puede reintentarse conservando el idEvento. No afirmar entrega exactamente una vez. No se especifica cancelación de reservas activas ni bloqueo de su recepción: política pendiente con RES. La carrera entre evaluación permitida y operación protegida también queda pendiente; los escenarios validan una suspensión ya confirmada, no afirman resolver esa carrera.
+OrganizacionVerificada, OrganizacionRechazada y OrganizacionSuspendida llevan los campos propuestos en el dominio; ningún secreto ni documento completo. Estado y registro durable del evento cambian juntos; si falla uno, se revierte todo. La entrega a CUM puede reintentarse conservando el idEvento. No afirmar entrega exactamente una vez. Acuerdo E3 con RES: no se cancelan reservas desde IAM; la recogida autorizada antes de suspensión puede terminar, las nuevas operaciones se bloquean y se permite cerrar recepción ya recogida por su titular activo. No se afirma serialización global; ver acuerdo-suspension-res-e3.md.
 
 ## RF-IAM-06 — Limitar intentos fallidos de autenticación
 
@@ -81,10 +81,10 @@ Entorno de recuperación: el mismo de NFR-IAM-01, fallos inyectados con cuentas 
 
 ## Límites y seguimiento
 
-Propuesta IAM–RES 2026-12-08, pendiente de revisión de Jose: RF-IAM-05 cubre ESC-IAM-44 (recogida bloqueada por receptora suspendida) y ESC-IAM-45 (representante activo cierra recepción ya recogida aun Suspendida). RF-IAM-03 cubre ESC-IAM-46 (membresía inactiva sigue denegada) y ESC-IAM-47 (sin receptora_id no se autoriza recogida). RES sigue validando titularidad y estado; no se amplía permiso de nueva reserva ni se cancela desde IAM. El puerto recibe receptora_id de la reserva de RES; la llamada de su consumidor sigue pendiente.
+Contrato IAM–RES (propuesta E2 actualizada por acuerdo E3 2026-12-14): RF-IAM-05 cubre ESC-IAM-44 (recogida bloqueada por receptora suspendida) y ESC-IAM-45 (representante activo cierra recepción ya recogida aun Suspendida). RF-IAM-03 cubre ESC-IAM-46 (membresía inactiva sigue denegada) y ESC-IAM-47 (sin receptora_id no se autoriza recogida). RES sigue validando titularidad y estado; no se amplía permiso de nueva reserva ni se cancela desde IAM. El puerto recibe receptora_id de la reserva de RES; la llamada del consumidor RES está integrada y el punto de corte de la recogida es su autorización previa, según acuerdo-suspension-res-e3.md.
 
 Actualización de revisión (2026-12-08): RF-IAM-04/ESC-IAM-42 conserva solicitanteId y trata al solicitante como interesado aunque no tenga membresía; no puede revisar evidencia ni decidir su expediente. RF-IAM-03/ESC-IAM-43 deniega PUBLICAR/RESERVAR a administrador global sin organización antes de consultar una columna UUID. RF-IAM-01/02 limitan la contraseña HTTP a 1024 caracteres antes del hash; es un límite de entrada, no política de fortaleza ni requisito legal.
 
-- Diseño completo de política documental, altas de membresía, cambios sensibles, snapshots y carreras de suspensión: [pendientes del dominio](./domain.md).
+- Diseño completo de política documental, altas de membresía, cambios sensibles, snapshots y límites de serialización: [seguimiento del dominio](./domain.md).
 - BDD en [scenarios.feature](./scenarios.feature), trazabilidad en [traceability.csv](./traceability.csv).
 - Las etiquetas RN se usan solo cuando la regla global aplica. NFR y autenticación no reciben una RN inventada para satisfacer un formato.
