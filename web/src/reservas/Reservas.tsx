@@ -72,7 +72,10 @@ function Panel({sesion,lote,aviso,alCambiar,alVerExpediente}:Props){
     let cuerpo: S["CrearReserva"]|S["RegistrarRecogida"]|S["ConfirmarRecepcion"]|undefined;
     if(tipo==="crear" && lote)cuerpo={loteId:lote.id,cantidad:Number(valor("cantidad"))};
     if(tipo==="recogidas")cuerpo={codigo:valor("codigo"),cantidadEntregada:Number(valor("cantidad")),condicionesConfirmadas:true};
-    if(tipo==="confirmaciones" && aviso){
+    if(tipo==="confirmaciones"){
+      if(!aviso || valor("aceptacion")!==aviso.version){
+        avisar("Acepta el aviso de responsabilidad para confirmar la recepción.");return;
+      }
       const cantidadRecibida=Number(valor("cantidad"));
       const motivo=valor("novedad");
       if(cantidadRecibida!==Number(r?.cantidadEntregada)&&!motivo){
@@ -140,11 +143,16 @@ function Panel({sesion,lote,aviso,alCambiar,alVerExpediente}:Props){
         <button onClick={()=>elegir(r.reservaId)}>Cancelar reserva</button>}</>}
       {r.cantidadEntregada&&<div>Entregada {r.cantidadEntregada} · Faltante {r.cantidadFaltante}</div>}
       {r.cantidadRecibida&&<div>Recibida {r.cantidadRecibida}</div>}
-      {r.estado==="recogida"&&(aviso?<form onSubmit={e=>enviar(e,"confirmaciones",r)}>
+      {r.estado==="recogida"&&(aviso?.texto.trim() && aviso.version.trim()?<form key={aviso.version} onSubmit={e=>enviar(e,"confirmaciones",r)}>
         <label>Cantidad recibida<input name="cantidad" required type="number" min="0" step="any" max={r.cantidadEntregada} defaultValue={r.cantidadEntregada}/></label>
         <label>Costo de transporte (COP)<input name="costo" required type="number" min="0" step="any" defaultValue="0"/></label>
         <label>Descripción del faltante<input name="novedad"/></label>
-        <label><input type="checkbox" required/> Acepto el aviso {aviso.version} · {aviso.texto}</label>
+        <fieldset className="res-aviso">
+          <legend>Aviso de responsabilidad · {aviso.version}</legend>
+          <p>{aviso.texto}</p>
+          <label><input type="checkbox" required name="aceptacion" value={aviso.version}/>
+            He leído y acepto el aviso de responsabilidad.</label>
+        </fieldset>
         <button disabled={ocupado}>Confirmar recepción</button></form>:<p>Falta el aviso vigente para confirmar la recepción.</p>)}
     </article>)}
     {datos.total>10&&<nav aria-label="Paginación"><button disabled={pagina===1} onClick={()=>paginar(pagina-1)}>Anterior</button>

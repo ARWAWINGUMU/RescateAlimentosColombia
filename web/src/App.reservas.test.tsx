@@ -32,6 +32,10 @@ function red(estado: number, reservas: object[]) {
     if (ruta.startsWith("/api/auditoria/expedientes/")) return Response.json({
       identificador: ruta.split("/").pop(), registros: [], integridad: { integra: true, verificados: 0 },
     });
+    if (ruta === "/api/reservas/r-1/confirmaciones" && opciones?.method === "POST") {
+      reservas[0] = { ...reservas[0], estado: "cerrada" };
+      return Response.json(reservas[0]);
+    }
     if (ruta.startsWith("/api/reservas?")) return new Response(
       JSON.stringify({ reservas, total: reservas.length }), { status: estado });
     return new Response("{}", { status: 404 });
@@ -96,4 +100,27 @@ it("abre el expediente elegido, permite repetir la consulta y lo limpia al cambi
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
   await screen.findByRole("heading", { name: "Expediente de auditoría" });
   expect(peticiones.mock.calls.filter(([url]) => url === ruta)).toHaveLength(2);
+});
+
+it("exige aceptar v1 por reserva y registra la cantidad y el costo al confirmar", async () => {
+  const { usuario, peticiones } = await abrir(200, ["r-1", "r-2"].map(reservaId => ({
+    reservaId, loteId: "lote", estado: "recogida", cantidadReservada: 6, cantidadEntregada: 6, unidad: "kg",
+  })));
+  const casillas = await screen.findAllByRole("checkbox", { name: /He leído y acepto/ });
+  expect(screen.getAllByText(/no certifica la calidad ni la inocuidad/)).toHaveLength(2);
+  expect(screen.getAllByText(/Aviso de responsabilidad · v1/)).toHaveLength(2);
+  const boton = screen.getAllByRole("button", { name: "Confirmar recepción" })[0];
+  const envios = () => peticiones.mock.calls.filter(([url]) => url.endsWith("/confirmaciones"));
+  await usuario.click(boton);
+  expect(envios()).toHaveLength(0);
+  await usuario.click(casillas[0]);
+  expect((casillas[1] as HTMLInputElement).checked).toBe(false);
+  await usuario.click(boton);
+  await screen.findByText("Reserva r-1 · cerrada");
+  expect(envios()).toHaveLength(1);
+  const [ruta, opciones] = envios()[0];
+  expect(ruta).toBe("/api/reservas/r-1/confirmaciones");
+  expect(JSON.parse(String(opciones?.body))).toEqual({
+    cantidadRecibida: 6, costoTransporte: 0, versionAvisoAceptada: "v1",
+  });
 });

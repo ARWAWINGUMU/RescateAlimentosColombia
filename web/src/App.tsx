@@ -3,6 +3,7 @@ import { Acceso } from "./iam/Acceso";
 import { SeleccionarContexto } from "./iam/Contexto";
 import { cerrar, type Organizacion, type Sesion } from "./iam/api";
 import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
+import { avisoRecepcion } from "./reservas/aviso";
 import { Reservas } from "./reservas/Reservas";
 import { Donaciones } from "./donaciones/Donaciones";
 import { Organizaciones } from "./iam/Organizaciones";
@@ -92,6 +93,7 @@ export function App() {
           <Donaciones sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
             alSeleccionarLote={contexto.perfil === "RECEPTORA" ? elegirLote : undefined} revisionCatalogo={revisionCatalogo} />
           <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
+            aviso={contexto.perfil === "RECEPTORA" ? avisoRecepcion : undefined}
             alVerExpediente={id => abrirExpediente(prev => ({ id, visita: (prev?.visita ?? 0) + 1 }))}
             lote={lote} alCambiar={() => { elegirLote(undefined); actualizarCatalogo(n => n + 1); }} />
         </>}

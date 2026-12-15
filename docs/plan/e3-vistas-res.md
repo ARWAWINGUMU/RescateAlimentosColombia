@@ -36,7 +36,7 @@ Los tipos se generan desde la raíz con
 `npx openapi-typescript@7.13.0 docs/architecture/openapi/reservations-logistics.json -o web/src/reservas/contrato.ts`.
 El componente usa React 18 y TypeScript 5.9. La prueba de interfaz aislada simuló
 HTTP y validó reintento tras fallo de red, cancelación y limpieza al cambiar de
-organización. La sesión y el proxy están conectados. Las [pruebas del panel](../../web/src/reservas/Reservas.test.tsx) usan HTTP simulado y las [pruebas de API](../../tests/security/test_res_listado.py) verifican inventario y auditoría con PostgreSQL. Falta el aviso aprobado para confirmar recepción en la aplicación integrada.
+organización. La sesión y el proxy están conectados. Las [pruebas del panel](../../web/src/reservas/Reservas.test.tsx) usan HTTP simulado y las [pruebas de API](../../tests/security/test_res_listado.py) verifican inventario y auditoría con PostgreSQL. La vista integrada presenta el [aviso v1](../../web/src/reservas/aviso.ts) de RN-12 a la receptora y exige aceptación expresa por reserva.
 
 ## Demostración reproducible sin cuentas
 

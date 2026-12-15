@@ -11,3 +11,8 @@
 .res-panel button{background:#11604c;color:white;cursor:pointer;margin:.35rem 0}
 .res-panel button:disabled{opacity:.55;cursor:default}
 .res-panel :focus-visible{outline:3px solid #b86800;outline-offset:3px}
+.res-panel .res-aviso { flex:1 0 100%; min-width:0; margin:0; padding:1rem; border:1px solid #bac6ba; border-radius:8px }
+.res-aviso legend { font-weight:650; padding:0 .35rem }
+.res-aviso p { margin:0; max-width:75ch }
+.res-aviso label { display:flex; align-items:center; gap:.65rem; margin-bottom:0; cursor:pointer }
+.res-aviso input[type=checkbox] { width:1.2rem; height:1.2rem; flex:none; accent-color:#164b3c }
