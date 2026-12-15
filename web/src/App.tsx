@@ -6,6 +6,7 @@ import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
 import { Reservas } from "./reservas/Reservas";
 import { Donaciones } from "./donaciones/Donaciones";
 import { Organizaciones } from "./iam/Organizaciones";
+import { Cumplimiento } from "./cumplimiento/Cumplimiento";
 
 export function App() {
   const [sesion, autenticar] = useState<Sesion>();
@@ -82,6 +83,7 @@ export function App() {
             lote={lote} alCambiar={() => { elegirLote(undefined); actualizarCatalogo(n => n + 1); }} />
         </>}
       </ProveedorSesion>}
+      {contexto && <Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil} sesion={contexto} />}
     </main>
   </div>;
 }

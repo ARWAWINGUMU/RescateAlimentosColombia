@@ -275,6 +275,30 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Evidencia:** `specs/004-compliance-traceability/evidencias/2026-12-13-humo-rag-agente.md` §6.
 - **Lección / límite de la IA:** las 30 pruebas del agente pasaban porque el doble del SDK no valida el plazo. Un límite que el proveedor rechaza solo aparece contra el servicio real, y el *fallback* lo ocultaba. Las pruebas con dobles no sustituyen una ejecución real por cada adaptador.
 
+### RH-CUM-16 — La vista de CUM dejaba montada la de Reservas al cambiar de organización
+
+- **Fecha / autor:** 2026-12-14 · David
+- **Herramienta y modelo:** Claude Code (Claude Fable 5.2)
+- **Qué se pidió:** las vistas web de CUM (expediente de auditoría y prevalidación) sobre la SPA compartida, montadas en `App.tsx` sin alterar las vistas de IAM y Reservas.
+- **Qué generó mal:** montó `<Cumplimiento>` como hermano de `<ProveedorSesion>` con la misma `key` (`organizacion:perfil`). Con dos hijos de igual clave, React no desmontó el proveedor al pulsar «Cambiar organización»: la vista de Reservas de la organización anterior seguía en pantalla después de limpiar el contexto.
+- **Categoría:** `integracion`
+- **Cómo se detectó:** dos pruebas que ya existían y no son de CUM (`App.test.tsx` y `App.reservas.test.tsx`) fallaron en la aserción que exige que las vistas protegidas desaparezcan al cambiar de organización. Las pruebas nuevas del componente pasaban todas, porque lo montan aislado. El aviso de React sobre claves duplicadas dio la causa.
+- **Corrección:** la clave de `<Cumplimiento>` lleva un prefijo propio (`cum:`). Las 29 pruebas de la web pasan y `npm run build` no reporta errores de tipos.
+- **Evidencia:** `web/src/App.tsx`, `web/src/App.test.tsx`, PL-CUM-14.
+- **Lección / límite de la IA:** copió la clave del componente vecino sin considerar que comparten padre. El defecto no era de CUM sino de una garantía de IAM (desmontar al cambiar de contexto), y solo lo cubría la suite de otro contexto: hay que correr todas las pruebas de la web, no solo las del módulo que se toca.
+
+### RH-CUM-17 — La foto de la etiqueta se leía de una forma que las pruebas no podían verificar
+
+- **Fecha / autor:** 2026-12-14 · David
+- **Herramienta y modelo:** Claude Code (Claude Fable 5.2)
+- **Qué se pidió:** adjuntar la foto de la etiqueta a la prevalidación y rechazar en el navegador los tipos que la API no admite.
+- **Qué generó mal:** leyó el archivo con `new FormData(form).get("imagen")`. En jsdom ese valor llega como un archivo vacío (`size` 0, tipo `application/octet-stream`), así que la validación de tipo y el envío de la imagen quedaban sin ejercitar: el código trataba la foto como ausente y la prueba no podía distinguir «sin foto» de «foto ignorada».
+- **Categoría:** `prueba-enganosa`
+- **Cómo se detectó:** la prueba del tipo no admitido falló porque nunca aparecía el mensaje de error. Una sonda mínima mostró qué entrega jsdom para un `input` de archivo dentro de un `FormData`.
+- **Corrección:** el archivo se lee de `input.files[0]`, que se comporta igual en el navegador y en jsdom. Se agregó una prueba que comprueba el cuerpo enviado (`mime` y `base64` del contenido) además de la del rechazo.
+- **Evidencia:** `web/src/cumplimiento/Prevalidacion.tsx`, `web/src/cumplimiento/Cumplimiento.test.tsx`.
+- **Lección / límite de la IA:** un camino que el entorno de pruebas no reproduce queda sin cobertura aunque exista una prueba con su nombre. Se prefirió el API que ambos entornos implementan igual a simular el comportamiento del navegador.
+
 ### RH-DON-01 — Rama creada con seguimiento a la rama de otro integrante
 
 - **Fecha / autor:** 2026-12-06 · Kelly
