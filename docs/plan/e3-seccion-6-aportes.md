@@ -5,12 +5,19 @@ documento de 3 páginas. No editar la sección de otro sin que lo pida.
 
 ## Aporte de Kelly (DON)
 
-**Limitaciones:**
+**Balance.** En DON pasamos de especificar reglas de lotes y reservas parciales en E1, a
+implementarlas con prevalidación consultiva e inventario trazable en E2, a medirlas y
+atacarlas en E3: Golden Dataset de 5 tareas, vector de seguridad V2 y la Skill
+`test-quality-judge` (adoptada también por IAM). La integración con IAM obligó a precisar
+que administrar y representar una organización son roles que no puede ejercer la misma
+cuenta de prueba, ni siquiera para probar un contexto ajeno de punta a punta.
+
+**Limitaciones.**
 - El kappa de Cohen quedó indefinido en la calibración oficial de las 5 tareas de DON
   (6/6 y 5/6 de acuerdo según el criterio, sin variación de categoría suficiente para la
-  fórmula). Se resolvió agregando una sonda de calibración deliberadamente engañosa
-  (`SONDA-DON-01`, fuera del dataset oficial) para generar un caso de rechazo real y poder
-  calcular kappa=1,0 sobre 6 puntos — ver `docs/specs/donations-inventory/evidencia-e3.md`.
+  fórmula). Se resolvió agregando una sonda de calibración deliberadamente engañosa, fuera
+  del dataset oficial, para generar un caso de rechazo real y poder calcular kappa=1,0
+  sobre 6 puntos.
 - El pipeline de generación (`evals/pipeline.py --generar`) depende de Codex CLI, no
   disponible en este entorno; Kelly generó las 5 soluciones de referencia actuando ella
   misma como agente generador, con verificación manual replicando los controles oficiales
@@ -19,11 +26,11 @@ documento de 3 páginas. No editar la sección de otro sin que lo pida.
   con parámetros ligados correctamente) se refactorizaron a literales estáticos; sin
   cambio de comportamiento, verificado contra PostgreSQL real.
 
-**Lecciones:**
+**Lecciones.**
 - La rúbrica original del juez LLM tenía un sesgo de indulgencia hacia la legibilidad de
   pruebas superficialmente bien escritas mnemónicamente, pero que no verificaban el caso
-  borde real (ver propuesta de mejora a la rúbrica en `evidencia-e3.md`); un juez LLM solo
-  detecta "reward hacking" obvio si la rúbrica lo pide explícitamente con ejemplos.
+  borde real; un juez LLM solo detecta "reward hacking" obvio si la rúbrica lo pide
+  explícitamente con ejemplos.
 - La regla de conflicto de interés de IAM (quien aprueba una organización no puede ser
   quien la solicitó ni tener membresía en ella, y el bootstrap de "primer administrador"
   solo puede ejecutarse una vez por base de datos) obligó a usar cuentas de prueba
@@ -60,11 +67,6 @@ huella debe poder reproducirse con el mismo algoritmo del equipo. Trabajar en
 commits pequeños y revisión cruzada permitió corregir estos puntos sin borrar
 los resultados anteriores ni presentar como nuevos controles que ya existían.
 
-Evidencia: [calificación y calibración IAM](../../evals/reports/validacion-iam.md),
-[sensibilidad adicional](../../evals/reports/sensibilidad-semantica-iam/README.md),
-[modelo de amenazas](../security/modelo-amenazas.md) y
-[acuerdo IAM–RES](../specs/identity-access/acuerdo-suspension-res-e3.md).
-
 ## Aporte de Jose (RES)
 
 **Balance.** Entre E1 y E3 pasamos de definir las reglas de Reservas a comprobarlas con pruebas de integración y de carga. Con IAM acordamos que una recogida autorizada antes de la suspensión puede finalizar. La distinción clave fue precisar en qué momento se verifica la autorización.
@@ -76,8 +78,6 @@ Evidencia: [calificación y calibración IAM](../../evals/reports/validacion-iam
 **Lecciones.**
 - Las pruebas detectaron 13 de 14 cambios deliberados. En T-RES-06, dos cantidades equivalentes seguían generando la misma huella, aunque esta había cambiado frente a la versión anterior. Para comprobar compatibilidad conviene conservar una solicitud histórica y su huella esperada.
 - Para verificar la devolución de inventario hay que comprobar el saldo exacto tras cancelar y repetir la operación para descartar una segunda devolución.
-
-[Evidencia y condiciones de las pruebas](e3-seccion-3-borrador.md)
 
 ## Aporte de David (CUM)
 
@@ -117,8 +117,35 @@ IAM necesitó una revisión humana para quedar bien.
 - Atacar el sistema levantado encontró lo que la cobertura no mostraba, y la revisión
   cruzada encontró lo que mi propia sesión con la IA no veía.
 
-Evidencia: [medición de NFR-CUM-03](../../evals/reports/nfr-cum-03/),
-[vector V4](../security/vector-cum.md),
-[revisión humana de las referencias](../../evals/reports/referencia-cum/juez-humano.json),
-[registro de revisión humana](../../skills/revision-humana.md) (RH-CUM-07 a RH-CUM-23) y
-[sección 5](e3-seccion-5-construccion-ia.md).
+## Síntesis del equipo
+
+**Dónde la IA dio velocidad.** El patrón se repite en los cuatro contextos: la generación
+fue rápida y confiable cuando había un contrato escrito contra el cual trabajar —
+especificaciones con identificadores, contratos OpenAPI, tipos generados para la web,
+escenarios Gherkin concretos. Fue más lenta de lo que parecía, y exigió más revisión
+humana, en todo lo que cruzaba la frontera de un contexto hacia otro: el acuerdo IAM–RES
+sobre recogidas ya autorizadas, la reconciliación de unidades entre DON y CUM, o la
+separación de roles de IAM al probar la UI de DON.
+
+**Dónde dejó deuda o riesgo.** El kappa de Cohen quedó indefinido en los cuatro
+contextos: con muestras pequeñas y sin rechazos reales, el acuerdo humano–juez no se
+puede medir con esa métrica, y hubo que fabricar sondas deliberadamente engañosas para
+obtener al menos un caso de rechazo verificable. El juez LLM mostró un sesgo de
+indulgencia sistemático: aprobó casi todo con nota alta incluso cuando la revisión humana
+y las mutaciones detectaban pruebas que no ejercitaban el comportamiento real (fallos
+ocultos por `ImportError`, dobles del SDK, o aserciones que no distinguían un caso de
+otro). Quedan además riesgos declarados y no resueltos: el corpus del módulo de IA mezcla
+citas literales con resúmenes, la cadena de auditoría no resiste que quien controle la
+base de datos la reescriba completa, y la interfaz de IAM conserva pasos con
+identificadores manuales que funcionan pero no son sencillos para quien no conoce el
+sistema.
+
+**Prácticas recomendadas.** Revisar por qué pasa o falla una prueba, no solo si queda en
+verde. Ejecutar cada adaptador y cada flujo contra el sistema real levantado al menos una
+vez, porque los dobles heredan los supuestos de quien los generó. Usar mutantes
+semánticos como control de calidad de las pruebas en vez de confiar en la cobertura o en
+el veredicto del juez por sí solos. Mantener la revisión cruzada entre dueños de
+contexto antes de fusionar, porque repetidamente fue quien no escribió el código ni la
+prueba quien encontró el defecto. Y registrar cada corrección en el registro de revisión
+humana del equipo en lugar de corregir en silencio, porque la IA no recuerda lo que el
+equipo ya decidió y puede volver a presentar un hallazgo ya cerrado como si fuera nuevo.
