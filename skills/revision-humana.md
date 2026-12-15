@@ -329,7 +329,7 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Herramienta y modelo:** Claude Code (Claude Fable 5.2)
 - **Qué se pidió:** revisar la propuesta de Kelly de prevalidar un lote desde el formulario de publicar, y luego corregir la diferencia de unidades entre DON y CUM.
 - **Qué generó mal:** presentó la diferencia de unidades como un hallazgo nuevo, sin consultar el Golden Dataset, donde ya era la tarea T-CUM-01 con su solución de referencia. Abrió el PR #46 con una corrección distinta y parcial (solo agregaba `litro` y dejaba `g`, `l`, `ml` y las demás, que la tarea define como la otra mitad del defecto) y escribió una primera versión de RH-CUM-19 que situaba la detección en esa sesión.
-- **Categoría:** `otro` (contexto perdido entre sesiones)
+- **Categoría:** `perdida-contexto`
 - **Cómo se detectó:** un día después de escribir la tarea, al preparar el juez Gemini para las referencias de CUM, se leyó `evals/dataset/tareas-cum.jsonl` y T-CUM-01 describía el mismo defecto con otra corrección. El PR #46 aún no estaba fusionado.
 - **Corrección:** el PR #46 se rehízo con la solución de referencia y RH-CUM-19 se reescribió con el origen real. La primera versión queda en el historial del PR (`fdef4c1`).
 - **Evidencia:** PR #46 (commits `fdef4c1` y el siguiente), `evals/dataset/tareas-cum.jsonl`.
