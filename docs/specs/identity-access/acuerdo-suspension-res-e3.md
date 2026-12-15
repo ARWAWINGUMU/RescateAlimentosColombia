@@ -18,10 +18,15 @@ El corte es la autorización de la operación, no la creación de la reserva ni 
 inicio de sesión. Esta precisión sustituye el pendiente de continuidad con RES
 del modelo histórico de E1/E2; no define la política de retiro de lotes en DON.
 
-Jose reportó validación con PostgreSQL, integridad del inventario y trazabilidad
-en el PR #36. Esta nota registra el acuerdo y la procedencia de esa evidencia;
-no atribuye una nueva ejecución local a Yeiner. La revisión del PR #36 está
-aprobada al consultar GitHub durante esta actualización; su integración se
-coordina con el equipo.
+La aceptación escrita de Jose está en [su balance E3](../../plan/e3-seccion-6-res.md):
+«Con IAM acordamos que una recogida autorizada antes de la suspensión puede finalizar».
+El PR #36 no se usa como prueba de aceptación: su descripción aún la listaba pendiente.
 
-Referencia: https://github.com/kellysolanomt/RescateAlimentosColombia/pull/36
+La evidencia técnica está separada del acuerdo:
+[diagnostico_res.py::test_solape](../../../tests/reservations_logistics/diagnostico_res.py)
+usa barreras después de autorizar, suspende antes de continuar la escritura y
+comprueba recogida 200, nuevas operaciones 403, recepción cerrada, saldo exacto
+y expediente íntegro. Ejecución y alcance reportados por Jose en
+[bitácora RES](../reservations-logistics/prompt-logbook.md), entrada del ensayo
+de solapamiento, y [vector V3](../../security/vector-res.md).
+No se atribuye una nueva corrida PostgreSQL a Yeiner ni serialización global.
