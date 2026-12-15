@@ -10,7 +10,7 @@ Proyecto final de *Fundamentos de Ingeniería de Software asistida por IA*, Univ
 
 - **Entrega 1** (30-nov): especificación (DDD, SDD, BDD, RTM, bitácora de prompts y Skills). Tag `v0.1.0`.
 - **Entrega 2:** arquitectura y prototipo funcional, publicados en `entregable-2` y `v0.2.0`.
-- **Entrega 3** (en curso): verificación, seguridad, evals y SPA compartida. Plan en [plan E3](docs/plan/plan-entrega-3.md).
+- **Entrega 3:** verificación, seguridad, evals, módulo de IA de CUM (RAG, agente y MCP) y SPA compartida, publicados en `entregable-3` y `v1.0.0`. Plan en [plan E3](docs/plan/plan-entrega-3.md).
 
 ## Levantar el proyecto desde cero
 
@@ -43,6 +43,8 @@ Con PostgreSQL (pruebas `@pytest.mark.integracion`):
 docker compose up -d db
 DATABASE_URL=postgresql+psycopg://rescate:rescate@localhost:5432/rescate uv run pytest
 ```
+
+Las pruebas de integración vacían tablas de la base a la que apuntan (por ejemplo, las de auditoría de CUM). Usar una base de ensayo, no una con datos que se quieran conservar ni la de una demostración en curso.
 
 Pruebas de seguridad (negativas, contra la API en ejecución con `AUTENTICACION=iam`). Sin `RESCATE_API_URL` se omiten. Usar un proyecto Compose aislado y con volumen nuevo, nunca una base con datos reales; el detalle y el vector de cada contexto están en [tests/security/README.md](tests/security/README.md) y `docs/security/`:
 
