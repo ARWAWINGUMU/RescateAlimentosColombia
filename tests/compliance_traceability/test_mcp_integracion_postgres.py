@@ -44,8 +44,9 @@ def sembrado(cfg, url_bd):
     cfg.database_url = url_bd
     motor = crear_motor(cfg)
     aplicar(motor)
+    limpiar = text("TRUNCATE cum.registro_auditoria, cum.prevalidacion RESTART IDENTITY")
     with motor.begin() as c:
-        c.execute(text("TRUNCATE cum.registro_auditoria, cum.prevalidacion RESTART IDENTITY"))
+        c.execute(limpiar)
     deps = construir(cfg, motor)
     create_app(cfg, deps)
     lote = f"lote-{uuid4()}"
@@ -58,8 +59,14 @@ def sembrado(cfg, url_bd):
         ),
         lote,
     )
-    yield url_bd, motor, lote, prevalidacion.id
-    motor.dispose()
+    try:
+        yield url_bd, motor, lote, prevalidacion.id
+    finally:
+        # La prueba altera un registro (ESC-CUM-04): se limpia para no dejar la cadena rota
+        # a una API que use después la misma base.
+        with motor.begin() as c:
+            c.execute(limpiar)
+        motor.dispose()
 
 
 def test_el_servidor_mcp_lee_el_expediente_y_la_prevalidacion_de_postgres(sembrado):

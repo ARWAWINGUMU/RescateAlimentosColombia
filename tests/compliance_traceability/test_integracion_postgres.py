@@ -28,12 +28,19 @@ def entorno(cfg, url_bd):
     cfg.database_url = url_bd
     motor = crear_motor(cfg)
     aplicar(motor)
+    limpiar = text("TRUNCATE cum.registro_auditoria, cum.prevalidacion RESTART IDENTITY")
     with motor.begin() as c:
-        c.execute(text("TRUNCATE cum.registro_auditoria, cum.prevalidacion RESTART IDENTITY"))
+        c.execute(limpiar)
     deps = construir(cfg, motor)
-    with TestClient(create_app(cfg, deps)) as cliente:
-        yield cliente, deps, motor
-    motor.dispose()
+    try:
+        with TestClient(create_app(cfg, deps)) as cliente:
+            yield cliente, deps, motor
+    finally:
+        # ESC-CUM-04 altera un registro: sin esta limpieza, una API que use después la
+        # misma base reportaría como no íntegro cualquier expediente.
+        with motor.begin() as c:
+            c.execute(limpiar)
+        motor.dispose()
 
 
 def reserva_creada(lote: str) -> EventoDominio:
