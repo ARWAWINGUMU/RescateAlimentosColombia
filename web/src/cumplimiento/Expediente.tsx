@@ -1,26 +1,43 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { consultarExpediente, fechaColombia, PATRON_ID, type Expediente as Datos, type SesionCum } from "./api";
 
-/** Auditoría: historial encadenado de una donación, lote o reserva (RF-CUM-01 y RF-CUM-02). */
-export function Expediente({ sesion }: { sesion: SesionCum }) {
+/**
+ * Auditoría: historial encadenado de una donación, lote o reserva (RF-CUM-01 y RF-CUM-02).
+ * `identificador` permite abrirlo desde otra vista (p. ej. la tarjeta de un lote) sin copiar el id.
+ */
+export function Expediente({ sesion, identificador }: { sesion: SesionCum; identificador?: string }) {
   const [expediente, mostrar] = useState<Datos>();
   const [error, fallar] = useState("");
   const [ocupado, bloquear] = useState(false);
 
-  async function consultar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    if (ocupado) return;
-    const identificador = String(new FormData(evento.currentTarget).get("identificador") ?? "").trim();
+  async function buscar(id: string, vigente: () => boolean = () => true) {
     bloquear(true);
     fallar("");
     mostrar(undefined);
     try {
-      mostrar(await consultarExpediente(sesion, identificador));
+      const obtenido = await consultarExpediente(sesion, id);
+      if (vigente()) mostrar(obtenido);
     } catch (e) {
-      fallar((e as Error).message);
+      if (vigente()) fallar((e as Error).message);
     } finally {
-      bloquear(false);
+      if (vigente()) bloquear(false);
     }
+  }
+
+  useEffect(() => {
+    if (!identificador) return;
+    let vigente = true;
+    void buscar(identificador, () => vigente);
+    return () => {
+      vigente = false;
+    };
+    // Solo se vuelve a consultar cuando cambia el identificador recibido o la sesión.
+  }, [identificador, sesion.token, sesion.organizacion]);
+
+  function consultar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (ocupado) return;
+    void buscar(String(new FormData(evento.currentTarget).get("identificador") ?? "").trim());
   }
 
   return (
@@ -31,10 +48,17 @@ export function Expediente({ sesion }: { sesion: SesionCum }) {
           ? "Consulta el historial completo de una donación, lote o reserva."
           : "Consulta el historial de una donación, lote o reserva en la que participa tu organización."}
       </p>
-      <form onSubmit={consultar}>
+      <form onSubmit={consultar} className="cum-consulta" key={identificador ?? ""}>
         <label>
           Identificador de donación, lote o reserva
-          <input name="identificador" required maxLength={128} pattern={PATRON_ID} autoComplete="off" />
+          <input
+            name="identificador"
+            required
+            maxLength={128}
+            pattern={PATRON_ID}
+            autoComplete="off"
+            defaultValue={identificador}
+          />
         </label>
         <button disabled={ocupado}>{ocupado ? "Consultando…" : "Consultar expediente"}</button>
       </form>
