@@ -158,3 +158,20 @@ it("si la foto no se puede leer, lo informa y no llama a la API", async () => {
   expect((await screen.findByRole("alert")).textContent).toBe("No se pudo leer la imagen.");
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("abre el expediente del identificador recibido sin que el usuario lo escriba", async () => {
+  const { fetch } = red(() => Response.json(expediente(true)));
+  render(<Cumplimiento sesion={administrador} expediente="don-1" />);
+  await screen.findByText(/#1 · DonacionPublicada/);
+  expect(fetch.mock.calls[0][0]).toBe("/api/auditoria/expedientes/don-1");
+  expect((screen.getByLabelText("Identificador de donación, lote o reserva") as HTMLInputElement).value).toBe("don-1");
+});
+
+it("prellena la prevalidación con el lote recibido", () => {
+  red(() => Response.json(prevalidacion, { status: 201 }));
+  render(<Cumplimiento sesion={donante} lote={{ loteId: "lote-9", categoria: "CAT-02", descripcion: "Leche", cantidad: "12", unidad: "l", fechaLimite: "2026-12-24" }} />);
+  expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("CAT-02");
+  expect((screen.getByLabelText("Descripción del alimento") as HTMLTextAreaElement).value).toBe("Leche");
+  expect((screen.getByLabelText("Cantidad") as HTMLInputElement).value).toBe("12");
+  expect((screen.getByLabelText("Identificador del lote (opcional)") as HTMLInputElement).value).toBe("lote-9");
+});
