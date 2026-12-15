@@ -299,6 +299,18 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Evidencia:** `web/src/cumplimiento/Prevalidacion.tsx`, `web/src/cumplimiento/Cumplimiento.test.tsx`.
 - **Lección / límite de la IA:** un camino que el entorno de pruebas no reproduce queda sin cobertura aunque exista una prueba con su nombre. Se prefirió el API que ambos entornos implementan igual a simular el comportamiento del navegador.
 
+### RH-CUM-18 — Un fallo al leer la foto de la etiqueta quedaba sin mensaje
+
+- **Fecha / autor:** 2026-12-14 · David (lo detectó Yeiner en la revisión del PR #41)
+- **Herramienta y modelo:** Claude Code (Claude Fable 5.2)
+- **Qué se pidió:** la vista de prevalidación con foto opcional de la etiqueta y mensajes de error visibles para cada fallo.
+- **Qué generó mal:** en `solicitar`, la conversión de la foto a base64 (`await aBase64(archivo)`) quedó fuera del `try` que captura los errores de la operación. Si `FileReader` fallaba, la promesa rechazada no se capturaba: el formulario no mostraba nada y el usuario no sabía por qué no había resultado.
+- **Categoría:** `otro` (manejo de errores)
+- **Cómo se detectó:** revisión humana cruzada. Las pruebas cubrían el tipo no admitido y el envío correcto, pero ninguna hacía fallar la lectura del archivo.
+- **Corrección:** el rechazo se captura y se muestra «No se pudo leer la imagen.» sin llamar a la API. Prueba nueva con un `FileReader` que falla; se comprobó que falla sin el arreglo y pasa con él.
+- **Evidencia:** `web/src/cumplimiento/Prevalidacion.tsx`, `web/src/cumplimiento/Cumplimiento.test.tsx`.
+- **Lección / límite de la IA:** escribió el camino de error de la red y olvidó el del paso anterior, que también es asíncrono. Las pruebas que ella misma generó seguían el mismo sesgo; el hueco lo vio un revisor que leyó el flujo completo.
+
 ### RH-DON-01 — Rama creada con seguimiento a la rama de otro integrante
 
 - **Fecha / autor:** 2026-12-06 · Kelly
