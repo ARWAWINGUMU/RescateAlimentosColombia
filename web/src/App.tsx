@@ -94,7 +94,9 @@ export function App() {
             alSeleccionarLote={contexto.perfil === "RECEPTORA" ? elegirLote : undefined} revisionCatalogo={revisionCatalogo} />
           <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
             aviso={contexto.perfil === "RECEPTORA" ? avisoRecepcion : undefined}
-            alVerExpediente={id => abrirExpediente(prev => ({ id, visita: (prev?.visita ?? 0) + 1 }))}
+            alVerExpediente={contexto.perfil === "RECEPTORA"
+              ? id => abrirExpediente(prev => ({ id, visita: (prev?.visita ?? 0) + 1 }))
+              : undefined}
             lote={lote} alCambiar={() => { elegirLote(undefined); actualizarCatalogo(n => n + 1); }} />
         </>}
       </ProveedorSesion>}

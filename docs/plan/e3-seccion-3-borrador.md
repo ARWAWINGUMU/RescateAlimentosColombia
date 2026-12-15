@@ -110,7 +110,7 @@ En el ensayo independiente de solape con PostgreSQL, una recogida autorizada ant
 
 La [prueba HTTP](../../tests/security/test_res_listado.py) publicó un lote de diez unidades con IAM y PostgreSQL a través de nginx. Tras reservar tres, repitió la recogida y la confirmación con la misma clave por operación. Quedaron siete disponibles, cero comprometidas y tres entregadas. El expediente íntegro mostró una creación, una recogida y una confirmación.
 
-Las [pruebas React](../../web/src/reservas/Reservas.test.tsx) simulan HTTP y el aviso de aceptación. Verifican el bloqueo sin aviso, la aceptación obligatoria, la justificación de faltantes y el reintento tras 503. El recorrido HTTP utiliza la versión v1. En la rama de sustentación se conectó el [aviso v1](../../web/src/reservas/aviso.ts) a la aplicación. La prueba del flujo web utiliza HTTP simulado.
+Las [pruebas React](../../web/src/reservas/Reservas.test.tsx) simulan HTTP y el aviso de aceptación. Verifican el bloqueo sin aviso, la aceptación obligatoria, la justificación de faltantes y el reintento tras 503. El recorrido HTTP utiliza la versión v1. Falta proporcionar a la interfaz el texto aprobado del aviso para demostrar la confirmación en navegador.
 
 ## Reproducción del corte temporal
 
