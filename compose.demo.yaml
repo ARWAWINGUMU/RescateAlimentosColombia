@@ -1,0 +1,13 @@
+services:
+  db:
+    ports: !reset []
+  api:
+    ports: !reset []
+    environment:
+      AUTENTICACION: iam
+      ENTORNO: local
+      GEMINI_API_KEY: ""
+      CUM_AGENTE: "false"
+  web:
+    ports: !override
+      - "127.0.0.1:${WEB_PUERTO:-18085}:8080"
