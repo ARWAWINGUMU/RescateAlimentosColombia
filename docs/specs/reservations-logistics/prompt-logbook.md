@@ -169,3 +169,7 @@ Pasaron el build y 36 pruebas web. En Chromium con HTTP simulado, la confirmaci�
 ### Sustentación · Revisión de David en el PR #55
 
 15 de diciembre. Tras la revisión, Codex redujo la propuesta v1 previa a la integración al alcance de RN-12, retiró del cambio las dos ediciones de docs/plan y documentó el límite del registro por versión. El acceso al expediente desde RES solo se entrega al perfil de receptora para preservar el formulario de prevalidación de la donante. Se mantuvo la gestión actual del foco en App hasta coordinar con CUM. El build y las 37 pruebas de la web, incluida la demo, pasaron.
+
+### Sustentación · Semilla local
+
+15 de diciembre de 2026. José solicitó preparar la semilla de datos para la demostración. Codex usó el bootstrap oficial y peticiones a la API real a través de nginx, con un proyecto Compose separado por escenario. La consulta de organizaciones pendientes como solicitante devolvió 404 y se corrigió usando la sesión administradora. La lectura inmediata de un expediente devolvió 403 antes del procesamiento del outbox. Se añadió una espera acotada. Se probó el arranque desde cero y la repetición sobre una base ya poblada. Se verificaron dos organizaciones, tres lotes con saldos 20, 13 y 10, dos reservas y dos expedientes íntegros con dos y tres registros. Los escenarios de prueba adicionales se detuvieron sin borrar volúmenes. El comando de scripts/SEMILLA.md dejó la web respondiendo 200.

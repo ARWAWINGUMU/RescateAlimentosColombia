@@ -1,8 +1,8 @@
 # Anexo histórico anterior a T-RES-06. Estrategia de pruebas y pipeline de evals del desarrollo
 
-## Resultado del corte 99bf4e4
+## Resultado del primer corte de RES
 
-[GitHub Actions](https://github.com/kellysolanomt/RescateAlimentosColombia/actions/runs/49103476135) registró 410 pruebas sin integración, 43 con PostgreSQL y cuatro de calibración. La cobertura fue 1.404/1.460 (96,16 %), con 94,87 % en RES. La [matriz RES](../specs/reservations-logistics/evidencia-e3.md) distingue los 19 escenarios y sus límites. La [repetición del piloto](../../evals/reports/piloto-res/resultado.json) en 41,734 s completó las cinco comparaciones de cobertura sin regresión.
+GitHub Actions registró 410 pruebas sin integración, 43 con PostgreSQL y cuatro de calibración. La cobertura fue 1.404/1.460 (96,16 %), con 94,87 % en RES. La matriz de evidencia de RES distingue los 19 escenarios y sus límites. La repetición del piloto, en 41,734 s, completó las cinco comparaciones de cobertura sin regresión.
 
 ## Línea base de pruebas
 
@@ -22,13 +22,13 @@ El Golden Dataset se organiza en cinco tareas por contexto. Cada tarea especific
 
 El grader determinista comprueba la compilación, Ruff, las dependencias entre capas, los esquemas OpenAPI, su concordancia con el OpenAPI generado por FastAPI y la suite de pruebas. En una evaluación individual se comprueba también el alcance del cambio y se ejecutan las pruebas de aceptación. La ejecución general en GitHub Actions aprobó para el PR #32. Codex generó localmente los cinco artefactos de RES y se calificaron en copias independientes. Cada copia alcanzó 407 pruebas aprobadas y pasó su prueba de aceptación. Con la [repetición del piloto](../../evals/reports/piloto-res/) las cinco tareas cuentan con comparación de cobertura, ningún contexto bajó frente a la línea base.
 
-| Indicador de evals | Resultado verificado al corte |
+| Indicador de evals | Resultado verificado al cierre |
 | --- | --- |
 | Tareas de RES redactadas | 5/5 |
 | Artefactos de RES aprobados por el grader determinista | 5 de 5. `T-RES-01` se ejecutó como piloto sin comparación individual de cobertura |
-| Aprobación conjunta, grader determinista y Gemini | Pendiente de corrida del juez |
-| Calibración entre el equipo y Gemini | Pendiente de puntuaciones emparejadas. Registrar el tamaño de la muestra, el acuerdo y kappa de Cohen |
-| Cobertura final del candidato a entrega | Pendiente de repetir sobre el commit de cierre |
+| Aprobación conjunta, grader determinista y Gemini | 6/6 tareas de RES (incluida la sexta, de normalización decimal), con Gemini 3.5 Flash Lite |
+| Calibración entre el equipo y Gemini | Seis pares evaluados: acuerdo 6/6 en legibilidad y en casos de borde (kappa indefinido, sin rechazos), 4/6 en pruebas no engañosas (kappa = 0) y 6/6 en el veredicto (kappa indefinido) |
+| Cobertura final del candidato a entrega | Repetida sobre el commit de cierre de `develop`: 1.551/1.615 líneas (96,04 %), grader determinista aprobado, 573 pruebas sin integración |
 
 ### Calibración y contratos
 
@@ -44,10 +44,10 @@ El 12 de diciembre de 2026, en `43899c6`, pasaron **42 pruebas de integración e
 
 En una [prueba adicional](../../tests/reservations_logistics/diagnostico_res.py) basada en el recorrido PostgreSQL de IAM, se detuvo la primera recogida justo después de autorizarla y antes de abrir la transacción de escritura. IAM confirmó la suspensión (201). Al continuar, la recogida obtuvo 200. Una segunda recogida y una reserva nueva recibieron 403. La primera recepción cerró con 200. De diez unidades quedaron seis disponibles, dos comprometidas y dos entregadas. El expediente conservó la integridad y los eventos de recogida y recepción.
 
-El [contrato](../architecture/contratos-frontera.md) y RF-IAM-03 distinguen una evaluación posterior de una operación ya autorizada. Esta intercalación prueba que una recogida autorizada puede completarse tras la suspensión. No demuestra exclusión mutua. Pendiente acordar con Yeiner si se necesita una garantía más fuerte.
+El contrato de fronteras y RF-IAM-03 distinguen una evaluación posterior de una operación ya autorizada. Esta intercalación prueba que una recogida autorizada puede completarse tras la suspensión, pero no demuestra exclusión mutua global entre ambas operaciones. Queda como riesgo residual declarado: evaluar con IAM si se necesita una garantía más fuerte que la ya acordada.
 
 <!-- inicio nfr12 -->
-## Series HTTP de rendimiento · corte 43899c6
+## Series HTTP de rendimiento iniciales
 
 Docker Desktop 29.10.1, Intel i9-10900K, motor Linux con 20 CPU lógicas y 15,55 GiB. FastAPI y PostgreSQL 16.15 con límites individuales de 2 vCPU y 2 GiB. k6 0.57.0 externo a ambas cuotas en red Compose. Sin otros proyectos activos durante el ensayo. Cada fila completada usa 60 s de calentamiento excluidos y 600 s a tasa constante. P95 y P99 por rango más próximo sobre respuestas recibidas, en ms. El porcentaje incluye ausencias y llegadas omitidas. IAM exige además respuesta en 2 s.
 
@@ -69,7 +69,7 @@ Solo se muestran series terminadas. Habilitación y eventos usan adaptadores de 
 
 En sesión, k6 inició 1.201 solicitudes frente a 1.200 previstas. Todas devolvieron 201 con token en menos de 2 s. Al limitar el análisis a las primeras 1.200, P95 y P99 permanecen en 66 y 119 ms. Se cumplen los límites de latencia y éxito con una solicitud adicional en la ejecución.
 
-## Repetición del 13 de diciembre sobre 4dd8a24
+## Repetición de las series de rendimiento
 
 [Resultados](../../evals/reports/rep13/) verificados contra las muestras de k6. Compose rep13 con datos sintéticos, API y PostgreSQL con 2 vCPU y 2 GiB cada uno, 60 s previos y 600 s medidos por serie. Se detuvieron 27 contenedores de otros proyectos. Otra BD local permaneció encendida. Estas filas sustituyen las dos series provisionales.
 

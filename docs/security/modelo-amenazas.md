@@ -1,7 +1,9 @@
 # Modelo de amenazas consolidado — E3
 
-Responsable de consolidación: Yeiner. Corte: develop con PR #39, #41, #42 y #43
-integrados. No reemplaza los ensayos por contexto ni suma corridas distintas
+Responsable de consolidación: Yeiner. Evidencia consolidada con los PR #39, #41,
+#42 y #43 integrados; se verificó que ningún PR posterior, hasta el commit de
+cierre de `develop`, modificó `docs/security/` ni `tests/security/`, así que
+sigue vigente. No reemplaza los ensayos por contexto ni suma corridas distintas
 como si fueran una sola medición.
 
 ## 1. Activos, actores y límites de confianza

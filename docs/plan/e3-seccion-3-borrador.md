@@ -91,9 +91,24 @@ El [corte temporal](../../evals/reports/corte-temporal-14.json) combina la rama 
 | RES | 6 | 6/6 corridas | 6/6 corridas |
 | IAM | 5 | 5/5 referencias | 5/5 referencias en el seguimiento 71e6dba |
 | DON | 5 | 5/5 referencias | 5/5 referencias |
-| CUM | 5 | 5/5 referencias | Pendiente |
+| CUM | 5 | 5/5 referencias | 5/5 referencias (PR #49, posterior al corte) |
 
 El acuerdo de RES no se extrapola al equipo. DON documenta su revisión humana en su propia evidencia. El consolidador solo agrega notas estructuradas con huellas verificables. El corte definitivo depende de la integración de ramas.
+
+### Corte de cierre del 15 de diciembre · develop 8d3329d
+
+Con los PR #32 a #52 fusionados se regeneraron los dos cortes con `python -m evals.consolidar`: el de [corridas del agente](../../evals/reports/consolidado-e3.json) y el de [soluciones de referencia](../../evals/reports/consolidado-e3-referencias.json) (`--referencias`). Reconocen las 21 tareas y no se suman entre sí.
+
+| Corte | Contexto | Tareas | Determinista | Gemini | Humano | Conjunta |
+|---|---|---:|---:|---:|---:|---:|
+| Agente | RES | 6 | 6/6 | 6/6 | 6/6 | 6/6 |
+| Referencias | IAM | 5 | 5/5 | 5/5 | 3/5 | 5/5 |
+| Referencias | DON | 5 | 5/5 | 5/5 | 5/5, en su [evidencia](../specs/donations-inventory/evidencia-e3.md) | 5/5 |
+| Referencias | CUM | 5 | 5/5 | 5/5 | 5/5 | 5/5 |
+
+La aprobación conjunta exige grader determinista y Gemini. La revisión humana de DON no está en el formato del consolidador, que la muestra como pendiente. Calibración humano–Gemini sobre las diez referencias con notas estructuradas (IAM y CUM): acuerdo de veredicto 8/10 (κ = 0), legibilidad 6/10 (κ = 0), casos de borde 8/10 (κ = 0,41) y pruebas no engañosas 6/10 (κ = 0). Gemini aprobó todo; los dos rechazos son de la revisión humana de IAM. En CUM, David aplicó 42 mutaciones al código y las pruebas de referencia detectaron 39.
+
+Verificación del mismo commit con el sistema levantado desde cero en un proyecto Compose aislado: 573 pruebas sin integración y 87 omitidas; 48 de integración con PostgreSQL y 2 omitidas de IAM que requieren HTTP; 60 de seguridad por HTTP, 1 fallo esperado (SEG-CUM-08) y ninguna omitida, que incluyen esas dos; 13 de evals; 35 de la web con build. El grader determinista aprobó sus seis controles y la cobertura fue 1.551/1.615 (96,04 %), con los mismos valores por contexto de la tabla inicial. Las selecciones se solapan y no deben sumarse.
 
 Se verificó el listado de reservas activas por nginx, IAM y PostgreSQL con dos receptoras verificadas. La titular vio su reserva sin código y la segunda recibió lista vacía y total cero. Para reproducir, usar las variables de tests/security/README.md con RESCATE_API_URL apuntando a la URL web seguida de /api y ejecutar `python -m pytest tests/security/test_res_listado.py -m seguridad`. Las pruebas de React usan HTTP simulado y cubren filtro, cambio de organización, 401 y 403. No se midió rendimiento en este recorrido.
 
