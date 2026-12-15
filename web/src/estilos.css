@@ -53,3 +53,80 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid #bac6ba;bord
   :is(.res-panel, .don-panel) :is(form, nav) > label { width: 100%; }
   :is(.app, .portada) :is(input, select, textarea) { font-size: 16px; }
 }
+
+/* Fotos decorativas (ver assets/CREDITOS.md): franjas arriba y abajo en el acceso, columnas laterales en el resto. */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+#root { flex: 1; }
+body:has(.portada) #root { display: grid; align-content: center; }
+body:has(.portada)::after { order: 1; }
+body:has(.portada)::before, body:has(.portada)::after {
+  flex: none;
+  content: "";
+  display: block;
+  height: clamp(90px, 18vh, 190px);
+  background: center / cover no-repeat;
+}
+body:has(.portada)::before { background-image: url("./assets/frutas-verduras.webp"); }
+body:has(.portada)::after { background-image: url("./assets/citricos.webp"); }
+body:has(.portada) .portada { padding-block: 4vh; }
+body:has(.portada) .acceso { margin-top: 32px; }
+@media (min-width: 1500px) {
+  body:has(.app)::before, body:has(.app)::after {
+    content: "";
+    position: fixed;
+    inset-block: 0;
+    width: calc((100% - 1200px) / 2);
+    background: center / cover no-repeat;
+  }
+  body:has(.app)::before {
+    left: 0;
+    background-image: linear-gradient(to right, transparent 75%, #f5f6ef), url("./assets/hojas-verdes.webp");
+  }
+  body:has(.app)::after {
+    right: 0;
+    background-image: linear-gradient(to left, transparent 75%, #f5f6ef), url("./assets/puesto-mercado.webp");
+  }
+}
+
+/* Tipografía (fuentes servidas por la propia web) y logo junto a la marca. */
+:root { font-family: "DM Sans Variable", "DM Sans", system-ui, sans-serif; }
+h1, h2, h3, .marca {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-optical-sizing: auto;
+}
+h1 { font-weight: 800; letter-spacing: -1.5px; }
+h2, h3 { font-weight: 650; letter-spacing: -.3px; }
+.marca {
+  position: relative;
+  min-height: 46px;
+  padding-left: 58px;
+  font-size: 27px;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -.5px;
+}
+.marca::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 46px;
+  background: url("./assets/logo.svg") center / contain no-repeat;
+}
+.marca small { font-family: "DM Sans Variable", system-ui, sans-serif; font-weight: 700; margin-top: 4px; }
+.etiqueta { color: #63814b; }
+
+/* Pie común a todas las páginas (está en index.html, fuera de React). */
+.pie {
+  order: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #485e54;
+}
+.pie-bandera { border-radius: 3px; box-shadow: 0 0 0 1px #183e3426; }
