@@ -347,6 +347,30 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Evidencia:** `evals/consolidar.py`, `evals/reports/consolidado-e3.json`.
 - **Lección / límite de la IA:** un reporte versionado dice cómo estaba el repositorio cuando se generó. Para informar el estado, ejecutar el generador en lugar de leer su última salida guardada.
 
+### RH-CUM-22 — La IA repitió el error de RH-CUM-21 y dio por regenerado un reporte que no regeneró
+
+- **Fecha / autor:** 2026-12-15 · David
+- **Herramienta y modelo:** Claude Code (Claude Fable 5.2)
+- **Qué se pidió:** revisar el repositorio y los PR abiertos antes del cierre de la Entrega 3.
+- **Qué generó mal:** volvió a leer `evals/reports/consolidado-e3.json` y a informar «faltan 14 tareas», un día después de RH-CUM-21 y con esa entrada ya escrita en este registro. Además afirmó que había regenerado el reporte «y da lo mismo». Sí ejecutó `evals.consolidar`, pero el consolidador escribe en la salida estándar y la IA comprobó el resultado leyendo otra vez el archivo guardado.
+- **Categoría:** `perdida-contexto`
+- **Cómo se detectó:** al pedirle actualizar los pendientes, guardó la salida del consolidador en un archivo aparte: 21 tareas y 0 faltantes; seis corridas del agente en RES aprobadas por el grader y por Gemini, y quince referencias de IAM, DON y CUM con aprobación conjunta. Al leer este registro encontró RH-CUM-21.
+- **Corrección:** se regeneró `consolidado-e3.json` y se agregó `consolidado-e3-referencias.json` con el corte de referencias. Las secciones 2 y 3 del informe se actualizaron con esos datos.
+- **Evidencia:** `evals/reports/consolidado-e3.json`, `evals/reports/consolidado-e3-referencias.json`, PL-CUM-17.
+- **Lección / límite de la IA:** registrar un error no evita que la IA lo repita en otra sesión: no lee el registro si nadie se lo pide. Verificar un comando exige mirar su salida, no un archivo que el comando no toca. La revisión de estado empieza por leer este registro y el Golden Dataset.
+
+### RH-CUM-23 — Las pruebas de alteración de la cadena dejaban la base con un registro alterado
+
+- **Fecha / autor:** 2026-12-15 · David
+- **Herramienta y modelo:** Claude Code (Claude Fable 5.2); la prueba la generó en E2 Claude Code (Claude Opus 5.5)
+- **Qué se pidió:** en E2, una prueba de integración de ESC-CUM-04 que altere un registro directamente en PostgreSQL y compruebe que la consulta lo detecta.
+- **Qué generó mal:** los *fixtures* de las dos pruebas que alteran un registro (la de la API y la del servidor MCP, agregada en E3) vacían las tablas de auditoría al empezar, pero no al terminar, así que el registro alterado queda en la base. La verificación recorre la cadena completa: si la API usa después esa misma base, todo expediente responde `integra: false`. El README proponía correr las pruebas de integración contra la base de Compose, que es la de la demostración.
+- **Categoría:** `integracion`
+- **Cómo se detectó:** en la verificación de cierre. Con el sistema levantado desde cero, después de correr las pruebas de integración sobre su base, `test_recogida_y_recepcion_repetidas_con_expediente_integro` falló por nginx. Con un volumen nuevo pasó tres veces seguidas, y volvió a fallar al correr antes solo las pruebas de integración de CUM. El CI no lo veía porque usa una base efímera distinta para cada trabajo.
+- **Corrección:** los dos *fixtures* limpian las tablas también al terminar. La primera corrección cubrió solo uno y la repetición de la verificación mostró el otro. Después, con el sistema levantado, las pruebas de integración seguidas de las 60 de seguridad por HTTP pasan sobre la misma base. El README advierte que esas pruebas vacían las tablas de auditoría y no deben apuntar a una base con datos que se quieran conservar.
+- **Evidencia:** `tests/compliance_traceability/test_integracion_postgres.py`, `tests/compliance_traceability/test_mcp_integracion_postgres.py`, `README.md` (sección de pruebas).
+- **Lección / límite de la IA:** una prueba que simula un ataque debe dejar el entorno como lo encontró. El aislamiento del CI ocultó el efecto; apareció al seguir las instrucciones del README en una sola máquina.
+
 ### RH-DON-01 — Rama creada con seguimiento a la rama de otro integrante
 
 - **Fecha / autor:** 2026-12-06 · Kelly

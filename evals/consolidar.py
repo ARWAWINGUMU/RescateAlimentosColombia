@@ -46,7 +46,7 @@ def consolidar(raiz, *, referencias=False):
             if parche.exists():
                 datos = parche.read_bytes().replace(b"\r\n", b"\n")
                 if not datos.strip():
-                    raise ValueError(f"Parche vacÃ­o: {i}")
+                    raise ValueError(f"Parche vacío: {i}")
                 huellas[i] = hashlib.sha256(datos).hexdigest()
             if reporte.exists():
                 if i not in huellas:
@@ -113,5 +113,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     corte = consolidar(Path(__file__).resolve().parent, referencias=args.referencias)
     if args.referencias:
-        corte["origen"] = "solo referencias, excluidas de las mÃ©tricas del agente"
+        corte["origen"] = "solo referencias, excluidas de las métricas del agente"
     print(json.dumps(corte, indent=2))
