@@ -301,3 +301,10 @@
 - Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
 - Detalle: [PL-IAM-35](./prompts/PL-IAM-35.md).
 - Cuatro mutantes detectados por aserción; controles restaurados 0. Suites IAM 94 aprobadas por referencia. Notas humanas y Gemini preservadas.
+
+## PL-IAM-36 — Procedencia, acuerdo y amenazas
+
+- Fecha / autor / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado).
+- Detalle: [PL-IAM-36](./prompts/PL-IAM-36.md).
+- PR #43 revisado y fusionado. Metadatos y escape NFC verificados; aceptación RES enlazada a fuente escrita y ensayo. Modelo de amenazas consolidado.
+- Nueve pruebas de calibración pasan; dataset 0 errores/0 avisos; notas humanas intactas.

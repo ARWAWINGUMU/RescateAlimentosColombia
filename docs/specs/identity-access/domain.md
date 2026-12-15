@@ -112,8 +112,8 @@ No hay transición de Suspendida a Verificada sin nueva revisión. Modificación
 | Consultar/corregir expediente propio | Miembro activo de la organización titular; sin poder cambiar la decisión administrativa |
 | Publicar o retirar lote propio | Miembro Donante activo; publicación exige Verificada. DON aplica titularidad, estado y reservas; la política IAM de retiro durante suspensión queda pendiente |
 | Crear reserva | Miembro Receptora activo de organización Verificada; RES valida el lote y compromete inventario |
-| Registrar recogida | Donante titular según RES; efecto de suspensión sobre operaciones existentes pendiente |
-| Confirmar recepción | Receptora titular según RES; no cerrar el contrato de suspensión sin acordar la continuidad operativa |
+| Registrar recogida | Donante titular según RES; autorización anterior a suspensión permite finalizar esa operación; nuevas autorizaciones requieren verificación vigente |
+| Confirmar recepción | Representante activo de la receptora titular: puede cerrar recepción ya recogida aun Suspendida; RES comprueba titularidad y estado |
 | Revisar expediente, verificar o suspender | Administrador de plataforma, con motivo y auditoría; sujeto a I-IAM-10 propuesta |
 | Asignar o revocar membresías | Procedimiento administrativo controlado propuesto; pendiente definir responsable y evidencias. El registro no permite adjuntarse a organizaciones ajenas |
 
@@ -133,7 +133,7 @@ Resultados propuestos para ambos puertos:
 - `DENEGADO`: `USUARIO_INACTIVO`, `SIN_MEMBRESIA`, `PERFIL_INCOMPATIBLE` u `ORGANIZACION_NO_VERIFICADA`.
 - `NO_DISPONIBLE`: no fue posible evaluar; operación nueva no ejecutada, con error recuperable. No se presenta como rechazo documental.
 
-La comprobación y la operación protegida deben coordinarse frente a una suspensión concurrente: `[PENDIENTE: acordar con DON/RES el punto de serialización, versión y estrategia transaccional para E2]`. Una respuesta consultada tiempo atrás no basta para afirmar autorización vigente al confirmar.
+Acuerdo E3 con RES: el corte es la autorización de esa recogida; una operación ya autorizada puede finalizar tras suspender, y las nuevas se bloquean. No hay garantía de serialización global entre contextos. La política de retiro DON y los snapshots quedan separados; ver acuerdo-suspension-res-e3.md.
 
 ### DatosOrganizacionParaSoporte — consumido por CUM
 
@@ -151,18 +151,18 @@ No incluir contraseñas, tokens ni documentos completos. Estado y hecho auditabl
 
 ## 8. Decisiones pendientes y siguientes artefactos
 
-Propuesta IAM E2 (2026-12-07, Yeiner; revisión de Kelly pendiente): un marcador durable de inicialización administrativa permite habilitar por comando local una sola cuenta Activa previamente registrada. No se reinicia al deshabilitar al administrador ni concede membresía. Concurrencia y fallo revierten o serializan la operación; no hay endpoint de promoción. RF-IAM-01 y ESC-IAM-38/39. La asignación controlada de representantes se implementa en un incremento distinto; los pendientes de suspensión con RES permanecen abiertos.
+Propuesta IAM E2 (2026-12-07, Yeiner; revisión de Kelly pendiente): un marcador durable de inicialización administrativa permite habilitar por comando local una sola cuenta Activa previamente registrada. No se reinicia al deshabilitar al administrador ni concede membresía. Concurrencia y fallo revierten o serializan la operación; no hay endpoint de promoción. RF-IAM-01 y ESC-IAM-38/39. La asignación controlada de representantes se implementa en un incremento distinto; el pendiente de continuidad con RES se cerró en E3, según acuerdo-suspension-res-e3.md.
 
 1. P-DON-01: mínimo MVP incorporado tras propuesta de Kelly; faltan documentos aceptados/tipos de identificación, no la exigencia de verificar identidad y representación.
 2. Documentos admitidos, autoridad y vigencia para receptoras, con David; no completar con supuestos legales.
 3. Suspensión con reservas, recogidas o recepciones en curso: IAM bloquea nuevas publicaciones/reservas, no ordena cancelaciones ni impide cierres unilateralmente.
-4. Serialización de autorización y operación frente a suspensión; contratos de snapshot con CUM.
+4. RES: continuidad cerrada por autorización previa, sin serialización global. Contratos de snapshot con CUM y retiro DON conservan su alcance independiente.
 5. Perfil único MVP, gestión de membresías y separación de funciones: propuestas pendientes de revisión del equipo.
 6. Requisitos cuantitativos, BDD y RTM redactados para revisión. Fuentes de [dominio](./domain.mmd) y [proceso](./process.mmd) renderizadas en Mermaid Live; [validación de cierre](./validacion-e1.md). Este modelo todavía no tiene cobertura ejecutada de aplicación. La aplicación de domain-modeler al caso común conserva I-IAM-04 y amplía su cobertura negativa mediante ESC-IAM-31/32; ver [evidencia](../../../.opencode/skills/domain-modeler/evidence/caso-1.md).
 
 ## 9. Referencias y alcance de la revisión
 
-Propuesta T003 para revisión de Jose, 2026-12-08: REGISTRAR_RECOGIDA evalúa donante titular por representación y también receptora_id proporcionada por RES desde su reserva. La receptora debe estar Verificada antes de recoger; si falta su identificador, NO_DISPONIBLE. CONFIRMAR_RECEPCION admite representante activo de una receptora Verificada/Suspendida, reservando a RES la comprobación de titularidad y que ya se recogió. No habilita nuevas reservas ni produce cancelación/expiración desde IAM. Código implementado en candidato de contrato, falta consumidor RES; no afirmar flujo completo ni acuerdo ratificado. La vigencia/verificación del donante en recogida conserva la opción restrictiva para revisión, sin inventar una autorización por suspensión. ESC-IAM-44 a 47.
+Propuesta T003 para revisión de Jose, 2026-12-08: REGISTRAR_RECOGIDA evalúa donante titular por representación y también receptora_id proporcionada por RES desde su reserva. La receptora debe estar Verificada antes de recoger; si falta su identificador, NO_DISPONIBLE. CONFIRMAR_RECEPCION admite representante activo de una receptora Verificada/Suspendida, reservando a RES la comprobación de titularidad y que ya se recogió. No habilita nuevas reservas ni produce cancelación/expiración desde IAM. Actualización E3: consumidor RES integrado; continuidad ratificada en el balance de Jose y ensayo test_solape. Ver acuerdo-suspension-res-e3.md. La vigencia/verificación del donante en recogida conserva la opción restrictiva para revisión, sin inventar una autorización por suspensión. ESC-IAM-44 a 47.
 
 Corrección de separación de funciones (2026-12-08): Organizacion conserva solicitanteId inmutable asignado desde la sesión al solicitar. El solicitante, aunque no sea miembro, tiene conflicto para revisar resultados documentales, decidir aprobación/rechazo y asignar representación en esa organización. Migración 005 recupera solicitante desde SolicitudCreada versión 1 de los expedientes anteriores cuando existe ese movimiento; si falta el dato histórico no inventa un solicitante. Ese caso heredado requiere inspección antes de afirmar procedencia completa. Las nuevas solicitudes siempre registran el identificador. La representación de un administrador global sin contexto organizacional no habilita PUBLICAR/RESERVAR ni se consulta como UUID vacío.
 

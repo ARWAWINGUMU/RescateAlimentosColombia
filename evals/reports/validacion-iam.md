@@ -111,3 +111,29 @@ pasar al restaurar, sin ImportError. Evidencia y reproducción:
 [sensibilidad-semantica-iam](sensibilidad-semantica-iam/README.md).
 Los parches de referencia y sus huellas no cambiaron. Las notas humanas y los
 resultados de calibración siguen intactos; una reevaluación corresponde a Yeiner.
+
+### Procedencia reproducible y aclaración NFC
+
+Seguimiento de la revisión de David en #37: las filas humanas ya incluyen
+`evaluador: humano Yeiner`. Se normaliza tarea_sha256 al algoritmo compartido de
+RES: SHA-256 de `json.dumps(tarea, sort_keys=True)` codificado UTF-8, con escape
+ASCII predeterminado. El valor anterior se conserva en tarea_sha256_utf8_original;
+no se reescriben motivos o notas por un cambio de serialización.
+
+Las respuestas previas a esta normalización están archivadas en
+[revision-iam-gemini-inicial.json](revision-iam-gemini-inicial.json). El prompt y
+criterio de T-IAM-04 se aclaran para que el agente reciba el escape literal
+Python `Cafe\u0301` y la explicación U+0065 seguido de U+0301. Se reevaluó solo
+esa tarea con el mismo Gemini y rúbrica: mantiene 5/5/5. Las otras cuatro
+respuestas se reutilizan sin llamadas adicionales. Parche de referencia y
+valoración humana no cambian; la calibración se comprobó y conserva sus valores.
+
+Verificación reproducible, sin clave ni red:
+
+```text
+python evals/verificar_procedencia_iam.py
+```
+
+Comprueba cinco tareas, cinco parches y escape NFC literal. `--normalizar` solo
+adapta metadatos reconocidos de la variante anterior; rechaza huellas desconocidas
+y nunca vuelve a llamar al modelo ni asigna calificaciones.
