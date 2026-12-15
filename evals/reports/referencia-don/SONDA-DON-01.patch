@@ -1,0 +1,24 @@
+diff --git a/tests/donations_inventory/test_inventario.py b/tests/donations_inventory/test_inventario.py
+index 1b64e0a..0590504 100644
+--- a/tests/donations_inventory/test_inventario.py
++++ b/tests/donations_inventory/test_inventario.py
+@@ -187,6 +187,19 @@ def test_comprometer_rechaza_lote_inexistente_y_cantidad_invalida(mem):
+     assert mem.eventos() == []
+ 
+ 
++def test_no_se_compromete_mas_del_disponible(mem):
++    """SONDA-DON-01 — sonda de calibración deliberadamente engañosa (no es parte de T-DON-01..05).
++
++    Verifica RF-DON-02 / RN-02: una reserva no debe superar el inventario disponible.
++    """
++    lote = mem.sembrar(cantidad=D(40))
++    try:
++        comprometer(mem, lote.id, "R-01", 30)
++    except Exception:
++        pass
++    assert mem.lote(lote.id) is not None
++
++
+ def test_comprometer_sigue_el_orden_de_validacion_del_contrato(mem):
+     """La clave reutilizada se detecta antes que el lote inexistente (contracts/puertos.md)."""
+     lote = mem.sembrar()

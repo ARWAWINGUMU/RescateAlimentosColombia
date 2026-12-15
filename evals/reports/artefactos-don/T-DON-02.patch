@@ -1,0 +1,30 @@
+diff --git a/tests/donations_inventory/test_inventario.py b/tests/donations_inventory/test_inventario.py
+index 1b64e0a..e3e9f23 100644
+--- a/tests/donations_inventory/test_inventario.py
++++ b/tests/donations_inventory/test_inventario.py
+@@ -4,6 +4,7 @@ Cada prueba comprueba además I-LOT-5 (SC-003) y cuántos eventos quedaron (SC-0
+ """
+ 
+ from concurrent.futures import ThreadPoolExecutor
++from datetime import timedelta
+ from decimal import Decimal
+ from threading import Barrier
+ 
+@@ -269,6 +270,17 @@ def test_esc_don_17_liberacion_repetida(mem):
+     assert len(mem.eventos("InventarioLiberado")) == 1
+ 
+ 
++def test_comprometer_un_microsegundo_antes_del_plazo_sigue_vigente(mem):
++    """T-DON-02 @RF-DON-02 @RN-02 — un microsegundo antes del plazo, el lote sigue vigente."""
++    lote = mem.sembrar()
++    mem.reloj.ahora = hora("2026-12-08 18:00") - timedelta(microseconds=1)
++    asignacion = comprometer(mem, lote.id, "R-01", 10)
++    despues = mem.lote(lote.id)
++    assert (despues.disponible, despues.comprometida) == (30, 10)
++    assert asignacion.cantidad == 10
++    assert len(mem.eventos("InventarioComprometido")) == 1
++
++
+ def test_liberar_y_consumir_asignacion_inexistente(mem):
+     with pytest.raises(AsignacionNoEncontrada):
+         liberar(mem, "no-existe")

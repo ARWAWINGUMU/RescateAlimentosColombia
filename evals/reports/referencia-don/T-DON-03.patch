@@ -1,0 +1,39 @@
+diff --git a/tests/donations_inventory/test_publicacion.py b/tests/donations_inventory/test_publicacion.py
+index 0b805b3..584658a 100644
+--- a/tests/donations_inventory/test_publicacion.py
++++ b/tests/donations_inventory/test_publicacion.py
+@@ -5,7 +5,7 @@ el fake de autorización de IAM.
+ """
+ 
+ from dataclasses import replace
+-from datetime import date
++from datetime import date, timedelta
+ from decimal import Decimal
+ 
+ import pytest
+@@ -155,6 +155,25 @@ def test_esc_don_44_ventana_que_termina_despues_del_plazo(pub, mem):
+     )
+ 
+ 
++def test_ventana_que_termina_exactamente_en_el_plazo_se_publica_un_microsegundo_despues_se_rechaza(
++    pub, mem
++):
++    """T-DON-03 @RF-DON-01 @RN-05 — límite inclusive de I-LOT-4: fin <= plazo."""
++    plazo = hora("2026-12-08 18:00")
++    [lote] = publicar(
++        pub, datos_lote(ventana=VentanaRecogida(hora("2026-12-08 08:00"), plazo))
++    ).lotes
++    assert lote.estado is EstadoLote.PUBLICADO
++
++    rechazado = borrador_con(
++        pub,
++        "ventana_invalida",
++        clave="pub-2",
++        ventana=VentanaRecogida(hora("2026-12-08 08:00"), plazo + timedelta(microseconds=1)),
++    )
++    assert rechazado.estado is EstadoLote.BORRADOR
++
++
+ def test_esc_don_45_unidad_no_admitida(pub):
+     """ESC-DON-45 @RF-DON-01 — «kilos» queda en Borrador; «kg» se publica."""
+     borrador_con(pub, "unidad_no_admitida", alimento="arroz", cantidad=D(30), unidad="kilos")

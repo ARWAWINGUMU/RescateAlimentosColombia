@@ -31,42 +31,64 @@ from rescate.donations_inventory.domain.lote import (
 )
 from rescate.shared.contratos.unidad_de_trabajo import UnidadDeTrabajo
 
-_COLUMNAS_LOTE = """
-    id, donacion_id, donante_id, municipio, alimento, categoria, cantidad_total, unidad,
-    peso_unitario_kg, fecha_limite, tipo_fecha, limite_utc, plazo_aprovechamiento,
-    ventana_inicio, ventana_fin, conservacion, declaracion_por, declaracion_en,
-    comprometida, consumida, no_aprovechada, faltante, estado, motivos, alertado,
-    recordado, creado_en, publicado_en
-"""
-
-_LEER_LOTE = text("SELECT " + _COLUMNAS_LOTE + " FROM don.lote WHERE id = :id")
-_BLOQUEAR_LOTE = text("SELECT " + _COLUMNAS_LOTE + " FROM don.lote WHERE id = :id FOR UPDATE")
+_LEER_LOTE = text(
+    """SELECT
+        id, donacion_id, donante_id, municipio, alimento, categoria, cantidad_total, unidad,
+        peso_unitario_kg, fecha_limite, tipo_fecha, limite_utc, plazo_aprovechamiento,
+        ventana_inicio, ventana_fin, conservacion, declaracion_por, declaracion_en,
+        comprometida, consumida, no_aprovechada, faltante, estado, motivos, alertado,
+        recordado, creado_en, publicado_en
+    FROM don.lote WHERE id = :id"""
+)
+_BLOQUEAR_LOTE = text(
+    """SELECT
+        id, donacion_id, donante_id, municipio, alimento, categoria, cantidad_total, unidad,
+        peso_unitario_kg, fecha_limite, tipo_fecha, limite_utc, plazo_aprovechamiento,
+        ventana_inicio, ventana_fin, conservacion, declaracion_por, declaracion_en,
+        comprometida, consumida, no_aprovechada, faltante, estado, motivos, alertado,
+        recordado, creado_en, publicado_en
+    FROM don.lote WHERE id = :id FOR UPDATE"""
+)
 _LOTES_DEL_DONANTE = text(
-    "SELECT "
-    + _COLUMNAS_LOTE
-    + """ FROM don.lote WHERE donante_id = :donante
-        ORDER BY creado_en DESC, id DESC LIMIT :limite OFFSET :desplazamiento"""
+    """SELECT
+        id, donacion_id, donante_id, municipio, alimento, categoria, cantidad_total, unidad,
+        peso_unitario_kg, fecha_limite, tipo_fecha, limite_utc, plazo_aprovechamiento,
+        ventana_inicio, ventana_fin, conservacion, declaracion_por, declaracion_en,
+        comprometida, consumida, no_aprovechada, faltante, estado, motivos, alertado,
+        recordado, creado_en, publicado_en
+    FROM don.lote WHERE donante_id = :donante
+    ORDER BY creado_en DESC, id DESC LIMIT :limite OFFSET :desplazamiento"""
 )
 _CONTAR_LOTES_DEL_DONANTE = text("SELECT count(*) FROM don.lote WHERE donante_id = :donante")
 # Elegible a :ahora (FR-005) con disponible > 0; el estado Publicado usa el índice parcial
 # lote_catalogo. Los filtros nulos no restringen.
-_CONDICION_CATALOGO = """
-    estado = 'Publicado' AND plazo_aprovechamiento > :ahora AND limite_utc > :ahora
-    AND disponible > 0
-    AND (CAST(:municipio AS text) IS NULL OR municipio = :municipio)
-    AND (CAST(:categoria AS text) IS NULL OR categoria = :categoria)
-    AND (CAST(:minimo AS numeric) IS NULL OR disponible >= :minimo)
-"""
 _CATALOGO = text(
-    "SELECT c.*, d.direccion FROM (SELECT "
-    + _COLUMNAS_LOTE
-    + " FROM don.lote WHERE "
-    + _CONDICION_CATALOGO
-    + """ ORDER BY limite_utc, id LIMIT :limite OFFSET :desplazamiento) AS c
-        JOIN don.donacion AS d ON d.id = c.donacion_id
-        ORDER BY c.limite_utc, c.id"""
+    """SELECT c.*, d.direccion FROM (
+        SELECT
+            id, donacion_id, donante_id, municipio, alimento, categoria, cantidad_total, unidad,
+            peso_unitario_kg, fecha_limite, tipo_fecha, limite_utc, plazo_aprovechamiento,
+            ventana_inicio, ventana_fin, conservacion, declaracion_por, declaracion_en,
+            comprometida, consumida, no_aprovechada, faltante, estado, motivos, alertado,
+            recordado, creado_en, publicado_en
+        FROM don.lote WHERE
+            estado = 'Publicado' AND plazo_aprovechamiento > :ahora AND limite_utc > :ahora
+            AND disponible > 0
+            AND (CAST(:municipio AS text) IS NULL OR municipio = :municipio)
+            AND (CAST(:categoria AS text) IS NULL OR categoria = :categoria)
+            AND (CAST(:minimo AS numeric) IS NULL OR disponible >= :minimo)
+        ORDER BY limite_utc, id LIMIT :limite OFFSET :desplazamiento
+    ) AS c
+    JOIN don.donacion AS d ON d.id = c.donacion_id
+    ORDER BY c.limite_utc, c.id"""
 )
-_CONTAR_CATALOGO = text("SELECT count(*) FROM don.lote WHERE " + _CONDICION_CATALOGO)
+_CONTAR_CATALOGO = text(
+    """SELECT count(*) FROM don.lote WHERE
+        estado = 'Publicado' AND plazo_aprovechamiento > :ahora AND limite_utc > :ahora
+        AND disponible > 0
+        AND (CAST(:municipio AS text) IS NULL OR municipio = :municipio)
+        AND (CAST(:categoria AS text) IS NULL OR categoria = :categoria)
+        AND (CAST(:minimo AS numeric) IS NULL OR disponible >= :minimo)"""
+)
 _GUARDAR_LOTE = text(
     """
     INSERT INTO don.lote (
@@ -93,17 +115,17 @@ _GUARDAR_LOTE = text(
     """
 )
 
-_COLUMNAS_ASIGNACION = """
-    id, lote_id, reserva_id, clave_idempotencia, cantidad, estado, creada_en,
-    cantidad_entregada, cantidad_faltante, volvio_al_disponible, cerrada_en
-"""
 _ASIGNACION_POR_CLAVE = text(
-    "SELECT "
-    + _COLUMNAS_ASIGNACION
-    + " FROM don.asignacion WHERE reserva_id = :reserva AND clave_idempotencia = :clave"
+    """SELECT
+        id, lote_id, reserva_id, clave_idempotencia, cantidad, estado, creada_en,
+        cantidad_entregada, cantidad_faltante, volvio_al_disponible, cerrada_en
+    FROM don.asignacion WHERE reserva_id = :reserva AND clave_idempotencia = :clave"""
 )
 _BLOQUEAR_ASIGNACION = text(
-    "SELECT " + _COLUMNAS_ASIGNACION + " FROM don.asignacion WHERE id = :id FOR UPDATE"
+    """SELECT
+        id, lote_id, reserva_id, clave_idempotencia, cantidad, estado, creada_en,
+        cantidad_entregada, cantidad_faltante, volvio_al_disponible, cerrada_en
+    FROM don.asignacion WHERE id = :id FOR UPDATE"""
 )
 _GUARDAR_ASIGNACION = text(
     """
@@ -145,14 +167,16 @@ _AGREGAR_AVISO = text(
     ON CONFLICT ON CONSTRAINT aviso_uno_por_lote_y_tipo DO NOTHING
     """
 )
-_FILTRO_AVISOS = " WHERE CAST(:donante AS text) IS NULL OR donante_id = :donante"
 _AVISOS = text(
     """SELECT id, lote_id, donante_id, tipo, fecha_limite, tipo_fecha, disponible, creado_en
-       FROM don.aviso"""
-    + _FILTRO_AVISOS
-    + " ORDER BY creado_en DESC, id DESC LIMIT :limite OFFSET :desplazamiento"
+       FROM don.aviso
+       WHERE CAST(:donante AS text) IS NULL OR donante_id = :donante
+       ORDER BY creado_en DESC, id DESC LIMIT :limite OFFSET :desplazamiento"""
 )
-_CONTAR_AVISOS = text("SELECT count(*) FROM don.aviso" + _FILTRO_AVISOS)
+_CONTAR_AVISOS = text(
+    """SELECT count(*) FROM don.aviso
+       WHERE CAST(:donante AS text) IS NULL OR donante_id = :donante"""
+)
 _LEER_SOLICITUD = text(
     """SELECT organizacion_id, clave, huella, donacion_id, creada_en
        FROM don.solicitud_publicacion WHERE organizacion_id = :organizacion AND clave = :clave"""

@@ -1,0 +1,31 @@
+{
+  "aprobado": true,
+  "controles": {
+    "compilacion": {
+      "codigo_salida": 0
+    },
+    "lint": {
+      "codigo_salida": 0
+    },
+    "arquitectura": {
+      "codigo_salida": 0
+    },
+    "esquemas_openapi": {
+      "codigo_salida": 0
+    },
+    "contratos_api": {
+      "codigo_salida": 0
+    },
+    "pruebas_y_contratos": {
+      "codigo_salida": 0
+    },
+    "integracion_postgres": {
+      "codigo_salida": 0,
+      "nota": "uv run pytest tests/donations_inventory -m integracion: 15 passed"
+    },
+    "aceptacion_1": {
+      "codigo_salida": 0,
+      "nodo": "tests/donations_inventory/test_dominio.py::test_dentro_de_valida_el_rango_positivo_inclusive"
+    }
+  }
+}

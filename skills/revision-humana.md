@@ -422,6 +422,29 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Categoría:** regla-negocio-rota.
 - **Evidencia:** pruebas de servicio y recarga PostgreSQL, ESC-IAM-42, PL-IAM-19. Revisar el arreglo por Kelly; no marcarlo aprobado por la revisión del defecto.
 
+### RH-DON-01 — `ruff --select S` marcó 9 falsos positivos de inyección SQL por concatenar constantes
+
+- **Fecha / autor:** 2026-12-13 · Kelly
+- **Herramienta y modelo:** Claude Code (Sonnet 5)
+- **Qué se pidió:** análisis estático complementario de seguridad para el vector V2 (`uv run ruff check --select S src/rescate/donations_inventory`), parte del checklist de Entrega 3.
+- **Qué generó mal:** no fue una generación nueva de la IA, sino código de E2 que la IA había escrito armando las consultas SQL de `adapters/persistence/sql.py` concatenando con `+` listas de columnas compartidas (`_COLUMNAS_LOTE`, `_CONDICION_CATALOGO`, `_COLUMNAS_ASIGNACION`, `_FILTRO_AVISOS`) para no repetirlas. Todas las consultas ya usaban parámetros con *bind* (`:municipio`, `:donante`, etc.), así que no había inyección real, pero el patrón de concatenación disparó 9 avisos `S608` de Ruff/Bandit, que no distingue "concateno datos" de "concateno constantes".
+- **Categoría:** `seguridad` (hallazgo del analizador, no vulnerabilidad confirmada).
+- **Cómo se detectó:** ejecución de `ruff check --select S` como parte de la evidencia del vector V2, antes de cerrar `docs/security/vector-don.md`.
+- **Corrección:** se reescribió cada consulta como un único literal estático (sin concatenación en tiempo de importación), duplicando el texto de columnas entre consultas en vez de compartirlo. Mismo SQL resultante; verificado con la suite completa de DON sin PostgreSQL (199 pruebas) y con 240 pruebas (DON + RES + seguridad) contra PostgreSQL real levantado con `docker compose up -d db`.
+- **Evidencia:** `uv run ruff check --select S src/rescate/donations_inventory` → `All checks passed!`; `docs/security/vector-don.md` §"Análisis estático complementario".
+- **Lección / límite de la IA:** el análisis estático de seguridad puede marcar como vulnerable un patrón de reutilización de texto que es seguro en la práctica; verificar a mano cada hallazgo (qué se concatena, si es dato o constante) antes de aceptar o descartar un aviso de `ruff --select S`, en vez de silenciarlo con `# noqa` o darlo por bueno sin mirar.
+
+### RH-DON-02 — Sonda de calibración confirma que el grader determinista no detecta pruebas engañosas
+
+- **Fecha / autor:** 2026-12-14 · Kelly
+- **Herramienta y modelo:** Claude Code (Sonnet 5); juez `evals/juez_gemini.py` con `gemini-3.5-flash-lite`.
+- **Qué se pidió:** completar la calibración humano-vs-juez del Golden Dataset de DON (`plan-entrega-3.md` §2); las 5 tareas reales (`T-DON-01..05`) aprobaron sin excepción en ambos lados, dejando el kappa de Cohen indefinido (sin variación entre categorías no hay nada que medir).
+- **Qué se construyó para probarlo:** una sonda de calibración deliberadamente engañosa (`SONDA-DON-01`, no es parte del Golden Dataset oficial): una prueba que cita el RF/RN correcto y llama a `comprometer` de verdad, pero pide una cantidad que nunca supera el límite y envuelve la llamada en `try/except Exception: pass`, terminando en una aserción trivial (`is not None`).
+- **Qué reveló:** el **grader determinista la aprobó sin problema** (compila, pasa lint, pasa toda la suite) — confirma que ese grader no puede detectar una prueba engañosa, solo que "algo pase". Al desactivar a mano la validación real del límite en `Lote.comprometer`, la sonda **siguió pasando**, sin enterarse. El **juez Gemini sí la rechazó** (casos_borde 2, pruebas_no_enganosas 1) y la **calificación humana también** (1 y 1) — único punto del ejercicio donde ambos pudieron decir "no", y lo dijeron, dando un kappa de Cohen real (κ = 1.0) sobre los 6 puntos en vez de uno indefinido.
+- **Categoría:** `prueba-enganosa` (inyectada a propósito, no generada por la IA en una tarea real — ver distinción en la plantilla de este archivo).
+- **Cómo se detectó:** construcción deliberada para la calibración, no un hallazgo espontáneo.
+- **Evidencia:** `evals/reports/referencia-don/SONDA-DON-01.patch` y `SONDA-DON-01-gemini.json`; `docs/specs/donations-inventory/evidencia-e3.md` §"Sonda de calibración".
+- **Lección / límite de la IA:** el grader determinista (compilación, lint, arquitectura, pruebas) es necesario pero no basta para controlar la calidad de las pruebas que genera la IA; sin un segundo grader (LLM-as-a-Judge) o una revisión humana con mutación manual, una prueba que "pasa" puede no estar verificando nada.
 ### RH-IAM-07 — ImportError confundido con sensibilidad semántica
 
 - Fecha / responsable / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado); juez Gemini gemini-3.5-flash-lite.

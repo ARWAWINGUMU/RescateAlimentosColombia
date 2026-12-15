@@ -4,17 +4,20 @@ import { SeleccionarContexto } from "./iam/Contexto";
 import { cerrar, type Organizacion, type Sesion } from "./iam/api";
 import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
 import { Reservas } from "./reservas/Reservas";
+import { Donaciones } from "./donaciones/Donaciones";
 import { Organizaciones } from "./iam/Organizaciones";
 
 export function App() {
   const [sesion, autenticar] = useState<Sesion>();
   const [contexto, seleccionar] = useState<SesionTrabajo>();
   const [org, mostrarOrg] = useState<Organizacion>();
+  const [lote, elegirLote] = useState<{id:string; alimento:string; disponible:string; unidad:string}>();
+  const [revisionCatalogo, actualizarCatalogo] = useState(0);
   const [aviso, informar] = useState("");
   const [saliendo, bloquear] = useState(false);
 
   function limpiar(mensaje: string) {
-    autenticar(undefined); seleccionar(undefined); mostrarOrg(undefined); informar(mensaje);
+    autenticar(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); informar(mensaje);
   }
   useEffect(() => {
     if (!sesion) return;
@@ -53,7 +56,7 @@ export function App() {
     autenticar(s); seleccionar(undefined); mostrarOrg(undefined); informar("");
   }} />;
 
-  const cambiar = () => { seleccionar(undefined); mostrarOrg(undefined); };
+  const cambiar = () => { seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); };
   return <div className="app">
     <header className="cabecera"><div className="marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
       <div className="acciones">
@@ -72,8 +75,12 @@ export function App() {
           <div>{contexto.perfil} {org && "· " + org.estado}</div>
           {org && <small>Organización <code>{org.id}</code></small>}
         </div>
-        {contexto.perfil === "ADMINISTRADOR" ? <Organizaciones token={contexto.token} administrativa /> :
-          <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }} />}
+        {contexto.perfil === "ADMINISTRADOR" ? <Organizaciones token={contexto.token} administrativa /> : <>
+          <Donaciones sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
+            alSeleccionarLote={contexto.perfil === "RECEPTORA" ? elegirLote : undefined} revisionCatalogo={revisionCatalogo} />
+          <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
+            lote={lote} alCambiar={() => { elegirLote(undefined); actualizarCatalogo(n => n + 1); }} />
+        </>}
       </ProveedorSesion>}
     </main>
   </div>;

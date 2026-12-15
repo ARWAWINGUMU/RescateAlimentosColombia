@@ -1,0 +1,316 @@
+{
+  "minimo": 20,
+  "faltan": 15,
+  "total": {
+    "tareas": 5,
+    "determinista": {
+      "aprobadas": 5,
+      "rechazadas": 0,
+      "pendientes": 0,
+      "tasa": 1.0
+    },
+    "gemini": {
+      "aprobadas": 5,
+      "rechazadas": 0,
+      "pendientes": 0,
+      "tasa": 1.0
+    },
+    "humano": {
+      "aprobadas": 0,
+      "rechazadas": 0,
+      "pendientes": 5,
+      "tasa": null
+    },
+    "codex": {
+      "aprobadas": 0,
+      "rechazadas": 0,
+      "pendientes": 5,
+      "tasa": null
+    },
+    "conjunta": {
+      "aprobadas": 5,
+      "rechazadas": 0,
+      "pendientes": 0,
+      "tasa": 1.0
+    }
+  },
+  "por_tipo": {
+    "casos_borde": {
+      "tareas": 4,
+      "determinista": {
+        "aprobadas": 4,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "gemini": {
+        "aprobadas": 4,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 4,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 4,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 4,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      }
+    },
+    "refactorizacion": {
+      "tareas": 1,
+      "determinista": {
+        "aprobadas": 1,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "gemini": {
+        "aprobadas": 1,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 1,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 1,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      }
+    }
+  },
+  "contextos": {
+    "iam": {
+      "tareas": 0,
+      "determinista": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      }
+    },
+    "don": {
+      "tareas": 5,
+      "determinista": {
+        "aprobadas": 5,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "gemini": {
+        "aprobadas": 5,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 5,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 5,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 5,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": 1.0
+      }
+    },
+    "res": {
+      "tareas": 0,
+      "determinista": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      }
+    },
+    "cum": {
+      "tareas": 0,
+      "determinista": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "gemini": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "humano": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "codex": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      },
+      "conjunta": {
+        "aprobadas": 0,
+        "rechazadas": 0,
+        "pendientes": 0,
+        "tasa": null
+      }
+    }
+  },
+  "tareas": {
+    "T-DON-01": {
+      "determinista": true,
+      "tipo": "casos_borde",
+      "humano": null,
+      "gemini": true,
+      "codex": null,
+      "conjunta": true
+    },
+    "T-DON-02": {
+      "determinista": true,
+      "tipo": "casos_borde",
+      "humano": null,
+      "gemini": true,
+      "codex": null,
+      "conjunta": true
+    },
+    "T-DON-03": {
+      "determinista": true,
+      "tipo": "casos_borde",
+      "humano": null,
+      "gemini": true,
+      "codex": null,
+      "conjunta": true
+    },
+    "T-DON-04": {
+      "determinista": true,
+      "tipo": "casos_borde",
+      "humano": null,
+      "gemini": true,
+      "codex": null,
+      "conjunta": true
+    },
+    "T-DON-05": {
+      "determinista": true,
+      "tipo": "refactorizacion",
+      "humano": null,
+      "gemini": true,
+      "codex": null,
+      "conjunta": true
+    }
+  },
+  "calibracion": {
+    "calidad_legibilidad": {
+      "n": 0,
+      "acuerdo": null,
+      "kappa": null
+    },
+    "casos_borde": {
+      "n": 0,
+      "acuerdo": null,
+      "kappa": null
+    },
+    "pruebas_no_enganosas": {
+      "n": 0,
+      "acuerdo": null,
+      "kappa": null
+    },
+    "aprueba": {
+      "n": 0,
+      "acuerdo": null,
+      "kappa": null
+    }
+  },
+  "segundos_por_tarea": {
+    "T-DON-01": 30.89,
+    "T-DON-02": 30.735,
+    "T-DON-03": 38.359,
+    "T-DON-04": 31.547,
+    "T-DON-05": 31.328
+  },
+  "costo": null,
+  "generador": null,
+  "compara_cobertura": false,
+  "base": "717eca46be95f15e6147ab3fecdc7859f5b06b70",
+  "errores": {},
+  "modo": "reproduccion"
+}

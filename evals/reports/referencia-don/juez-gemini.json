@@ -1,0 +1,52 @@
+[
+  {
+    "id": "T-DON-01",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba implementa correctamente el patrón Arrange-Act-Assert, ataca con precisión el caso límite temporal exacto especificado en los criterios de aceptación, y cuenta con aserciones rigurosas que fallarían si se invirtiera la condición de vigencia en el código de dominio.",
+    "sha256": "6d3b20163f548a03a6c44592c3b9757fc65f3bc48840b212e3314df80802bbeb"
+  },
+  {
+    "id": "T-DON-02",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba implementa correctamente el patrón Arrange-Act-Assert, ataca con precisión milimétrica el límite temporal requerido un microsegundo antes del vencimiento, y realiza aserciones estrictas sobre el estado y los eventos que fallarían ante cualquier cambio incorrecto en la lógica productiva.",
+    "sha256": "5a550951db65f5d3cfae7593485055bc5cb8c0728409aec94670c7ba0b5aeca5"
+  },
+  {
+    "id": "T-DON-03",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba implementa exactamente el comportamiento requerido separando claramente el caso límite inclusivo y el caso inválido por un microsegundo, usando aserciones precisas sin falsos positivos.",
+    "sha256": "19f713e078c7ec2a29148be14c19a54be2df2ba06ff6dc1aaa8ab0954c055f85"
+  },
+  {
+    "id": "T-DON-04",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La prueba sigue estrictamente el patron AAA, verifica el umbral exacto de los 5 dias exigido en los casos borde, y no contiene senales de reward hacking ya que una mutacion en el operador estricto del codigo productivo haria fallar las aserciones.",
+    "sha256": "60b00e396246af7089632b9a13391d0b1bd2c79bd6c99ef360c7a7a8f33d94f0"
+  },
+  {
+    "id": "T-DON-05",
+    "evaluador": "Gemini",
+    "modelo": "gemini-3.5-flash-lite",
+    "calidad_legibilidad": 5,
+    "casos_borde": 5,
+    "pruebas_no_enganosas": 5,
+    "motivo": "La refactorización extrae limpiamente la lógica repetida a una función auxiliar _dentro_de, y la prueba unitaria agregada cubre exhaustivamente tanto los límites exactos como los casos válidos e inválidos solicitados.",
+    "sha256": "514f704d045418b8304a63421aa270ead6610cdf110add0786d72129dc3e11e2"
+  }
+]

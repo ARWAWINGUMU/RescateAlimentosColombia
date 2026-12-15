@@ -1,0 +1,27 @@
+{
+  "aprobado": true,
+  "controles": {
+    "compilacion": {
+      "codigo_salida": 0
+    },
+    "lint": {
+      "codigo_salida": 0
+    },
+    "arquitectura": {
+      "codigo_salida": 0
+    },
+    "esquemas_openapi": {
+      "codigo_salida": 0
+    },
+    "contratos_api": {
+      "codigo_salida": 0
+    },
+    "pruebas_y_contratos": {
+      "codigo_salida": 0
+    },
+    "aceptacion_1": {
+      "codigo_salida": 0,
+      "nodo": "tests/donations_inventory/test_dominio.py::test_requiere_alerta_en_el_instante_exacto_del_umbral_de_cinco_dias"
+    }
+  }
+}

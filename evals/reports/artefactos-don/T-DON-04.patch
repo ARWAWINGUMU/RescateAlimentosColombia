@@ -1,0 +1,24 @@
+diff --git a/tests/donations_inventory/test_dominio.py b/tests/donations_inventory/test_dominio.py
+index 87ed435..e53cb88 100644
+--- a/tests/donations_inventory/test_dominio.py
++++ b/tests/donations_inventory/test_dominio.py
+@@ -252,6 +252,19 @@ def test_sin_disponible_no_hay_alerta():
+     assert not publicado.comprometer(D(40)).requiere_alerta(AHORA)
+ 
+ 
++def test_requiere_alerta_en_el_instante_exacto_del_umbral_de_cinco_dias():
++    """T-DON-04 @RF-DON-06 @RN-10 — UMBRAL_ALERTA es un límite estricto (<), no inclusive."""
++    publicado = lote(
++        tipo_fecha="vencimiento",
++        fecha_limite=date(2026, 12, 10),
++        plazo_aprovechamiento=hora("2026-12-08 18:00"),
++        ventana=VentanaRecogida(hora("2026-12-08 08:00"), hora("2026-12-08 18:00")),
++    )
++    umbral_exacto = hora("2026-12-06 00:00")
++    assert not publicado.requiere_alerta(umbral_exacto)
++    assert publicado.requiere_alerta(umbral_exacto + timedelta(microseconds=1))
++
++
+ # --- Asignación e idempotencia (I-LOT-7) ---------------------------------------------
+ 
+ 
