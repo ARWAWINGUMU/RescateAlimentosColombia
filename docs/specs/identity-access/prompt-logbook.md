@@ -308,3 +308,9 @@
 - Detalle: [PL-IAM-36](./prompts/PL-IAM-36.md).
 - PR #43 revisado y fusionado. Metadatos y escape NFC verificados; aceptación RES enlazada a fuente escrita y ensayo. Modelo de amenazas consolidado.
 - Nueve pruebas de calibración pasan; dataset 0 errores/0 avisos; notas humanas intactas.
+
+## PL-IAM-37 — Revisiones y balance final
+
+- Fecha / autor / herramienta: 2026-12-15 / Yeiner / Codex (modelo específico no verificado).
+- Detalle: [PL-IAM-37](./prompts/PL-IAM-37.md).
+- Revisiones de cierre #45/#46/#49/#51/#52; balance IAM aportado. No se inventan ejecuciones, notas ni métricas globales pendientes.
