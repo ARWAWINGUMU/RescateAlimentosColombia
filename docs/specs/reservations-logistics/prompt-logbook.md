@@ -153,3 +153,9 @@ José solicitó contrastar seis parches con la rúbrica de Kelly, ejecutar Gemin
 ### E3 · Balance y estilos compartidos
 
 14 de diciembre. José pidió cerrar los aportes propios antes de informar al grupo. Codex contrastó el balance con la sección 3 y comprobó que encaja en el espacio de José del borrador de Kelly en f7293a4. Se entrega por separado para que Kelly lo consolide. Se conservaron la paleta y la tipografía de la base web y se añadió una prueba del estado textual de la tarjeta de reserva. La compilación y las 21 pruebas web pasaron tanto con la base de develop 21f031f como con el código web del PR #39 en una copia temporal, aplicando los ajustes en ambos casos. Se usaron imágenes locales de pruebas y jsdom. Estas verificaciones no evalúan el aspecto en dispositivos reales ni incluyen el parche experimental de actualización del catálogo.
+
+### Sustentación · Acceso al expediente y paneles compartidos
+
+15 de diciembre. José pidió preparar las tareas de RES para la sustentación en una rama aparte de la entrega. Codex conectó las tarjetas con el expediente de CUM por el identificador de reserva. App conserva la selección solo durante el contexto activo. Se reutilizaron las fuentes del PR #51 y se alinearon los paneles en estilos.css. Se requiere coordinar el cambio de App.tsx con IAM antes de integrar.
+
+Con Node 22 se completaron el build y las 35 pruebas web. La prueba de App.reservas verifica selección, nueva consulta, cabeceras de organización y limpieza al cambiar de contexto. En Chromium con HTTP simulado para una receptora, el contexto y los paneles DON, RES y CUM midieron 292, 362, 720, 1152 y 1152 px en ventanas de 320, 390, 768, 1440 y 1600 px, respectivamente, sin desbordamiento horizontal. El foco llegó a cum-expediente. La primera ejecución carecía de libnss3 y se repitió con las bibliotecas del paquete de Chromium. Falta validar contra la API real.

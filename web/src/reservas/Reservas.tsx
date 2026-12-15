@@ -8,6 +8,7 @@ type Props = {
   sesion: Sesion;
   lote?: {id:string; alimento:string; disponible:string; unidad:string};
   aviso?: {version:string; texto:string};
+  alVerExpediente?: (reservaId: string) => void;
   alCambiar?: () => void;
 };
 const estados = ["activa","recogida","cerrada","cancelada","expirada"] as const;
@@ -23,7 +24,7 @@ export function Reservas(props:Props){
   return <Panel key={organizacion+":"+perfil} {...props}/>;
 }
 
-function Panel({sesion,lote,aviso,alCambiar}:Props){
+function Panel({sesion,lote,aviso,alCambiar,alVerExpediente}:Props){
   const [pagina,paginar]=useState(1);
   const [estado,filtrar]=useState("");
   const [datos,mostrar]=useState<S["PaginaReservas"]>();
@@ -129,6 +130,9 @@ function Panel({sesion,lote,aviso,alCambiar}:Props){
     {datos.reservas.map(r=><article key={r.reservaId} data-estado={r.estado}>
       <strong>{r.cantidadReservada} {r.unidad} · {r.estado}</strong>
       <div>Lote {r.loteId}</div><div>Reserva {r.reservaId}</div>
+      {alVerExpediente && <button type="button" className="secundario"
+        aria-label={`Ver expediente de reserva ${r.reservaId}`}
+        onClick={() => alVerExpediente(r.reservaId)}>Ver expediente</button>}
       {r.estado==="activa"&&<><div>Vence el {fecha.format(new Date(r.venceEn))} (Colombia)</div>
       {accion===r.reservaId?<form onSubmit={e=>enviar(e,"cancelaciones",r)}>
         ¿Cancelar esta reserva?<button disabled={ocupado}>Sí, cancelar</button>

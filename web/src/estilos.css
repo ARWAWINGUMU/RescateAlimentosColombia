@@ -130,3 +130,37 @@ h2, h3 { font-weight: 650; letter-spacing: -.3px; }
   color: #485e54;
 }
 .pie-bandera { border-radius: 3px; box-shadow: 0 0 0 1px #183e3426; }
+
+/* Paneles de trabajo bajo la misma cabecera de organización. */
+.app :is(.tarjeta, .res-panel, .don-panel, .cum-panel) {
+  min-width: 0;
+  max-width: none;
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--superficie);
+  border: 1px solid #dce2d5;
+  border-radius: var(--radio);
+  box-shadow: 0 3px 12px #183e340a;
+  font-family: inherit;
+  line-height: 1.5;
+}
+.app :is(.res-panel, .don-panel, .cum-panel) { margin: 24px 0; }
+.app :is(.tarjeta, .res-panel, .don-panel, .cum-panel) > h2:first-child {
+  margin-top: 0;
+  font-size: clamp(1.35rem, 3vw, 1.65rem);
+}
+.app :is(.res-panel, .don-panel) :is(form, nav, fieldset) {
+  background: #f5f7f2;
+  min-width: 0;
+}
+.app :is(.res-panel, .don-panel) article { box-shadow: none; }
+.app .res-panel button.secundario {
+  background: white;
+  color: var(--accion);
+  border-color: currentColor;
+  font-weight: 600;
+}
+#cum-expediente { scroll-margin-top: 20px; }
+@media (max-width: 480px) {
+  .app :is(.res-panel, .don-panel) :is(article, form, nav, fieldset) { padding: 12px; }
+  .app :is(.res-panel, .don-panel) button { width: 100%; }
+}
