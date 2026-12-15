@@ -3,6 +3,7 @@ import { Acceso } from "./iam/Acceso";
 import { SeleccionarContexto } from "./iam/Contexto";
 import { cerrar, type Organizacion, type Sesion } from "./iam/api";
 import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
+import { avisoRecepcion } from "./reservas/aviso";
 import { Reservas } from "./reservas/Reservas";
 import { Donaciones } from "./donaciones/Donaciones";
 import { Organizaciones } from "./iam/Organizaciones";
@@ -17,7 +18,19 @@ export function App() {
   const [aviso, informar] = useState("");
   const [saliendo, bloquear] = useState(false);
 
+  const [expediente, abrirExpediente] = useState<{ id: string; visita: number }>();
+  useEffect(() => {
+    if (!expediente) return;
+    const titulo = document.getElementById("cum-expediente");
+    if (titulo) {
+      titulo.tabIndex = -1;
+      titulo.focus();
+      titulo.scrollIntoView?.({ block: "start" });
+    }
+  }, [expediente]);
+
   function limpiar(mensaje: string) {
+    abrirExpediente(undefined);
     autenticar(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); informar(mensaje);
   }
   useEffect(() => {
@@ -57,7 +70,7 @@ export function App() {
     autenticar(s); seleccionar(undefined); mostrarOrg(undefined); informar("");
   }} />;
 
-  const cambiar = () => { seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); };
+  const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); };
   return <div className="app">
     <header className="cabecera"><div className="marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
       <div className="acciones">
@@ -80,10 +93,15 @@ export function App() {
           <Donaciones sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
             alSeleccionarLote={contexto.perfil === "RECEPTORA" ? elegirLote : undefined} revisionCatalogo={revisionCatalogo} />
           <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
+            aviso={contexto.perfil === "RECEPTORA" ? avisoRecepcion : undefined}
+            alVerExpediente={contexto.perfil === "RECEPTORA"
+              ? id => abrirExpediente(prev => ({ id, visita: (prev?.visita ?? 0) + 1 }))
+              : undefined}
             lote={lote} alCambiar={() => { elegirLote(undefined); actualizarCatalogo(n => n + 1); }} />
         </>}
       </ProveedorSesion>}
-      {contexto && <Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil} sesion={contexto} />}
+      {contexto && <Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil + ":" + (expediente?.visita ?? 0)}
+        expediente={expediente?.id} sesion={contexto} />}
     </main>
   </div>;
 }

@@ -21,7 +21,7 @@ async function ingresar() {
   return usuario;
 }
 
-function red(estado: number) {
+function red(estado: number, reservas: object[]) {
   const fetch = vi.fn(async (ruta: string, opciones?: RequestInit) => {
     if (ruta === "/api/iam/sesiones") return new Response(JSON.stringify({
       accessToken: "fixture-token-no-real", tokenType: "bearer", expiraEn: new Date(Date.now() + 1_800_000).toISOString(),
@@ -29,16 +29,23 @@ function red(estado: number) {
     if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
     if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
     if (ruta.startsWith("/api/lotes?")) return new Response(JSON.stringify({ lotes: [], total: 0 }));
+    if (ruta.startsWith("/api/auditoria/expedientes/")) return Response.json({
+      identificador: ruta.split("/").pop(), registros: [], integridad: { integra: true, verificados: 0 },
+    });
+    if (ruta === "/api/reservas/r-1/confirmaciones" && opciones?.method === "POST") {
+      reservas[0] = { ...reservas[0], estado: "cerrada" };
+      return Response.json(reservas[0]);
+    }
     if (ruta.startsWith("/api/reservas?")) return new Response(
-      JSON.stringify({ reservas: [], total: 0 }), { status: estado });
+      JSON.stringify({ reservas, total: reservas.length }), { status: estado });
     return new Response("{}", { status: 404 });
   });
   vi.stubGlobal("fetch", fetch);
   return fetch;
 }
 
-async function abrir(estado: number) {
-  const peticiones = red(estado);
+async function abrir(estado: number, reservas: object[] = []) {
+  const peticiones = red(estado, reservas);
   render(<App />);
   const usuario = await ingresar();
   await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
@@ -69,4 +76,51 @@ it("un 403 mantiene la sesión y explica la restricción", async () => {
   await abrir(403);
   expect((await screen.findByText("Tu organización no tiene permiso para esta operación.")).textContent).toContain("no tiene permiso");
   expect(screen.getByText("Mis reservas")).toBeTruthy();
+});
+
+it("abre el expediente elegido, permite repetir la consulta y lo limpia al cambiar de organización", async () => {
+  const { usuario, peticiones } = await abrir(200, ["r-1", "r-2"].map(reservaId => ({
+    reservaId, loteId: "lote", estado: "cerrada", cantidadReservada: 2, unidad: "kg",
+  })));
+  const boton = await screen.findByRole("button", { name: "Ver expediente de reserva r-2" });
+  const ruta = "/api/auditoria/expedientes/r-2";
+  expect(peticiones.mock.calls.some(([url]) => url === ruta)).toBe(false);
+  for (const n of [1, 2]) {
+    await usuario.click(boton);
+    await screen.findByText(/Cadena de auditoría íntegra/);
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Expediente de auditoría" }));
+    expect(peticiones.mock.calls.filter(([url]) => url === ruta)).toHaveLength(n);
+    expect(peticiones).toHaveBeenCalledWith(ruta, expect.objectContaining({
+      headers: { Authorization: "Bearer fixture-token-no-real", "X-Organizacion-Id": org.id },
+    }));
+  }
+  await usuario.click(screen.getByRole("button", { name: "Cambiar organización" }));
+  expect(screen.queryByText(/Cadena de auditoría íntegra/)).toBeNull();
+  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
+  await usuario.click(screen.getByRole("button", { name: "Continuar" }));
+  await screen.findByRole("heading", { name: "Expediente de auditoría" });
+  expect(peticiones.mock.calls.filter(([url]) => url === ruta)).toHaveLength(2);
+});
+
+it("exige aceptar v1 por reserva y registra la cantidad y el costo al confirmar", async () => {
+  const { usuario, peticiones } = await abrir(200, ["r-1", "r-2"].map(reservaId => ({
+    reservaId, loteId: "lote", estado: "recogida", cantidadReservada: 6, cantidadEntregada: 6, unidad: "kg",
+  })));
+  const casillas = await screen.findAllByRole("checkbox", { name: /He leído y acepto/ });
+  expect(screen.getAllByText(/no certifica la calidad ni la inocuidad/)).toHaveLength(2);
+  expect(screen.getAllByText(/Aviso de responsabilidad · v1/)).toHaveLength(2);
+  const boton = screen.getAllByRole("button", { name: "Confirmar recepción" })[0];
+  const envios = () => peticiones.mock.calls.filter(([url]) => url.endsWith("/confirmaciones"));
+  await usuario.click(boton);
+  expect(envios()).toHaveLength(0);
+  await usuario.click(casillas[0]);
+  expect((casillas[1] as HTMLInputElement).checked).toBe(false);
+  await usuario.click(boton);
+  await screen.findByText("Reserva r-1 · cerrada");
+  expect(envios()).toHaveLength(1);
+  const [ruta, opciones] = envios()[0];
+  expect(ruta).toBe("/api/reservas/r-1/confirmaciones");
+  expect(JSON.parse(String(opciones?.body))).toEqual({
+    cantidadRecibida: 6, costoTransporte: 0, versionAvisoAceptada: "v1",
+  });
 });

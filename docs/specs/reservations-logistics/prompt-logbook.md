@@ -154,6 +154,22 @@ José solicitó contrastar seis parches con la rúbrica de Kelly, ejecutar Gemin
 
 14 de diciembre. José pidió cerrar los aportes propios antes de informar al grupo. Codex contrastó el balance con la sección 3 y comprobó que encaja en el espacio de José del borrador de Kelly en f7293a4. Se entrega por separado para que Kelly lo consolide. Se conservaron la paleta y la tipografía de la base web y se añadió una prueba del estado textual de la tarjeta de reserva. La compilación y las 21 pruebas web pasaron tanto con la base de develop 21f031f como con el código web del PR #39 en una copia temporal, aplicando los ajustes en ambos casos. Se usaron imágenes locales de pruebas y jsdom. Estas verificaciones no evalúan el aspecto en dispositivos reales ni incluyen el parche experimental de actualización del catálogo.
 
+### Sustentación · Acceso al expediente y paneles compartidos
+
+15 de diciembre. José pidió preparar las tareas de RES para la sustentación en una rama aparte de la entrega. Codex conectó las tarjetas con el expediente de CUM por el identificador de reserva. App conserva la selección solo durante el contexto activo. Se reutilizaron las fuentes del PR #51 y se alinearon los paneles en estilos.css. Se requiere coordinar el cambio de App.tsx con IAM antes de integrar.
+
+Con Node 22 se completaron el build y las 35 pruebas web. La prueba de App.reservas verifica selección, nueva consulta, cabeceras de organización y limpieza al cambiar de contexto. En Chromium con HTTP simulado para una receptora, el contexto y los paneles DON, RES y CUM midieron 292, 362, 720, 1152 y 1152 px en ventanas de 320, 390, 768, 1440 y 1600 px, respectivamente, sin desbordamiento horizontal. El foco llegó a cum-expediente. La primera ejecución carecía de libnss3 y se repitió con las bibliotecas del paquete de Chromium. Falta validar contra la API real.
+
+### Sustentación · Aviso de responsabilidad de la receptora
+
+15 de diciembre de 2026. José pidió definir el contenido y dejar operativa la confirmación. Codex incorporó la primera redacción del aviso v1 del prototipo según RN-12 y el artículo 18 de la [Ley 1990 de 2019](https://apps.procuraduria.gov.co/Normograma/compilacion/docs/ley_1990_2019.htm), consultado el 15 de diciembre de 2026. La versión coincide con la política de RES. El texto se conserva en web/src/reservas/aviso.ts. Las aceptaciones de prueba anteriores a esta redacción no acreditan que se mostrara este texto.
+
+Pasaron el build y 36 pruebas web. En Chromium con HTTP simulado, la confirmación de dos unidades sin aceptar quedó bloqueada. Al aceptar se envió una sola solicitud con costo cero y versión v1, la reserva quedó cerrada y se abrió el expediente. Sin desbordamiento en 320, 390, 768, 1440 y 1600 px. Por separado pasaron las 25 pruebas RES con PostgreSQL temporal y pgvector/pgvector:pg16. La imagen inicial postgres:16-alpine carecía de la extensión vector y fallaba al migrar.
+
+### Sustentación · Revisión de David en el PR #55
+
+15 de diciembre. Tras la revisión, Codex redujo la propuesta v1 previa a la integración al alcance de RN-12, retiró del cambio las dos ediciones de docs/plan y documentó el límite del registro por versión. El acceso al expediente desde RES solo se entrega al perfil de receptora para preservar el formulario de prevalidación de la donante. Se mantuvo la gestión actual del foco en App hasta coordinar con CUM. El build y las 37 pruebas de la web, incluida la demo, pasaron.
+
 ### Sustentación · Semilla local
 
 15 de diciembre de 2026. José solicitó preparar la semilla de datos para la demostración. Codex usó el bootstrap oficial y peticiones a la API real a través de nginx, con un proyecto Compose separado por escenario. La consulta de organizaciones pendientes como solicitante devolvió 404 y se corrigió usando la sesión administradora. La lectura inmediata de un expediente devolvió 403 antes del procesamiento del outbox. Se añadió una espera acotada. Se probó el arranque desde cero y la repetición sobre una base ya poblada. Se verificaron dos organizaciones, tres lotes con saldos 20, 13 y 10, dos reservas y dos expedientes íntegros con dos y tres registros. Los escenarios de prueba adicionales se detuvieron sin borrar volúmenes. El comando de scripts/SEMILLA.md dejó la web respondiendo 200.
