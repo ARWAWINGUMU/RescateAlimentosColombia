@@ -1,0 +1,28 @@
+diff --git a/tests/identity_access/test_registro_sesiones.py b/tests/identity_access/test_registro_sesiones.py
+index a2563dd..eefec01 100644
+--- a/tests/identity_access/test_registro_sesiones.py
++++ b/tests/identity_access/test_registro_sesiones.py
+@@ -103,3 +103,23 @@ def test_token_alterado_y_firma_ajena(acceso):
+     for invalido in ["no-es-jwt", token + "x", ajeno.emitir(usuario.id, sesion)]:
+         with pytest.raises(NoAutenticado):
+             servicio.autenticar(invalido)
++
++
++def test_logout_vencido_no_revoca_otra_sesion(acceso):
++    servicio, repo, _, instante = acceso
++    persona = servicio.registrar("sesiones@example.org", "Fixture", "sintetica")
++    token_a, sesion_a = servicio.iniciar("sesiones@example.org", "sintetica")
++    instante[0] += timedelta(minutes=20)
++    token_b, sesion_b = servicio.iniciar("sesiones@example.org", "sintetica")
++    originales = dict(repo.sesiones)
++    instante[0] = sesion_a.expira_en
++    with pytest.raises(NoAutenticado) as fallo:
++        servicio.cerrar(token_a)
++    assert fallo.value.codigo == "sesion_invalida"
++    assert repo.sesiones[sesion_a.id].revocada_en is None
++    assert servicio.autenticar(token_b).id == persona.id
++    assert len(repo.sesiones) == 2
++    assert repo.sesiones == originales
++    for sesion in (sesion_a, sesion_b):
++        assert repo.sesiones[sesion.id].creada_en == sesion.creada_en
++        assert repo.sesiones[sesion.id].expira_en == sesion.expira_en

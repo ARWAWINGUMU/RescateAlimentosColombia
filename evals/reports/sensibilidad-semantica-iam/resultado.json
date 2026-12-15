@@ -1,0 +1,46 @@
+{
+  "base": "77f8b168f73fb7a1e7090e198a8a95afd4abbbcd",
+  "fecha": "2026-12-14",
+  "casos": [
+    {
+      "tarea": "T-IAM-04",
+      "mutante": "nfc",
+      "nodo": "tests/identity_access/test_registro_sesiones.py::test_registro_nombre_nfc_y_limites",
+      "original": 0,
+      "alterado": 1,
+      "restaurado": 0,
+      "fallo": "asercion",
+      "parche_sha256": "fac4dd008b6d53901f371387f46f54a889ff71efc7a1df39329d013b1f03004b"
+    },
+    {
+      "tarea": "T-IAM-04",
+      "mutante": "longitud",
+      "nodo": "tests/identity_access/test_registro_sesiones.py::test_registro_nombre_nfc_y_limites",
+      "original": 0,
+      "alterado": 1,
+      "restaurado": 0,
+      "fallo": "asercion",
+      "parche_sha256": "fac4dd008b6d53901f371387f46f54a889ff71efc7a1df39329d013b1f03004b"
+    },
+    {
+      "tarea": "T-IAM-05",
+      "mutante": "patron",
+      "nodo": "tests/identity_access/test_registro_sesiones.py::test_patron_correo_compilado_preserva_contrato",
+      "original": 0,
+      "alterado": 1,
+      "restaurado": 0,
+      "fallo": "asercion",
+      "parche_sha256": "8c15f6f53934f632e7a5681853b1b6aad151d0938f280e88c3310c74a4809ad4"
+    },
+    {
+      "tarea": "T-IAM-05",
+      "mutante": "minusculas",
+      "nodo": "tests/identity_access/test_registro_sesiones.py::test_patron_correo_compilado_preserva_contrato",
+      "original": 0,
+      "alterado": 1,
+      "restaurado": 0,
+      "fallo": "asercion",
+      "parche_sha256": "8c15f6f53934f632e7a5681853b1b6aad151d0938f280e88c3310c74a4809ad4"
+    }
+  ]
+}

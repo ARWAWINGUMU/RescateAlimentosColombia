@@ -1,0 +1,21 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________ test_patron_correo_compilado_preserva_contrato ________________
+
+    def test_patron_correo_compilado_preserva_contrato():
+        import re
+    
+        from rescate.identity_access.domain.identidad import _PATRON_CORREO, normalizar_correo
+        from rescate.shared.errores import DatosInvalidos
+    
+        assert isinstance(_PATRON_CORREO, re.Pattern)
+        assert normalizar_correo(" PERSONA@EXAMPLE.ORG ") == "persona@example.org"
+        for correo in ("", "a@b", "a b@c.org", "a@@b.org"):
+>           with pytest.raises(DatosInvalidos) as fallo:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE DatosInvalidos
+
+tests\identity_access\test_registro_sesiones.py:117: Failed
+=========================== short test summary info ===========================
+FAILED tests/identity_access/test_registro_sesiones.py::test_patron_correo_compilado_preserva_contrato
+1 failed in 0.59s

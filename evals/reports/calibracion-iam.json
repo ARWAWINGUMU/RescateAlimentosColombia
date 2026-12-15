@@ -1,0 +1,49 @@
+{
+  "total": 5,
+  "determinista": {
+    "T-IAM-01": true,
+    "T-IAM-02": true,
+    "T-IAM-03": true,
+    "T-IAM-04": true,
+    "T-IAM-05": true
+  },
+  "pendientes_humano": [],
+  "pendientes_juez": [],
+  "doble_grader": {
+    "n": 5,
+    "aprobadas": 5,
+    "tasa": 1.0
+  },
+  "calibracion": {
+    "calidad_legibilidad": {
+      "n": 5,
+      "acuerdo": 0.8,
+      "kappa": 0.0
+    },
+    "casos_borde": {
+      "n": 5,
+      "acuerdo": 0.8,
+      "kappa": 0.0
+    },
+    "pruebas_no_enganosas": {
+      "n": 5,
+      "acuerdo": 0.6,
+      "kappa": 0.0
+    },
+    "aprueba": {
+      "n": 5,
+      "acuerdo": 0.6,
+      "kappa": 0.0
+    }
+  },
+  "discrepancias": {
+    "T-IAM-04": [
+      "calidad_legibilidad",
+      "pruebas_no_enganosas"
+    ],
+    "T-IAM-05": [
+      "casos_borde",
+      "pruebas_no_enganosas"
+    ]
+  }
+}
