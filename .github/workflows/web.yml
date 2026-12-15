@@ -7,6 +7,7 @@ on:
       - "web/**"
       - "docs/architecture/openapi/reservations-logistics.json"
       - "docs/architecture/openapi/identity-access.json"
+      - "docs/architecture/openapi/compliance-traceability.json"
       - ".github/workflows/web.yml"
   workflow_dispatch:
 
@@ -31,5 +32,7 @@ jobs:
       - run: git diff --exit-code -- src/iam/contrato.ts
       - run: npm run generar:res
       - run: git diff --exit-code -- src/reservas/contrato.ts
+      - run: npm run generar:cum
+      - run: git diff --exit-code -- src/cumplimiento/contrato.ts
       - run: npm test
       - run: npm run build

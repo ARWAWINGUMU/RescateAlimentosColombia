@@ -5,6 +5,7 @@ import { cerrar, type Organizacion, type Sesion } from "./iam/api";
 import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
 import { Reservas } from "./reservas/Reservas";
 import { Organizaciones } from "./iam/Organizaciones";
+import { Cumplimiento } from "./cumplimiento/Cumplimiento";
 
 export function App() {
   const [sesion, autenticar] = useState<Sesion>();
@@ -75,6 +76,7 @@ export function App() {
         {contexto.perfil === "ADMINISTRADOR" ? <Organizaciones token={contexto.token} administrativa /> :
           <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }} />}
       </ProveedorSesion>}
+      {contexto && <Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil} sesion={contexto} />}
     </main>
   </div>;
 }

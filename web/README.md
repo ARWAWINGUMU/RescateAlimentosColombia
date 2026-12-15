@@ -29,10 +29,19 @@ La API actual no expone un listado general de membresías ni una bandeja adminis
 - Reservas ya está montado con sus propiedades originales. DON puede pasarle `lote` al seleccionar catálogo y usar `alCambiar` para actualizar saldos. El texto/versión de `aviso` debe provenir del acuerdo funcional, no inventarse; sin él, RES no permite confirmar recepción desde esa vista.
 - DON y CUM pueden añadir sus componentes y tipos en sus carpetas dentro de `src/`. Coordinar el cambio de menú/composición en App para evitar conflictos; no crear otra sesión, SPA ni otro servicio backend.
 - Al cambiar organización o cerrar sesión se desmontan las vistas. Token solo en memoria; recargar exige ingresar de nuevo. IAM limpia la sesión visible al recibir 401 en su cliente; RES emite el mismo evento al recibir 401 en consultas o acciones. Un 403 conserva la sesión.
-- Tipos IAM: `npm run generar:iam`, desde el OpenAPI versionado. Tipos RES: `npm run generar:res`. CI verifica ambos contratos. Regenerar tipos no modifica el contrato del servidor.
+- Tipos IAM: `npm run generar:iam`, desde el OpenAPI versionado. Tipos RES: `npm run generar:res`. Tipos CUM: `npm run generar:cum`. CI verifica los tres contratos. Regenerar tipos no modifica el contrato del servidor.
+
+## Cumplimiento y trazabilidad (CUM)
+
+`src/cumplimiento/Cumplimiento.tsx` se monta debajo de la vista de cada perfil y usa las tres rutas del contrato de CUM, sin endpoints nuevos:
+
+- **Expediente de auditoría** (`GET /api/auditoria/expedientes/{id}`): historial encadenado de una donación, lote o reserva, con el estado de integridad de la cadena. El administrador ve todo; donante y receptora, solo los registros en los que participa su organización. Si no participa, la API responde 404 sin revelar si el identificador existe.
+- **Prevalidación** (`POST /api/prevalidaciones`, `GET /api/prevalidaciones/{id}`): el donante la solicita con los datos del lote y, opcionalmente, la foto de la etiqueta (JPEG, PNG o WebP, máximo 5 MB); el dueño o un administrador la consultan por identificador. El resultado es consultivo: muestra modo (IA o Reglas), hallazgos con su regla y fuente normativa, y nunca aprueba ni rechaza (RN-12). Sin clave de Gemini responde en modo Reglas.
+
+El identificador se escribe a mano porque CUM no expone listados. Para integrarlo en la publicación de DON: `Prevalidacion` acepta `lote` (prellenar el formulario) y `alPrevalidar` (recibir el resultado), y `ResultadoPrevalidacion` solo presenta una respuesta ya obtenida. Las categorías y unidades del formulario son las provisionales de CUM hasta que DON exponga su catálogo.
 
 ## Validación y alcance
 
 Las pruebas de UI usan HTTP simulado y verifican credenciales, errores, timeout, sesión, limpieza de contexto y decisiones con control de versión. No se presentan como pruebas de seguridad de V1 contra una API desplegada. La pantalla de acceso se comprobó en navegador local. El recorrido real API/PostgreSQL y los vectores HTTP tienen su propia evidencia; V1 y demo completa siguen en el plan E3 de Yeiner.
 
-Este incremento desbloquea la integración de vistas. El catálogo/publicación DON, expediente/prevalidación CUM y el aviso de recepción se conectan con sus dueños; no se anuncian como pantallas terminadas por la existencia del esqueleto.
+Este incremento desbloquea la integración de vistas. El catálogo/publicación DON y el aviso de recepción se conectan con sus dueños; no se anuncian como pantallas terminadas por la existencia del esqueleto.

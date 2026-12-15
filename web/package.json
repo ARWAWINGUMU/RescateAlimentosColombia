@@ -9,7 +9,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "generar:res": "openapi-typescript ../docs/architecture/openapi/reservations-logistics.json -o src/reservas/contrato.ts",
-    "generar:iam": "openapi-typescript ../docs/architecture/openapi/identity-access.json -o src/iam/contrato.ts"
+    "generar:iam": "openapi-typescript ../docs/architecture/openapi/identity-access.json -o src/iam/contrato.ts",
+    "generar:cum": "openapi-typescript ../docs/architecture/openapi/compliance-traceability.json -o src/cumplimiento/contrato.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

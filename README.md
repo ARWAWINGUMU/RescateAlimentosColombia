@@ -22,7 +22,7 @@ docker compose up --build
 ```
 
 - API: http://localhost:8000. La documentación interactiva está en http://localhost:8000/docs.
-- Web: http://localhost:8080, con acceso IAM y conexión de Reservas. Guía de cuentas, proxy e integración de las vistas de cada contexto en [web/README.md](web/README.md). DON/CUM completan sus pantallas sobre esta SPA.
+- Web: http://localhost:8080, con acceso IAM y conexión de Reservas. Incluye el expediente de auditoría y la prevalidación de CUM. Guía de cuentas, proxy e integración de las vistas de cada contexto en [web/README.md](web/README.md). DON completa sus pantallas sobre esta SPA.
 - `GET /salud`: el proceso responde. `GET /salud/lista`: la base de datos responde (503 si no).
 - Al arrancar, el contenedor aplica las migraciones de cada esquema (`shared`, `iam`, `don`, `res`, `cum`).
 - Compose y `.env.example` usan `AUTENTICACION=iam` para la UI: sesión Bearer y representación comprobada. Un `.env` anterior debe actualizarse explícitamente si aún usa `fake`.
