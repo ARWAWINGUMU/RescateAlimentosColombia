@@ -140,3 +140,21 @@ it("rechaza en el navegador una imagen de tipo no admitido sin llamar a la API",
   expect((await screen.findByRole("alert")).textContent).toBe("La imagen debe ser JPEG, PNG o WebP.");
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("si la foto no se puede leer, lo informa y no llama a la API", async () => {
+  const { fetch, usuario } = red(() => Response.json(prevalidacion, { status: 201 }));
+  vi.stubGlobal("FileReader", class {
+    onerror?: () => void;
+    readAsDataURL() { queueMicrotask(() => this.onerror?.()); }
+  });
+  render(<Cumplimiento sesion={donante} />);
+  await usuario.selectOptions(screen.getByLabelText("Categoría"), "CAT-01");
+  await usuario.type(screen.getByLabelText("Descripción del alimento"), "Pan");
+  await usuario.type(screen.getByLabelText("Cantidad"), "1");
+  await usuario.selectOptions(screen.getByLabelText("Unidad"), "kg");
+  await usuario.type(screen.getByLabelText("Fecha límite"), "2026-12-20");
+  await usuario.upload(screen.getByLabelText(/Foto de la etiqueta/), new File(["x"], "etiqueta.png", { type: "image/png" }));
+  await usuario.click(screen.getByRole("button", { name: "Prevalidar lote" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("No se pudo leer la imagen.");
+  expect(fetch).not.toHaveBeenCalled();
+});

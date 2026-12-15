@@ -22,7 +22,7 @@ docker compose up --build
 ```
 
 - API: http://localhost:8000. La documentación interactiva está en http://localhost:8000/docs.
-- Web: http://localhost:8080, con acceso IAM y conexión de Reservas. Incluye el expediente de auditoría y la prevalidación de CUM. Guía de cuentas, proxy e integración de las vistas de cada contexto en [web/README.md](web/README.md). DON completa sus pantallas sobre esta SPA.
+- Web: http://localhost:8080, con acceso IAM y las vistas de los cuatro contextos: organizaciones (IAM), donaciones y catálogo (DON), reservas (RES), y expediente de auditoría y prevalidación (CUM). Guía de cuentas, proxy e integración en [web/README.md](web/README.md).
 - `GET /salud`: el proceso responde. `GET /salud/lista`: la base de datos responde (503 si no).
 - Al arrancar, el contenedor aplica las migraciones de cada esquema (`shared`, `iam`, `don`, `res`, `cum`).
 - Compose y `.env.example` usan `AUTENTICACION=iam` para la UI: sesión Bearer y representación comprobada. Un `.env` anterior debe actualizarse explícitamente si aún usa `fake`.
@@ -42,6 +42,25 @@ Con PostgreSQL (pruebas `@pytest.mark.integracion`):
 ```bash
 docker compose up -d db
 DATABASE_URL=postgresql+psycopg://rescate:rescate@localhost:5432/rescate uv run pytest
+```
+
+Pruebas de seguridad (negativas, contra la API en ejecución con `AUTENTICACION=iam`). Sin `RESCATE_API_URL` se omiten. Usar un proyecto Compose aislado y con volumen nuevo, nunca una base con datos reales; el detalle y el vector de cada contexto están en [tests/security/README.md](tests/security/README.md) y `docs/security/`:
+
+```bash
+export POSTGRES_PUERTO=127.0.0.1:55510 API_PUERTO=127.0.0.1:18010 AUTENTICACION=iam \
+  IAM_JWT_KEY=seguridad-clave-sintetica-no-real-0123456789abcdef OUTBOX_INTERVALO_S=1 GEMINI_API_KEY=
+docker compose -p seguridad up -d --build --wait
+RESCATE_API_URL=http://127.0.0.1:18010 RESCATE_DOCKER_PROYECTO=seguridad \
+  IAM_SECURITY_JWT_KEY=seguridad-clave-sintetica-no-real-0123456789abcdef \
+  DATABASE_URL=postgresql+psycopg://rescate:rescate@127.0.0.1:55510/rescate \
+  uv run pytest tests/security -v
+docker compose -p seguridad down -v
+```
+
+Pruebas de la web (Node 24):
+
+```bash
+cd web && npm ci && npm test && npm run build
 ```
 
 ## Evaluación de artefactos generados
@@ -85,8 +104,11 @@ evaluación con Gemini y la calibración humana se registran por separado.
 | `docs/architecture/` | Diagramas C4, contratos entre contextos (`contratos-frontera.md`), ADR y OpenAPI |
 | `docs/specs/` | Especificaciones por Bounded Context, RTM y bitácora de prompts |
 | `src/rescate/` | Código: `shared/` (base común y contratos) y un paquete por contexto |
-| `tests/` | Pruebas automáticas |
-| `skills/` | Skills de E2 (arquitectura y programación) y registro de revisión humana |
+| `tests/` | Pruebas automáticas; `tests/security/` son las pruebas negativas por HTTP ([guía](tests/security/README.md)) |
+| `evals/` | Golden Dataset, graders, rúbricas y reportes de E3 ([pipeline](evals/PIPELINE.md)) |
+| `web/` | SPA compartida ([guía](web/README.md)) |
+| `docs/security/` | Vector de amenaza de cada contexto |
+| `skills/` | Skills de E2 (arquitectura y programación) y E3 (calidad y seguridad), y registro de revisión humana |
 | `.opencode/skills/` | Skills de E1 (especificación) |
 
 ## Entrega 3 · verificación reproducible
@@ -122,4 +144,4 @@ Usar un directorio de salida nuevo en cada ejecución. Revisar resultado.json y 
 El [pipeline](evals/PIPELINE.md) distingue generación, reproducción y juez externo.
 Sin juez solo se valida el grader determinista. Ver [calibración](evals/revision-res.md),
 [mediciones de carga](evals/nfr/README.md) e [integración de las vistas](docs/plan/e3-vistas-res.md).
-Compose levanta la API y la base. El frontend aún requiere la SPA compartida.
+Compose levanta la base, la API y la web.

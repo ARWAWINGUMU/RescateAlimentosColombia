@@ -62,7 +62,11 @@ export function Prevalidacion({ sesion, lote, alPrevalidar }: Props) {
     if (archivo) {
       if (!MIMES.includes(archivo.type)) return fallar("La imagen debe ser JPEG, PNG o WebP.");
       if (archivo.size > MAX_IMAGEN_BYTES) return fallar("La imagen supera los 5 MB permitidos.");
-      imagen = { mime: archivo.type as Imagen["mime"], base64: await aBase64(archivo) };
+      try {
+        imagen = { mime: archivo.type as Imagen["mime"], base64: await aBase64(archivo) };
+      } catch (e) {
+        return fallar((e as Error).message);
+      }
     }
     const solicitud: Solicitud = {
       categoria: texto("categoria"),
