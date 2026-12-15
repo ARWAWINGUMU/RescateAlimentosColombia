@@ -140,7 +140,7 @@ Responsable: David. Plantilla: `../prompt-logbook.md`.
 - **Prompt refinado:** "Reescribe cada criterio con datos concretos: valores parametrizados, el resultado `Integridad` esperado, el `resultado` del evento y la prohibición de modificar pruebas existentes. Convierte los dos defectos reales en tareas de corrección. Agrega al validador la regla que detecta un `\r` en los nodos."
 - **Resultado válido y cómo se verificó:** las cinco tareas cubren 4 tipos (`correccion_defecto` ×2, `regla_negocio`, `casos_borde`, `refactorizacion`). En la base sus nodos no existen o fallan; con la referencia pasan y aprueban el grader determinista de RES. Para T-CUM-03 se probaron dos mutantes de `verificar_cadena`: 2 de 4 y 1 de 4 pruebas fallan. Validador sobre la versión final: 0 errores. Suite: 455 pasan.
 - **Artefactos afectados:** `evals/dataset/tareas-cum.jsonl`, `evals/reports/referencia-cum/`, `skills/eval-task-writer/`, `tests/skills/test_validar_tareas.py`.
-- **Sesión exportada:** pendiente.
+- **Sesión exportada:** [docs/ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md](../../ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md) (sesión de Claude Code del 13 y 14 de diciembre; ver el índice en `docs/ai-sessions/cum/README.md`).
 
 ### PL-CUM-10 — Vector V4 y pruebas negativas de seguridad de CUM
 
@@ -153,7 +153,7 @@ Responsable: David. Plantilla: `../prompt-logbook.md`.
 - **Prompt refinado:** "Acota largo y caracteres de control sin cambiar el contrato vigente: compara el OpenAPI antes y después. Oculta el token en el repr. Guarda las salidas con `grep -a` y sin rutas locales."
 - **Resultado válido y cómo se verificó:** antes 24 pasan, 10 fallan y 1 xfail; después 34 pasan y 1 xfail (SEG-CUM-08, reescritura completa de la cadena, riesgo residual documentado y comprobado con `--runxfail`). Repetido sobre la rama integrada `feature/cum-e3`: 34 pasan, 1 xfail. `ruff --select S`: 2 avisos S608 que son falsos positivos; `pip-audit`: 0 vulnerabilidades.
 - **Artefactos afectados:** `tests/security/`, `src/rescate/compliance_traceability/adapters/api.py`, `docs/security/vector-cum.md`, `evals/reports/seguridad-cum/`, `requirements.md` (RF-CUM-02, RF-CUM-04), `scenarios.feature` (ESC-CUM-32, 33), `traceability.csv`, OpenAPI de CUM.
-- **Sesión exportada:** pendiente.
+- **Sesión exportada:** [docs/ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md](../../ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md) (sesión de Claude Code del 13 y 14 de diciembre; ver el índice en `docs/ai-sessions/cum/README.md`).
 
 ### PL-CUM-11 — Conjunto de evaluación de NFR-CUM-03 y primera medición
 
@@ -166,7 +166,7 @@ Responsable: David. Plantilla: `../prompt-logbook.md`.
 - **Prompt refinado:** "Envuelve el puerto en el evaluador para registrar tipo, causa y código HTTP de cada falla, sin el mensaje del proveedor, y sin tocar el adaptador."
 - **Resultado válido y cómo se verificó:** `generar.py --verificar` regenera las 34 imágenes sin diferencias de píxel. Las pruebas del cálculo de métricas pasan, y el modo de prueba da los valores esperados por diseño (30/34, 5/6). La primera corrida (2,9 %) reflejó fallas del proveedor; el diagnóstico fue `429 RESOURCE_EXHAUSTED`. Con una clave nueva y `gemini-3.5-flash-lite` se cumplen las cuatro metas: 97,06 % de exactitud (el único fallo fue otro 429), 0 sin cita, 0 estados prohibidos y 6 de 6 discrepancias detectadas.
 - **Artefactos afectados:** `evals/nfr-cum-03/`, `evals/reports/nfr-cum-03/`, `tests/compliance_traceability/test_nfr_cum_03_metricas.py`, `requirements.md` (NFR-CUM-03), `pyproject.toml` (Pillow en `dev`).
-- **Sesión exportada:** pendiente.
+- **Sesión exportada:** [docs/ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md](../../ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md) (sesión de Claude Code del 13 y 14 de diciembre; ver el índice en `docs/ai-sessions/cum/README.md`).
 
 ### PL-CUM-12 — RAG normativo y agente LangGraph de prevalidación
 
@@ -179,7 +179,7 @@ Responsable: David. Plantilla: `../prompt-logbook.md`.
 - **Prompt refinado:** "Usa `Any` en lugar de genéricos de 3.12; importa como lo hace DON; corrige `domain.md` §6 y RF-CUM-04 (d): la recuperación es interna (puerto + pgvector) y MCP es un canal de solo lectura para clientes externos."
 - **Resultado válido y cómo se verificó:** 30 pruebas unitarias nuevas (cita válida, cita inventada descartada y contada, tiempo agotado y proveedor caído en cada nodo con fallback, nunca aprobado ni rechazado) y 3 de integración con pgvector. Con la clave real: `gemini-embedding-001` confirmado con `models.list()`, 17 fragmentos indexados, una segunda pasada sin llamadas, y para "pan tajado" la recuperación devuelve primero el art. 8 num. 2 de la Ley 1990. Con `gemini-3.5-flash-lite` apareció un defecto que los dobles no veían (RH-CUM-15: plazo de 8 s que Gemini rechaza); corregido, la prevalidación con imagen terminó en modo `IA` en 2,8 s, con un `IA-NORMA` citado y validado.
 - **Artefactos afectados:** `src/rescate/compliance_traceability/` (dominio, puertos, `adapters/ia/`, persistencia, migración 002), ADR-004 §3.1 y §4.1, `c4-contenedores.mmd`, `domain.md`, `requirements.md`, `specs/004-compliance-traceability/`.
-- **Sesión exportada:** pendiente.
+- **Sesión exportada:** [docs/ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md](../../ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md) (sesión de Claude Code del 13 y 14 de diciembre; ver el índice en `docs/ai-sessions/cum/README.md`).
 
 ### PL-CUM-13 — Servidor MCP de solo lectura de CUM
 
@@ -192,7 +192,7 @@ Responsable: David. Plantilla: `../prompt-logbook.md`.
 - **Prompt refinado:** "Escribe contra `MCPServer` de la 2.x y fija `mcp>=2.3,<3`. Redirige stdout a stderr durante la composición. Filtra datos personales solo en los `datos` de los eventos."
 - **Resultado válido y cómo se verificó:** 16 pruebas por stdio (incluidos id inválido, id inexistente y una herramienta no expuesta) y 1 de integración con PostgreSQL. Sesión real con Claude Code: el servidor quedó `connected` con sus dos herramientas y devolvió `integra: true` para `lote-demo-1`. Transcripciones literales en `mcp-cum.md` §6 y §7.
 - **Artefactos afectados:** `src/rescate/compliance_traceability/adapters/mcp/`, `tests/compliance_traceability/test_mcp*.py`, `docs/architecture/mcp-cum.md`, `docs/architecture/mcp-cum.ejemplo.json`, `scripts/mcp_cum_sesion.py`, ADR-004 §3.2 y §4.2, `c4-contenedores.mmd`.
-- **Sesión exportada:** pendiente.
+- **Sesión exportada:** [docs/ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md](../../ai-sessions/cum/2026-12-13-al-14-evals-seguridad-rag-y-mcp.md) (sesión de Claude Code del 13 y 14 de diciembre; ver el índice en `docs/ai-sessions/cum/README.md`).
 
 ### PL-CUM-14 — Vistas web de CUM: expediente de auditoría y prevalidación
 
@@ -205,7 +205,20 @@ Responsable: David. Plantilla: `../prompt-logbook.md`.
 - **Prompt refinado:** "Hagamos todo lo que tengamos de nuestro lado, el informe no hasta próximo aviso."
 - **Resultado válido y cómo se verificó:** 8 pruebas nuevas de componente (29 en total en la web) y `npm run build` sin errores de tipos. Comprobación contra el sistema real en un proyecto Compose aislado, con `AUTENTICACION=iam` y sin clave de Gemini: el escenario se sembró con `tests/security/cum_entorno.py` y, desde el navegador, el administrador consultó una prevalidación (modo Reglas, hallazgo R-PRE-3 con su cita de la Ley 1990 de 2019) y el expediente de un lote (`LotePublicado`, `ReservaCreada`, `InventarioComprometido`, cadena íntegra). Dentro del contenedor `api` se confirmaron las cuatro variables de CUM. La fusión de prueba con la rama de DON no reporta conflictos. No se probó desde el navegador la solicitud de prevalidación con foto ni el modo IA.
 - **Artefactos afectados:** `web/src/cumplimiento/`, `web/src/App.tsx`, `web/package.json` (`generar:cum`), `.github/workflows/web.yml`, `docker-compose.yml`, `web/README.md`, `README.md`, `skills/revision-humana.md` (RH-CUM-16 y 17).
-- **Sesión exportada:** pendiente.
+- **Sesión exportada:** [sesión CUM](../../ai-sessions/cum/2026-12-14-vistas-web-de-cum-y-revisiones.md).
+
+### PL-CUM-15 — Mejora de los formularios de CUM con una guía de diseño externa
+
+- **Fecha / autor / herramienta y modelo:** 2026-12-14 / David / Claude Code (Claude Fable 5.2), con la guía `frontend-design` de `anthropics/skills` como material de apoyo (herramienta de terceros: no es una Skill del equipo ni se versiona en el repositorio).
+- **Objetivo:** mejorar la interfaz de CUM sin tocar los archivos compartidos ni los de otros contextos, y dejar las vistas listas para enlazarse desde DON y RES.
+- **Técnica aplicada y por qué:** revisión antes de usar y plan antes de construir. La guía se descargó del repositorio oficial y se revisó como dato externo (sin caracteres invisibles, comentarios ocultos, URLs ni comandos) antes de aplicarla. Después se recorrió la web real como donante y se pidió un plan priorizado, con dueño por cambio, antes de escribir código.
+- **Prompt inicial:** "¿Podemos buscar un skill en la web para mejorar la UI?"
+- **Respuesta obtenida:** comparación de cuatro guías públicas y recomendación de `frontend-design`. Tras recorrer la web, cinco hallazgos: tres estilos visuales distintos en una misma página, todo apilado sin navegación, el lote se digita dos veces (publicar y prevalidar), identificadores copiados a mano y formularios desalineados. Plan de cinco cambios con su dueño; solo dos mitades eran de CUM.
+- **Qué falló o quedó ambiguo:** la primera regla para acotar el ancho del campo de consulta no tuvo efecto: la base compartida fija `max-width:100%` en los `label` con mayor especificidad, y se vio en el navegador (el campo seguía estirado). La guía ya advertía de selectores que se anulan entre sí. Los cambios de mayor impacto (navegación por secciones y un solo sistema visual) quedan fuera: tocan `App.tsx` y `estilos.css`, que son de otros dueños.
+- **Prompt refinado:** "Sí, adelante y subimos el PR y mensaje al grupo." (alcance: solo la parte de CUM del plan).
+- **Resultado válido y cómo se verificó:** formularios de CUM en rejilla (campos cortos en columnas; descripción, foto y botón a fila completa), consultas con campo y botón en una línea, y `Cumplimiento` acepta `lote` y `expediente` para abrirse desde otra vista. 2 pruebas nuevas (34 en la web) y build sin errores. Comprobado en el navegador contra la API real, en un proyecto Compose aislado y sembrado con `tests/security/cum_entorno.py`: como donante se consultaron una prevalidación y el expediente de un lote. El ajuste final de especificidad no se volvió a comprobar en el navegador.
+- **Artefactos afectados:** `web/src/cumplimiento/` (`Cumplimiento.tsx`, `Expediente.tsx`, `Prevalidacion.tsx`, `cumplimiento.css`, pruebas), `web/README.md`.
+- **Sesión exportada:** [sesión CUM](../../ai-sessions/cum/2026-12-14-vistas-web-de-cum-y-revisiones.md).
 
 ### PL-CUM-16 — Imagen de la web: fotos, logo, tipografía y pie
 
@@ -218,4 +231,4 @@ Responsable: David. Plantilla: `../prompt-logbook.md`.
 - **Prompt refinado:** "Antes del PR, podrias ayudarme a generar un logo para la página y la tipografía de la misma sea más llamativa." y después "Agreguemos icono bandera de Colombia y el mensajito Hecho con ❤️ en Bogotá Colobmia como footer en todas las páginas."
 - **Resultado válido y cómo se verificó:** franjas arriba y abajo en el acceso y columnas laterales fijas desde 1500 px de ancho en el resto; logo SVG propio junto a la marca y como icono de la pestaña; Fraunces en títulos y DM Sans en el texto, servidas por la propia web; pie con la bandera en SVG. Las 33 pruebas de la web pasan y `npm run build` termina sin errores. Comprobado en el navegador a 1920×1080 contra la web servida por nginx con su política de seguridad, en el acceso y con sesión iniciada. La IA no cometió errores que el equipo tuviera que corregir: no hay entrada nueva en `skills/revision-humana.md`.
 - **Artefactos afectados:** `web/src/assets/` (cuatro fotos, `logo.svg`, `CREDITOS.md`), `web/src/estilos.css`, `web/src/main.tsx`, `web/index.html`, `web/package.json` y `web/package-lock.json` (`@fontsource-variable/fraunces`, `@fontsource-variable/dm-sans`).
-- **Sesión exportada:** pendiente.
+- **Sesión exportada:** [sesión CUM](../../ai-sessions/cum/2026-12-14-imagen-de-la-web.md).

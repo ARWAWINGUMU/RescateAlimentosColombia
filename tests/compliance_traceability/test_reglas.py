@@ -103,6 +103,19 @@ def test_r_pre_4_cantidad_o_unidad_invalida(cambios):
     assert hallazgos[0].severidad is Severidad.INCUMPLE_REGLA
 
 
+def test_r_pre_4_unidad_litro_admitida_por_don_no_genera_hallazgo():
+    """DON admite unidad, kg, litro y paquete: la prevalidación no debe contradecirlo."""
+    assert aplicar_reglas(lote(unidad="litro"), AHORA) == []
+
+
+@pytest.mark.parametrize("unidad", ["g", "l", "ml", "caja", "pan"])
+def test_r_pre_4_unidades_que_don_rechaza_incumplen(unidad):
+    hallazgos = aplicar_reglas(lote(unidad=unidad), AHORA)
+    assert codigos(hallazgos) == ["R-PRE-4"]
+    assert hallazgos[0].severidad is Severidad.INCUMPLE_REGLA
+    assert repr(unidad) in hallazgos[0].mensaje
+
+
 def test_las_reglas_se_acumulan():
     hallazgos = aplicar_reglas(
         lote(categoria="X", cantidad=Decimal(0), fecha_limite=date(2026, 1, 1)), AHORA

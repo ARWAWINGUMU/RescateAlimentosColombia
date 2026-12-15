@@ -12,7 +12,7 @@ import {
 
 // Provisionales en CUM hasta que DON exponga su catálogo (domain/reglas.py).
 const CATEGORIAS = ["CAT-01", "CAT-02", "CAT-03", "CAT-04", "CAT-05", "CAT-06"];
-const UNIDADES = ["unidad", "kg", "g", "l", "ml", "paquete", "caja", "bolsa", "lata", "botella", "pan"];
+const UNIDADES = ["unidad", "kg", "litro", "paquete"];
 const TIPOS_FECHA: [Solicitud["tipoFecha"], string][] = [
   ["vencimiento", "Fecha de vencimiento"],
   ["duracionMinima", "Consumir preferentemente antes de"],
@@ -97,7 +97,7 @@ export function Prevalidacion({ sesion, lote, alPrevalidar }: Props) {
       </p>
 
       {donante && (
-        <form onSubmit={solicitar} key={lote?.loteId ?? "manual"}>
+        <form onSubmit={solicitar} className="cum-campos" key={lote?.loteId ?? "manual"}>
           <label>
             Categoría
             <select name="categoria" required defaultValue={lote?.categoria ?? ""}>
@@ -109,7 +109,7 @@ export function Prevalidacion({ sesion, lote, alPrevalidar }: Props) {
               ))}
             </select>
           </label>
-          <label>
+          <label className="cum-ancho">
             Descripción del alimento
             <textarea name="descripcion" required maxLength={500} rows={2} defaultValue={lote?.descripcion} />
           </label>
@@ -157,15 +157,17 @@ export function Prevalidacion({ sesion, lote, alPrevalidar }: Props) {
             Identificador del lote (opcional)
             <input name="loteId" maxLength={128} pattern={PATRON_ID} defaultValue={lote?.loteId ?? undefined} />
           </label>
-          <label>
+          <label className="cum-ancho">
             Foto de la etiqueta (opcional, JPEG, PNG o WebP, máximo 5 MB)
             <input name="imagen" type="file" accept={MIMES.join(",")} />
           </label>
-          <button disabled={ocupado}>{ocupado ? "Prevalidando…" : "Prevalidar lote"}</button>
+          <div className="cum-ancho">
+            <button disabled={ocupado}>{ocupado ? "Prevalidando…" : "Prevalidar lote"}</button>
+          </div>
         </form>
       )}
 
-      <form onSubmit={consultar}>
+      <form onSubmit={consultar} className="cum-consulta">
         <label>
           Identificador de una prevalidación existente
           <input name="prevalidacionId" required maxLength={128} pattern={PATRON_ID} autoComplete="off" />
