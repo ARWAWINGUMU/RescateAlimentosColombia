@@ -311,6 +311,42 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Evidencia:** `web/src/cumplimiento/Prevalidacion.tsx`, `web/src/cumplimiento/Cumplimiento.test.tsx`.
 - **Lección / límite de la IA:** escribió el camino de error de la red y olvidó el del paso anterior, que también es asíncrono. Las pruebas que ella misma generó seguían el mismo sesgo; el hueco lo vio un revisor que leyó el flujo completo.
 
+### RH-CUM-19 — La lista de unidades de CUM contradecía a la de DON
+
+- **Fecha / autor:** 2026-12-13 (detección) y 2026-12-14 (corrección) · David
+- **Herramienta y modelo:** Claude Code (Claude Fable 5.2)
+- **Qué se pidió:** en E2, la regla R-PRE-4 de la prevalidación con una lista provisional de unidades, mientras DON definía la suya.
+- **Qué generó mal:** la lista provisional de CUM (`g`, `l`, `ml`, `caja`, `bolsa`, `lata`, `botella`, `pan`, sin `litro`) nunca se reconcilió con la que DON fijó después (`unidad`, `kg`, `litro`, `paquete`). La prevalidación contradecía a la publicación en los dos sentidos: marcaba `IncumpleRegla` un lote en `litro` que DON publica, y no decía nada de unidades que DON rechaza.
+- **Categoría:** `integracion`
+- **Cómo se detectó:** el 2026-12-13, al escribir las tareas del Golden Dataset, se comparó la regla con `donations-inventory/domain.md`. Quedó como tarea T-CUM-01, con solución de referencia sobre `19d098d`, y el defecto se dejó sin corregir en la rama. Ninguna prueba cruzaba las dos listas, porque cada contexto probaba la suya.
+- **Corrección:** se aplicó a `develop` la solución de referencia de T-CUM-01: CUM admite exactamente las cuatro unidades de DON, con sus dos pruebas (una para `litro` y una parametrizada con cinco unidades que DON rechaza). El formulario web de CUM ofrece la misma lista. Se corrigió cuando la web de DON empezó a prevalidar desde «Publicar donación» (PR #48) y el defecto pasó a ser visible para el donante.
+- **Evidencia:** `src/rescate/compliance_traceability/domain/reglas.py`, `tests/compliance_traceability/test_reglas.py`, `evals/reports/referencia-cum/T-CUM-01.patch`, `specs/004-compliance-traceability/research.md` (R8).
+- **Lección / límite de la IA:** una lista marcada «provisional hasta que el otro contexto defina la suya» queda vigente si nadie vuelve a ella. Sigue pendiente consultarla por puerto en vez de copiarla.
+
+### RH-CUM-20 — La IA «redescubrió» un defecto ya documentado y propuso una corrección parcial
+
+- **Fecha / autor:** 2026-12-14 · David
+- **Herramienta y modelo:** Claude Code (Claude Fable 5.2)
+- **Qué se pidió:** revisar la propuesta de Kelly de prevalidar un lote desde el formulario de publicar, y luego corregir la diferencia de unidades entre DON y CUM.
+- **Qué generó mal:** presentó la diferencia de unidades como un hallazgo nuevo, sin consultar el Golden Dataset, donde ya era la tarea T-CUM-01 con su solución de referencia. Abrió el PR #46 con una corrección distinta y parcial (solo agregaba `litro` y dejaba `g`, `l`, `ml` y las demás, que la tarea define como la otra mitad del defecto) y escribió una primera versión de RH-CUM-19 que situaba la detección en esa sesión.
+- **Categoría:** `perdida-contexto`
+- **Cómo se detectó:** un día después de escribir la tarea, al preparar el juez Gemini para las referencias de CUM, se leyó `evals/dataset/tareas-cum.jsonl` y T-CUM-01 describía el mismo defecto con otra corrección. El PR #46 aún no estaba fusionado.
+- **Corrección:** el PR #46 se rehízo con la solución de referencia y RH-CUM-19 se reescribió con el origen real. La primera versión queda en el historial del PR (`fdef4c1`).
+- **Evidencia:** PR #46 (commits `fdef4c1` y el siguiente), `evals/dataset/tareas-cum.jsonl`.
+- **Lección / límite de la IA:** la IA no conserva lo que hizo en una sesión anterior y no busca por su cuenta si un defecto ya está registrado; con la prueba en rojo y luego en verde, la corrección parcial parecía completa. Antes de corregir un defecto, buscar su identificador o su regla en `evals/dataset/` y en este registro.
+
+### RH-CUM-21 — Estado de los evals informado a partir de un consolidado desactualizado
+
+- **Fecha / autor:** 2026-12-14 · David
+- **Herramienta y modelo:** Claude Code (Claude Fable 5.2)
+- **Qué se pidió:** el avance general de la Entrega 3 y lo que faltaba.
+- **Qué generó mal:** leyó `evals/reports/consolidado-e3.json`, generado cuando solo existían las seis tareas de RES, y repitió su «faltan 14» como estado actual. También afirmó que CUM no tenía pendientes, cuando a sus cinco referencias les faltaban el juez Gemini y la revisión humana.
+- **Categoría:** `otro` (evidencia desactualizada)
+- **Cómo se detectó:** al preguntar qué faltaba exactamente, se ejecutó `evals.consolidar` sobre `develop` sin guardar el resultado: reconoce las 21 tareas y muestra el faltante real por contexto y por evaluador.
+- **Corrección:** el estado se volvió a informar a partir de la ejecución, separando el corte del agente (RES) del de referencias (IAM, DON, CUM). El archivo versionado debe regenerarse cuando entren las revisiones pendientes.
+- **Evidencia:** `evals/consolidar.py`, `evals/reports/consolidado-e3.json`.
+- **Lección / límite de la IA:** un reporte versionado dice cómo estaba el repositorio cuando se generó. Para informar el estado, ejecutar el generador en lugar de leer su última salida guardada.
+
 ### RH-DON-01 — Rama creada con seguimiento a la rama de otro integrante
 
 - **Fecha / autor:** 2026-12-06 · Kelly
