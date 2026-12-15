@@ -147,3 +147,8 @@ El [pipeline](evals/PIPELINE.md) distingue generación, reproducción y juez ext
 Sin juez solo se valida el grader determinista. Ver [calibración](evals/revision-res.md),
 [mediciones de carga](evals/nfr/README.md) e [integración de las vistas](docs/plan/e3-vistas-res.md).
 Compose levanta la base, la API y la web.
+
+### Sustentación local
+
+Para crear un entorno independiente con tres perfiles, donaciones y reservas de prueba,
+seguir la [guía de la semilla](scripts/SEMILLA.md).
