@@ -1,0 +1,47 @@
+[
+  {
+    "id": "T-CUM-01",
+    "sha256": "55f7bfacc0c77b5465929dcc56a4e100a02a5ebce2a114f94144441ba9cc8568",
+    "evaluador": "humano",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  },
+  {
+    "id": "T-CUM-02",
+    "sha256": "a16a7a42d86a4f230eaca25999cba79fd59e36c427003c91cd93820b5b26b8ef",
+    "evaluador": "humano",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  },
+  {
+    "id": "T-CUM-03",
+    "sha256": "e59f28ccbbfedb040a4e87d533f01049aa1e1887c534477d9355b742b4f1df8e",
+    "evaluador": "humano",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  },
+  {
+    "id": "T-CUM-04",
+    "sha256": "519a8cd6e9ece310acdf9a3646582e7781b37da7562403560a219109866ca1be",
+    "evaluador": "humano",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  },
+  {
+    "id": "T-CUM-05",
+    "sha256": "36652f24c23b346655ffcce94203518e6123cb62bb62001000e810475b988b15",
+    "evaluador": "humano",
+    "calidad_legibilidad": null,
+    "casos_borde": null,
+    "pruebas_no_enganosas": null,
+    "motivo": ""
+  }
+]
