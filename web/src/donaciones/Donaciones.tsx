@@ -35,7 +35,7 @@ const mensajes: Record<number,string> = {
   503:"Servicio temporalmente no disponible. Reintenta con los mismos datos."
 };
 const fecha = new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",dateStyle:"medium",timeStyle:"short"});
-const soloFecha = new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",dateStyle:"medium"});
+const soloFecha = new Intl.DateTimeFormat("es-CO",{timeZone:"UTC",dateStyle:"medium"});
 
 export function Donaciones(props:Props){
   const {organizacion,perfil}=props.sesion;

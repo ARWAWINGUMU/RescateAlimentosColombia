@@ -55,6 +55,7 @@ it("al reservar un lote, el catálogo vuelve a consultarse y muestra el disponib
   await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
   await screen.findByText("Disponible 10 kg", { exact: false });
+  expect(screen.getByText(/Fecha límite/).textContent).toMatch(/Fecha límite 20\b/);
   await usuario.click(screen.getByRole("button", { name: "Reservar" }));
   const cantidad = await screen.findByLabelText("Cantidad a reservar");
   await usuario.type(cantidad, "2");
