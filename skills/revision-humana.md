@@ -458,7 +458,7 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Categoría:** regla-negocio-rota.
 - **Evidencia:** pruebas de servicio y recarga PostgreSQL, ESC-IAM-42, PL-IAM-19. Revisar el arreglo por Kelly; no marcarlo aprobado por la revisión del defecto.
 
-### RH-DON-01 — `ruff --select S` marcó 9 falsos positivos de inyección SQL por concatenar constantes
+### RH-DON-06 — `ruff --select S` marcó 9 falsos positivos de inyección SQL por concatenar constantes
 
 - **Fecha / autor:** 2026-12-13 · Kelly
 - **Herramienta y modelo:** Claude Code (Sonnet 5)
@@ -470,7 +470,7 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Evidencia:** `uv run ruff check --select S src/rescate/donations_inventory` → `All checks passed!`; `docs/security/vector-don.md` §"Análisis estático complementario".
 - **Lección / límite de la IA:** el análisis estático de seguridad puede marcar como vulnerable un patrón de reutilización de texto que es seguro en la práctica; verificar a mano cada hallazgo (qué se concatena, si es dato o constante) antes de aceptar o descartar un aviso de `ruff --select S`, en vez de silenciarlo con `# noqa` o darlo por bueno sin mirar.
 
-### RH-DON-02 — Sonda de calibración confirma que el grader determinista no detecta pruebas engañosas
+### RH-DON-07 — Sonda de calibración confirma que el grader determinista no detecta pruebas engañosas
 
 - **Fecha / autor:** 2026-12-14 · Kelly
 - **Herramienta y modelo:** Claude Code (Sonnet 5); juez `evals/juez_gemini.py` con `gemini-3.5-flash-lite`.
