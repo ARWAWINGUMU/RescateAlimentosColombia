@@ -311,6 +311,18 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Evidencia:** `web/src/cumplimiento/Prevalidacion.tsx`, `web/src/cumplimiento/Cumplimiento.test.tsx`.
 - **Lección / límite de la IA:** escribió el camino de error de la red y olvidó el del paso anterior, que también es asíncrono. Las pruebas que ella misma generó seguían el mismo sesgo; el hueco lo vio un revisor que leyó el flujo completo.
 
+### RH-CUM-19 — CUM no reconocía una unidad con la que DON publica
+
+- **Fecha / autor:** 2026-12-14 · David
+- **Herramienta y modelo:** Claude Code (Claude Fable 5.2)
+- **Qué se pidió:** en E2, la regla R-PRE-4 de la prevalidación con una lista provisional de unidades, mientras DON definía la suya.
+- **Qué generó mal:** la lista provisional de CUM (`l`, `ml`, `g`…) nunca se reconcilió con la que DON fijó después (`unidad`, `kg`, `litro`, `paquete`). Un lote en `litro`, que DON publica sin problema, recibía en la prevalidación el hallazgo `IncumpleRegla` «la unidad no se reconoce».
+- **Categoría:** `integracion`
+- **Cómo se detectó:** al revisar la propuesta de Kelly de prevalidar desde el formulario de publicar, se compararon las unidades del formulario de DON con las de la regla de CUM. Ninguna prueba cruzaba las dos listas, porque cada contexto probaba la suya.
+- **Corrección:** CUM admite también `litro`. Prueba nueva parametrizada con las cuatro unidades de DON; falló solo para `litro` antes del cambio. El formulario web de CUM ofrece la misma lista.
+- **Evidencia:** `src/rescate/compliance_traceability/domain/reglas.py`, `tests/compliance_traceability/test_reglas.py`, `specs/004-compliance-traceability/research.md` (R8).
+- **Lección / límite de la IA:** una lista marcada «provisional hasta que el otro contexto defina la suya» queda vigente si nadie vuelve a ella; la IA no recuerda el pendiente entre sesiones. Sigue pendiente consultarla por puerto en vez de copiarla.
+
 ### RH-DON-01 — Rama creada con seguimiento a la rama de otro integrante
 
 - **Fecha / autor:** 2026-12-06 · Kelly

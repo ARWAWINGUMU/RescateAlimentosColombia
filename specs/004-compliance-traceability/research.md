@@ -58,7 +58,7 @@ Decisiones técnicas del plan. Cada una: decisión, motivo y alternativas.
 
 - **Decisión:**
   - **R-PRE-2:** categorías CAT-01 a CAT-06 como lista fija provisional, igual a la de DON (`docs/specs/donations-inventory/domain.md` §4). Pasa a consultarse por puerto cuando DON lo exponga.
-  - **R-PRE-4:** unidades admitidas provisionales: `unidad`, `kg`, `g`, `l`, `ml`, `paquete`, `caja`, `bolsa`, `lata`, `botella`, `pan`. DON tiene la lista como pendiente.
+  - **R-PRE-4:** unidades admitidas provisionales: `unidad`, `kg`, `g`, `l`, `litro`, `ml`, `paquete`, `caja`, `bolsa`, `lata`, `botella`, `pan`. Incluye las cuatro que DON definió después (`unidad`, `kg`, `litro`, `paquete`); `litro` se agregó en E3 porque un lote en litros que DON publica recibía R-PRE-4.
   - **Fechas:** se comparan en hora de Colombia (UTC−5) al final del día, como DON. R-PRE-1 se dispara si `finDelDía(fechaLimite) < ahora`; R-PRE-3, si `finDelDía(fechaLimite) − ahora < 5 días` y el tipo es `vencimiento` o `duracionMinima`.
 - **Motivo:** la prevalidación no debe contradecir a la publicación de DON. Las listas provisionales se anotan para acordarlas con Kelly en la integración.
 
