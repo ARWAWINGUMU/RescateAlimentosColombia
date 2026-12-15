@@ -90,3 +90,11 @@ it("reintenta la recogida tras un 503 con la misma clave y limpia el código", a
   expect(claves[0]).toBe(claves[1]);
   expect(codigo.value).toBe("");
 });
+
+it("conserva el estado visible y lo asocia a la tarjeta correspondiente", async () => {
+  iniciar();
+  render(<Reservas sesion={sesion} />);
+  const tarjeta = await screen.findByRole("article");
+  expect(tarjeta.dataset.estado).toBe("recogida");
+  expect(tarjeta.textContent).toContain("8 kg · recogida");
+});
