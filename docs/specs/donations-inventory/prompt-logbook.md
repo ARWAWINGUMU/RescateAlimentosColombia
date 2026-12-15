@@ -932,3 +932,13 @@ Plantilla base: `../prompt-logbook.md`. Cada entrada corresponde a una tarea de 
 - **Verificación final (`AGENTS.md` §8), con `develop` 5cb249c fusionado:** `ruff check` y `ruff format --check` limpios. `uv run pytest`: sin base, 388 pasan y 37 se omiten; con PostgreSQL, 425 pasan y 0 fallan. `hexagonal_guard.py`: 0 violaciones. DON: 201 pruebas.
 - **Pendiente:** abrir el PR de DON a `develop` (T036), con Jose como revisor.
 - **Artefactos afectados:** `tests/reservations_logistics/test_composicion.py`, `specs/002-donations-inventory/tasks.md` y esta bitácora.
+
+## PL-DON-30 — Prevalidar un lote contra CUM desde "Publicar donación" (Entrega 3)
+
+- **Fecha / autor / herramienta y modelo:** 14-dic-2026 COT / Kelly / Claude Code, Sonnet 5
+- **Objetivo:** cerrar el ítem de interfaz pendiente de `plan-entrega-3.md` §6 (vista de resultado de prevalidación), enlazando el formulario de "Publicar donación" (RF-DON-01) con el servicio de prevalidación de CUM, sin que condicione ni bloquee la publicación (RN-09).
+- **Prompt inicial:** «arma la propuesta corta» sobre cómo reusar la prevalidación de CUM desde el formulario de publicar, antes de escribir código.
+- **Revisión cruzada antes de implementar:** David (dueño de CUM) aprobó el alcance pero corrigió el diseño propuesto: no incrustar `<Prevalidacion lote={...} alPrevalidar={...}/>` directamente, porque ese componente renderiza su propio `<form>` y quedaría anidado dentro del `<form>` de "Publicar donación" (HTML inválido, con riesgo de que el submit interno disparara la publicación). Indicó usar en su lugar `prevalidar(sesion, solicitud)` de `cumplimiento/api` y reutilizar solo `<ResultadoPrevalidacion resultado={...}/>` (presentación, sin `<form>` propio). Ver detalle en `RH-DON-08`.
+- **Qué se construyó:** botón "Prevalidar este lote" (`type="button"`) por cada `<fieldset>` de lote en `Donaciones.tsx`; lee los campos del lote con `FormData`, llama a `prevalidar()` con la sesión (token, organización, perfil) y pinta `<ResultadoPrevalidacion/>` debajo, en el mismo `<fieldset>`. No se guarda ni enlaza `prevalidacionId` al lote (sigue `[PENDIENTE: Kelly y David]` en `contratos-frontera.md` §4); la prevalidación es solo consultiva.
+- **Verificación:** `web/src/App.don-prevalidar.test.tsx` (nueva) simula el formulario completo y confirma que `POST /api/prevalidaciones` recibe el cuerpo esperado y que `/api/donaciones` nunca se llama en esa interacción. `npm test` y `npm run build` en verde.
+- **Artefactos afectados:** `web/src/donaciones/Donaciones.tsx`, `web/src/App.don-prevalidar.test.tsx` (nuevo), esta bitácora. PR #48.

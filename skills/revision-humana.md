@@ -481,6 +481,19 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - **Cómo se detectó:** construcción deliberada para la calibración, no un hallazgo espontáneo.
 - **Evidencia:** `evals/reports/referencia-don/SONDA-DON-01.patch` y `SONDA-DON-01-gemini.json`; `docs/specs/donations-inventory/evidencia-e3.md` §"Sonda de calibración".
 - **Lección / límite de la IA:** el grader determinista (compilación, lint, arquitectura, pruebas) es necesario pero no basta para controlar la calidad de las pruebas que genera la IA; sin un segundo grader (LLM-as-a-Judge) o una revisión humana con mutación manual, una prueba que "pasa" puede no estar verificando nada.
+
+### RH-DON-08 — La propuesta de prevalidar un lote anidaba un `<form>` dentro de otro
+
+- **Fecha / autor:** 2026-12-14 · Kelly
+- **Herramienta y modelo:** Claude Code (Sonnet 5)
+- **Qué se pidió:** una propuesta corta para enlazar la prevalidación de CUM desde "Publicar donación" (RF-DON-01), reusando lo ya exportado por CUM en vez de reescribir el cliente HTTP.
+- **Qué generó mal:** la IA propuso incrustar `<Prevalidacion lote={...} alPrevalidar={...}/>` directamente dentro del `<fieldset>` del lote, sin verificar que ese componente (`web/src/cumplimiento/Prevalidacion.tsx`) renderiza su propio `<form>` interno. Anidado dentro del `<form>` de "Publicar donación" habría sido HTML inválido, con riesgo de que el submit interno de la prevalidación disparara accidentalmente el submit (la publicación) del formulario exterior.
+- **Categoría:** `diseño-de-interfaz` (integración cruzada de contextos).
+- **Cómo se detectó:** revisión humana de David (dueño de CUM) sobre la propuesta corta, antes de escribir código — la IA no verificó la implementación interna del componente que proponía reusar, solo su firma pública.
+- **Corrección:** se llamó directamente a `prevalidar(sesion, solicitud)` de `cumplimiento/api.ts` y se reusó únicamente `<ResultadoPrevalidacion resultado={...}/>` (sin `<form>` propio); el botón quedó `type="button"` para no interferir con el submit de publicar.
+- **Evidencia:** `web/src/App.don-prevalidar.test.tsx` (confirma que `/api/donaciones` no se llama al prevalidar); PR #48.
+- **Lección / límite de la IA:** al proponer reusar un componente de otro contexto, revisar si renderiza su propio elemento de formulario antes de incrustarlo dentro de un formulario existente — verificar la implementación interna, no solo la firma de props.
+
 ### RH-IAM-07 — ImportError confundido con sensibilidad semántica
 
 - Fecha / responsable / herramienta: 2026-12-14 / Yeiner / Codex (modelo específico no verificado); juez Gemini gemini-3.5-flash-lite.
