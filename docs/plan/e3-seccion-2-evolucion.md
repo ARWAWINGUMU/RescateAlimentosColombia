@@ -14,7 +14,7 @@ web** sobre ese mismo prototipo.
   contratos de API, suite y cobertura) y juez LLM-as-a-Judge (Gemini) calibrado contra
   calificación humana con kappa de Cohen.
 - **Seguridad:** cuatro vectores de amenazas, uno por contexto (V1 IAM, V2 DON, V3 RES,
-  V4 CUM), cada uno con comparación reproducible antes (`19d098d`, base de E2) / después.
+  V4 CUM), cada uno con comparación reproducible antes (base de E2) / después.
 - **Skills nuevas de gobierno de IA:** cuatro, una por integrante: `test-quality-judge`
   (Kelly), `edge-case-tests` (Yeiner), `security-auditor` (Jose) y `eval-task-writer`
   (David). Se suman a las de E2 (`hexagonal-guard`, `contract-checker`, `spec-to-tests`,
@@ -36,7 +36,7 @@ web** sobre ese mismo prototipo.
 
 ## Estado final
 
-Verificado el 15-dic-2026 sobre `develop` (`8d3329d`, con los PR #32 a #52 fusionados),
+Verificado sobre el commit de cierre de `develop`, con todos los ajustes de E3 integrados,
 levantando el sistema desde cero con `docker compose up --build` en un proyecto aislado:
 
 - Sistema: base de datos, API y web arrancan sanos; `GET /salud` y `GET /salud/lista`
@@ -47,11 +47,11 @@ levantando el sistema desde cero con `docker compose up --build` en un proyecto 
   riesgo residual declarado) y ninguna omitida.
 - Cobertura de dominio/aplicación: 1.551 de 1.615 líneas, 96,04 % (IAM 94,02 %, DON
   97,76 %, RES 94,87 %, CUM 96,55 %).
-- Frontend: build y 35 pruebas en verde (`npm run build`, `npm test`).
+- Frontend: build y 37 pruebas en verde (`npm run build`, `npm test`).
 - `ruff check`/`ruff format` limpios, `hexagonal-guard` sin violaciones (4 avisos
   conocidos y aceptados) y grader determinista aprobado.
 - Evals: 21 tareas en el Golden Dataset; detalle por contexto en la sección 3.
 - Repositorio: rama
   [`entregable-3`](https://github.com/kellysolanomt/RescateAlimentosColombia/tree/entregable-3)
   y tag [`v1.0.0`](https://github.com/kellysolanomt/RescateAlimentosColombia/releases/tag/v1.0.0),
-  creados desde el commit verificado de `develop` (ver `docs/plan/plan-entrega-3.md`).
+  creados desde el commit verificado de `develop`.

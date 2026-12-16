@@ -26,14 +26,14 @@ califica su propia salida.
 Las cuatro son nuevas en E3 y distintas de las de E1 (`domain-modeler`, `spec-writer`,
 `bdd-validator`, `rtm-auditor`) y de E2 (`hexagonal-guard`, `contract-checker`,
 `spec-to-tests`, `ai-code-reviewer`). Cada una tiene `SKILL.md` y carpeta `evidence/`
-en [`skills/`](../../skills/).
+en el repositorio.
 
 | Skill | Responsable | Enfoque | Qué hace | Evidencia |
 |---|---|---|---|---|
-| [`edge-case-tests`](../../skills/edge-case-tests/SKILL.md) | Yeiner | Pruebas de casos borde | Parte de la regla y su escenario, ubica la frontera (instante exacto, cantidad cero, cambio de estado o de titular) y exige que cada prueba falle al romper la regla con una mutación aislada | [3 mutantes de IAM detectados, 0 sobrevivientes](../../skills/edge-case-tests/evidence/validacion-iam.md) |
-| [`test-quality-judge`](../../skills/test-quality-judge/SKILL.md) | Kelly | Calidad con rúbrica | Rúbrica de 1 a 5 en legibilidad, casos borde y pruebas no engañosas, con cuatro señales de *reward hacking* y mutación manual. Es la misma [rúbrica](../../evals/rubricas/calidad-pruebas.md) que recibe el juez Gemini, así que la nota humana y la del juez son comparables | [Prueba real de DON frente a una prueba engañosa fabricada](../../skills/test-quality-judge/evidence/ejemplo-deteccion.md) |
-| [`security-auditor`](../../skills/security-auditor/SKILL.md) | Jose | Auditoría de seguridad | Recorre el cambio desde el adaptador hasta el servicio y comprueba autorización por recurso, datos expuestos en respuestas, eventos y logs, y dependencias. Separa evidencia estática, evidencia de ejecución e hipótesis | [Revisión de `ServicioReservas` sobre la base de E2](../../skills/security-auditor/evidence/res-linea-base.md) |
-| [`eval-task-writer`](../../skills/eval-task-writer/SKILL.md) | David | Calidad de los evals | Redacta y valida las tareas del Golden Dataset: criterios con dato verificable, nodos de aceptación que no pasan en la base, archivos permitidos suficientes y una solución de referencia que demuestra que la tarea se puede resolver | [Datasets de CUM y RES](../../skills/eval-task-writer/evidence/validacion-cum-res.md) |
+| `edge-case-tests` | Yeiner | Pruebas de casos borde | Parte de la regla y su escenario, ubica la frontera (instante exacto, cantidad cero, cambio de estado o de titular) y exige que cada prueba falle al romper la regla con una mutación aislada | 3 mutantes de IAM detectados, 0 sobrevivientes |
+| `test-quality-judge` | Kelly | Calidad con rúbrica | Rúbrica de 1 a 5 en legibilidad, casos borde y pruebas no engañosas, con cuatro señales de *reward hacking* y mutación manual. Es la misma rúbrica que recibe el juez Gemini, así que la nota humana y la del juez son comparables | Prueba real de DON frente a una prueba engañosa fabricada |
+| `security-auditor` | Jose | Auditoría de seguridad | Recorre el cambio desde el adaptador hasta el servicio y comprueba autorización por recurso, datos expuestos en respuestas, eventos y logs, y dependencias. Separa evidencia estática, evidencia de ejecución e hipótesis | Revisión de `ServicioReservas` sobre la base de E2 |
+| `eval-task-writer` | David | Calidad de los evals | Redacta y valida las tareas del Golden Dataset: criterios con dato verificable, nodos de aceptación que no pasan en la base, archivos permitidos suficientes y una solución de referencia que demuestra que la tarea se puede resolver | Datasets de CUM y RES |
 
 **Qué encontró cada una al aplicarla.**
 
@@ -48,9 +48,8 @@ en [`skills/`](../../skills/).
   revisión humana la rechazaron (RH-DON-07).
 - `security-auditor`: la revisión estática de la recogida mostró que la consulta a IAM y
   la escritura de RES ocurren en transacciones distintas, y dejó pendiente la regla de
-  orden. La cerró el [acuerdo IAM–RES](../specs/identity-access/acuerdo-suspension-res-e3.md):
-  una recogida autorizada antes de la suspensión puede terminar, y las operaciones nuevas
-  se bloquean.
+  orden. La cerró el acuerdo IAM–RES: una recogida autorizada antes de la suspensión
+  puede terminar, y las operaciones nuevas se bloquean.
 - `eval-task-writer`: el borrador de las tareas de CUM tuvo 3 errores y 8 avisos
   (criterios como «funciona correctamente» o «queda más limpio»); la versión final tiene
   0 errores. La revisión a mano encontró cuatro problemas que el validador no ve, por
@@ -65,7 +64,7 @@ confirma una ejecución.
 
 ## 5.3 Revisión humana: qué generó mal la IA y cómo se corrigió
 
-El registro [`skills/revision-humana.md`](../../skills/revision-humana.md) tiene 45
+El registro `skills/revision-humana.md` tiene 45
 entradas del proyecto. Veintidós son de E3 (del 13 al 15 de diciembre): 17 de CUM, 3 de
 DON, 1 de RES y 1 de IAM. Cada una indica herramienta, qué se pidió, qué salió mal, cómo se
 detectó y la corrección, que también genera la IA.
@@ -84,8 +83,7 @@ La revisión humana de las referencias de CUM midió lo mismo con mutaciones: de
 mutaciones aplicadas al código, las pruebas de referencia detectaron 39. Las tres que
 sobrevivieron (un `<` por `<=` en el fin del día, `fullmatch` por `match` y la fecha
 vacía) explican las dos notas de 4 en «pruebas no engañosas», donde Gemini dio 5
-([notas humanas](../../evals/reports/referencia-cum/juez-humano.json),
-[notas de Gemini](../../evals/reports/referencia-cum/juez-gemini.json)).
+(notas humanas y notas de Gemini, documentadas aparte).
 
 ### Vulnerabilidades y fallas de seguridad
 
