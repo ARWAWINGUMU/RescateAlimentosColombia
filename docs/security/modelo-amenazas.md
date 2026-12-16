@@ -11,9 +11,8 @@ como si fueran una sola medición.
 Activos: credenciales y sesiones, datos de contacto y representación, evidencias
 documentales, cantidades disponibles/comprometidas/entregadas, códigos de recogida,
 eventos, expedientes, soportes y resultados consultivos de IA. El contexto de
-protección de datos y donaciones se documenta en la
-[investigación normativa](../research/normativa.md); este modelo no acredita por
-sí solo cumplimiento legal ni certifica alimentos.
+protección de datos y donaciones se documenta en la investigación normativa del
+equipo; este modelo no acredita por sí solo cumplimiento legal ni certifica alimentos.
 
 Actores de amenaza: usuario anónimo, cuenta autenticada que intenta acceder a
 otra organización, representante con permisos desactualizados, entrada o imagen
@@ -39,15 +38,15 @@ servicio, E elevación. OWASP se usa como clasificación, no como certificación
 
 | Vector | Activo / amenaza | STRIDE y OWASP | Controles | Fuente y propietario |
 |---|---|---|---|---|
-| V1 IAM | JWT, sesiones y expedientes: cambio de identidad, administrador por autorregistro, acceso ajeno | S/E/I; control de acceso y autenticación | Firma, sesión persistida vigente, revocación, membresía activa y autorización por recurso | [V1](vector-iam.md), Yeiner |
-| V2 DON | Lotes e inventario: leer otra organización, perfil indebido, filtros manipulados | I/T/E; autorización por objeto e inyección | Organización desde actor, consultas por donante, parámetros y validación del esquema | [V2](vector-don.md), Kelly |
-| V3 RES | Reserva/recogida: código ajeno, duplicar efectos, sobreventa, autorización desactualizada | T/R/E; lógica de negocio y control por recurso | Titularidad, hash de código, idempotencia, transacciones y cierre definido de operaciones previas | [V3](vector-res.md), Jose |
-| V4 CUM | Expediente/IA: instrucciones maliciosas, salida manipulada, texto inválido o modificación de cadena | T/I/D/R; LLM prompt injection, salida no confiable y acceso indebido | Participantes, huellas encadenadas, salida estructurada, reglas consultivas, límites de entrada y fallback | [V4](vector-cum.md), David |
+| V1 IAM | JWT, sesiones y expedientes: cambio de identidad, administrador por autorregistro, acceso ajeno | S/E/I; control de acceso y autenticación | Firma, sesión persistida vigente, revocación, membresía activa y autorización por recurso | Yeiner |
+| V2 DON | Lotes e inventario: leer otra organización, perfil indebido, filtros manipulados | I/T/E; autorización por objeto e inyección | Organización desde actor, consultas por donante, parámetros y validación del esquema | Kelly |
+| V3 RES | Reserva/recogida: código ajeno, duplicar efectos, sobreventa, autorización desactualizada | T/R/E; lógica de negocio y control por recurso | Titularidad, hash de código, idempotencia, transacciones y cierre definido de operaciones previas | Jose |
+| V4 CUM | Expediente/IA: instrucciones maliciosas, salida manipulada, texto inválido o modificación de cadena | T/I/D/R; LLM prompt injection, salida no confiable y acceso indebido | Participantes, huellas encadenadas, salida estructurada, reglas consultivas, límites de entrada y fallback | David |
 
 ## 3. Pruebas y hallazgos antes/después
 
-Base de seguridad: `19d098d`. Los vectores identifican los commits posteriores
-y condiciones exactas de su comparación. Las pruebas HTTP exigen API en ejecución
+Base de seguridad: el prototipo de cierre de E2. Los vectores identifican las
+condiciones exactas de su comparación. Las pruebas HTTP exigen API en ejecución
 con IAM real y BD de ensayo; los fixtures no son credenciales de producción.
 
 | Conjunto | Antes | Después | Qué demuestra |
@@ -63,17 +62,14 @@ negativas. No se suman IDs, nodos y parámetros como si fueran la misma unidad,
 ni se confunden con vulnerabilidades. Para el inventario completo y la cifra
 de ejecución integrada se usa la salida concreta de pytest, no esta selección.
 
-Evidencias: [IAM antes](../../evals/reports/seguridad-iam/antes-http-19d098d.txt),
-[IAM después](../../evals/reports/seguridad-iam/despues-http-7e05888.txt),
-[CUM antes](../../evals/reports/seguridad-cum/antes.txt),
-[CUM después](../../evals/reports/seguridad-cum/despues.txt),
-[RES HTTP/PostgreSQL](../../evals/reports/seguridad-res/http-postgres-e1df55b.json).
-Reproducción integrada: [guía de seguridad](../../tests/security/README.md) y
-[workflow HTTP](../../.github/workflows/seguridad-http.yml).
+La evidencia de antes/después de cada vector (IAM, CUM y RES, por HTTP y por
+PostgreSQL) está documentada en el repositorio, con la guía y el workflow para
+reproducirla de punta a punta.
 
-La validación desde cero de #43 reporta 60 aprobadas por HTTP y 1 xfail, sin
-omisiones. Es evidencia del autor y CI de ese PR, no una nueva corrida local de
-Yeiner. Los reportes históricos anteriores conservan sus entornos y fechas.
+Una validación posterior desde cero reportó 60 aprobadas por HTTP y 1 xfail,
+sin omisiones. Es evidencia del autor y de la integración continua del cambio
+correspondiente, no una nueva corrida local de Yeiner. Los reportes históricos
+anteriores conservan sus entornos y fechas.
 
 ## 4. Remediaciones y riesgo residual
 
@@ -84,8 +80,9 @@ Yeiner. Los reportes históricos anteriores conservan sus entornos y fechas.
   no se declara una explotación de inyección SQL que no ocurrió.
 - **Continuidad de recogida:** autorización previa a suspender permite finalizar
   esa operación. Nuevas autorizaciones se bloquean; recepción ya recogida puede
-  cerrarse por representante activo titular. [Acuerdo y evidencia](../specs/identity-access/acuerdo-suspension-res-e3.md).
-  No garantiza todos los órdenes concurrentes ni serialización intercontexto.
+  cerrarse por representante activo titular, según el acuerdo y evidencia documentados
+  entre IAM y RES. No garantiza todos los órdenes concurrentes ni serialización
+  intercontexto.
 - **Cadena de auditoría:** detecta modificación parcial, no la reescritura de toda
   la cadena por quien controla la BD. Mantener SEG-CUM-08 como xfail; un anclaje
   externo es trabajo posterior.
