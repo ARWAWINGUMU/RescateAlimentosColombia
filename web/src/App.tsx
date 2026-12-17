@@ -83,7 +83,7 @@ export function App() {
   }} />;
 
   const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); navegar("organizacion"); };
-  return <EspacioTrabajo vista={vista} navegar={navegar} organizacion={org} perfil={contexto?.perfil} acciones={<>
+  return <EspacioTrabajo vista={vista} navegar={navegar} organizacion={org} perfil={contexto?.perfil} nombreUsuario={identidad?.nombre} acciones={<>
         <span className="muted">Sesión hasta {new Date(sesion.expiraEn).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</span>
         {contexto && <button className="secundario" onClick={cambiar}>Cambiar organización</button>}
         {!contexto && identidad?.administradorGlobal && <button className="secundario" onClick={() => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }}>Revisión administrativa</button>}

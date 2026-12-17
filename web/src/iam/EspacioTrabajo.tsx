@@ -15,10 +15,11 @@ function Icono({ vista }: { vista: Vista }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={iconos[vista]} /></svg>;
 }
 
-export function EspacioTrabajo({ vista, navegar, organizacion, perfil, acciones, children }: {
+export function EspacioTrabajo({ vista, navegar, organizacion, perfil, nombreUsuario, acciones, children }: {
   vista: Vista; navegar: (vista: Vista) => void; organizacion?: Organizacion;
-  perfil?: string; acciones: ReactNode; children: ReactNode;
+  perfil?: string; nombreUsuario?: string; acciones: ReactNode; children: ReactNode;
 }) {
+  const nombreCuenta = nombreUsuario?.trim() || "Tu cuenta";
   const etiquetas: Record<Vista, string> = {
     inicio: "Inicio", donaciones: perfil === "DONANTE" ? "Mis donaciones" : "Catálogo de alimentos",
     reservas: perfil === "DONANTE" ? "Recogidas" : "Mis reservas",
@@ -39,8 +40,8 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, acciones,
     <div className="espacio-principal">
       <header className="espacio-cabecera">
         <div className="espacio-ruta">Espacio de trabajo <span aria-hidden="true">›</span> <strong>{etiquetas[vista]}</strong></div>
-        <div className="espacio-cuenta"><span className="espacio-avatar" aria-hidden="true">{organizacion?.nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("") || "RA"}</span>
-          <div><strong>{organizacion?.nombre ?? (perfil === "ADMINISTRADOR" ? "Revisión administrativa" : "Tu cuenta")}</strong><small>{perfil === "DONANTE" ? "Donante" : perfil === "RECEPTORA" ? "Organización receptora" : perfil === "ADMINISTRADOR" ? "Acceso de revisión" : "Selecciona una organización"}</small></div>
+        <div className="espacio-cuenta"><span className="espacio-avatar" aria-hidden="true">{nombreCuenta.split(/\s+/).slice(0, 2).map(p => p[0]).join("").toLocaleUpperCase("es-CO")}</span>
+          <div><strong>{nombreCuenta}</strong>{organizacion && <small>{organizacion.nombre}</small>}<small>{perfil === "DONANTE" ? "Donante" : perfil === "RECEPTORA" ? "Organización receptora" : perfil === "ADMINISTRADOR" ? "Acceso de revisión" : "Selecciona una organización"}</small></div>
           {organizacion && <span className="espacio-estado">{organizacion.estado}</span>}
           <div className="espacio-controles">{acciones}</div>
         </div>

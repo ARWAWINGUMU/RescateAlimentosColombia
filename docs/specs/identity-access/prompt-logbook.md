@@ -381,3 +381,10 @@
 - UI: consulta el permiso antes de aceptar el ingreso, no muestra las entradas de cabecera/formulario a una cuenta normal y rechaza el acceso administrativo previo al login si el servidor no lo confirma. Ante lectura inválida o permiso denegado se revoca la sesión recién creada; no se abre el panel. La autorización de cada operación sigue en el servidor.
 - Validación: 56 pruebas web, 94 IAM aprobadas (21 de integración deseleccionadas), compilación, Ruff y guard hexagonal sin violaciones. Auditor RTM: 0 errores, 23 avisos de consolidación; no se edita la matriz consolidada ajena.
 - HTTP real: con las cuentas demo existentes, la consulta informa donante=false y admin=true; ambas sesiones de prueba se cerraron. No se mostraron credenciales ni tokens. API local reiniciada conservando BD y claves; desplegar API y SPA juntas.
+
+## PL-IAM-42 — Nombre de la persona autenticada en la cabecera
+
+- Fecha / autor / herramienta: 2026-12-17 / Yeiner / Codex (modelo específico no verificado).
+- Petición: mostrar el nombre de quien se registra y no únicamente «Tu cuenta».
+- Cambio: la cabecera recibe `identidad.nombre` de la lectura autenticada de sesión; el avatar usa las iniciales de esa persona. Al seleccionar organización, su nombre y el perfil aparecen debajo sin sustituir el nombre personal. Se conserva «Tu cuenta» solo como alternativa si no se dispone de un nombre.
+- Alcance: presentación, sin nueva petición ni cambio de contratos, permisos o persistencia. No se deduce el nombre del correo ni se guarda en almacenamiento local.
