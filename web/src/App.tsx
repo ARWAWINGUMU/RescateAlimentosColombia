@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Acceso } from "./iam/Acceso";
 import { Identificador } from "./iam/Identificador";
+import { EspacioTrabajo, InicioTrabajo, type Vista } from "./iam/EspacioTrabajo";
 import { SeleccionarContexto } from "./iam/Contexto";
 import { cerrar, type Organizacion, type Sesion } from "./iam/api";
 import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
@@ -18,6 +19,7 @@ export function App() {
   const [revisionCatalogo, actualizarCatalogo] = useState(0);
   const [aviso, informar] = useState("");
   const [saliendo, bloquear] = useState(false);
+  const [vista, navegar] = useState<Vista>("inicio");
 
   const [expediente, abrirExpediente] = useState<{ id: string; visita: number }>();
   useEffect(() => {
@@ -32,6 +34,7 @@ export function App() {
 
   function limpiar(mensaje: string) {
     abrirExpediente(undefined);
+    navegar("inicio");
     autenticar(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); informar(mensaje);
   }
   useEffect(() => {
@@ -71,49 +74,42 @@ export function App() {
     autenticar(s); seleccionar(undefined); mostrarOrg(undefined); informar("");
   }} />;
 
-  const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); };
-  return <div className="app">
-    <header className="cabecera"><div className="marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
-      <div className="acciones">
+  const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); navegar("organizacion"); };
+  return <EspacioTrabajo vista={vista} navegar={navegar} organizacion={org} perfil={contexto?.perfil} acciones={<>
         <span className="muted">Sesión hasta {new Date(sesion.expiraEn).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</span>
         {contexto && <button className="secundario" onClick={cambiar}>Cambiar organización</button>}
         <button className="secundario" onClick={salir} disabled={saliendo}>Cerrar sesión</button>
-      </div>
-    </header>
-    <main>
-      {!contexto ? <div className="rejilla"><SeleccionarContexto key={sesion.accessToken} token={sesion.accessToken}
-        alElegir={organizacion => { mostrarOrg(organizacion); seleccionar(representar(sesion.accessToken, sesion.expiraEn, organizacion)); }}
-        alAdministrar={() => seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" })} />
-        <Organizaciones token={sesion.accessToken} /></div> :
+    </>}>
+      {vista === "inicio" && <InicioTrabajo organizacion={org} perfil={contexto?.perfil} navegar={navegar} />}
+      {vista === "ayuda" && <section className="tarjeta"><h1>Ayuda y recursos</h1><p>Selecciona tu organización usando su UUID. En «Mi organización» puedes consultar y copiar el identificador; el registro no verifica una organización automáticamente.</p><p>Usa el catálogo o tus donaciones para gestionar alimentos, las reservas para la recogida y recepción, y cumplimiento para consultar la trazabilidad. Los permisos de cada operación los comprueba el servidor.</p><button className="secundario" onClick={() => navegar("organizacion")}>Ir a mi organización</button></section>}
+      {!contexto ? <div hidden={vista !== "inicio" && vista !== "organizacion"} className="espacio-preparacion"><div className="espacio-titulo"><h2>Conecta tu organización</h2><p className="muted">Conservamos el acceso por identificador. Elige cómo continuar.</p></div><div className="rejilla"><SeleccionarContexto key={sesion.accessToken} token={sesion.accessToken}
+        alElegir={organizacion => { mostrarOrg(organizacion); seleccionar(representar(sesion.accessToken, sesion.expiraEn, organizacion)); navegar("inicio"); }}
+        alAdministrar={() => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }} />
+        <Organizaciones token={sesion.accessToken} /></div></div> :
       <ProveedorSesion sesion={contexto} key={contexto.organizacion + ":" + contexto.perfil}>
+        <div hidden={vista !== "organizacion"}>
         <div className="contexto"><strong>{org?.nombre ?? "Revisión administrativa"}</strong>
           <div>{contexto.perfil} {org && "· " + org.estado}</div>
           {org && <Identificador etiqueta="Identificador de organización" valor={org.id} />}
         </div>
-        <nav className="navegacion-trabajo" aria-label="Secciones de trabajo">
-          {contexto.perfil === "ADMINISTRADOR" ? <a href="#organizaciones">Organizaciones</a> : <>
-            <a href="#donaciones">{contexto.perfil === "DONANTE" ? "Mis donaciones" : "Catálogo de alimentos"}</a>
-            <a href="#reservas">{contexto.perfil === "DONANTE" ? "Recogidas y entregas" : "Mis reservas"}</a>
-          </>}
-          <a href="#cumplimiento">Cumplimiento y trazabilidad</a>
-        </nav>
-        {contexto.perfil === "ADMINISTRADOR" ? <div id="organizaciones"><Organizaciones token={contexto.token} administrativa /></div> : <>
-          <div id="donaciones">
+        <Organizaciones token={contexto.token} administrativa={contexto.perfil === "ADMINISTRADOR"} />
+        </div>
+        {contexto.perfil !== "ADMINISTRADOR" && <>
+          <div id="donaciones" hidden={vista !== "donaciones"}>
           <Donaciones sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
-            alSeleccionarLote={contexto.perfil === "RECEPTORA" ? elegirLote : undefined} revisionCatalogo={revisionCatalogo} />
+            alSeleccionarLote={contexto.perfil === "RECEPTORA" ? seleccionado => { elegirLote(seleccionado); navegar("reservas"); } : undefined} revisionCatalogo={revisionCatalogo} />
           </div>
-          <div id="reservas">
+          <div id="reservas" hidden={vista !== "reservas"}>
           <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
             aviso={contexto.perfil === "RECEPTORA" ? avisoRecepcion : undefined}
             alVerExpediente={contexto.perfil === "RECEPTORA"
-              ? id => abrirExpediente(prev => ({ id, visita: (prev?.visita ?? 0) + 1 }))
+              ? id => { abrirExpediente(prev => ({ id, visita: (prev?.visita ?? 0) + 1 })); navegar("cumplimiento"); }
               : undefined}
             lote={lote} alCambiar={() => { elegirLote(undefined); actualizarCatalogo(n => n + 1); }} />
           </div>
         </>}
       </ProveedorSesion>}
-      {contexto && <div id="cumplimiento"><Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil + ":" + (expediente?.visita ?? 0)}
+      {contexto && <div id="cumplimiento" hidden={vista !== "cumplimiento"}><Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil + ":" + (expediente?.visita ?? 0)}
         expediente={expediente?.id} sesion={contexto} /></div>}
-    </main>
-  </div>;
+  </EspacioTrabajo>;
 }

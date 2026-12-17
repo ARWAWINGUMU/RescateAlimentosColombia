@@ -50,6 +50,7 @@ async function abrir(estado: number, reservas: object[] = []) {
   const usuario = await ingresar();
   await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
+  if (estado !== 401) await usuario.click(await screen.findByRole("button", { name: "Mis reservas" }));
   return { usuario, peticiones };
 }
 
@@ -76,7 +77,7 @@ it("un 403 mantiene la sesión y explica la restricción", async () => {
   await abrir(403);
   expect((await screen.findByText("Tu organización no tiene permiso para esta operación.")).textContent).toContain("no tiene permiso");
   expect(screen.getByRole("heading", { name: "Mis reservas" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Mis reservas" }).getAttribute("href")).toBe("#reservas");
+  expect(screen.getByRole("button", { name: "Mis reservas" }).getAttribute("aria-current")).toBe("page");
 });
 
 it("abre el expediente elegido, permite repetir la consulta y lo limpia al cambiar de organización", async () => {
@@ -87,6 +88,7 @@ it("abre el expediente elegido, permite repetir la consulta y lo limpia al cambi
   const ruta = "/api/auditoria/expedientes/r-2";
   expect(peticiones.mock.calls.some(([url]) => url === ruta)).toBe(false);
   for (const n of [1, 2]) {
+    if (n > 1) await usuario.click(screen.getByRole("button", { name: "Mis reservas" }));
     await usuario.click(boton);
     await screen.findByText(/Cadena de auditoría íntegra/);
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Expediente de auditoría" }));
@@ -99,6 +101,7 @@ it("abre el expediente elegido, permite repetir la consulta y lo limpia al cambi
   expect(screen.queryByText(/Cadena de auditoría íntegra/)).toBeNull();
   await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
+  await usuario.click(await screen.findByRole("button", { name: "Cumplimiento y trazabilidad" }));
   await screen.findByRole("heading", { name: "Expediente de auditoría" });
   expect(peticiones.mock.calls.filter(([url]) => url === ruta)).toHaveLength(2);
 });

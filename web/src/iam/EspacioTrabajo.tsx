@@ -1,0 +1,70 @@
+import type { ReactNode } from "react";
+import type { Organizacion } from "./api";
+import { Cosecha } from "./Cosecha";
+
+export type Vista = "inicio" | "donaciones" | "reservas" | "organizacion" | "cumplimiento" | "ayuda";
+const iconos = {
+  inicio: "m3 10 9-7 9 7v10H3z M9 20v-7h6v7",
+  donaciones: "m3 7 9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4M12 11v10",
+  reservas: "M5 5h14v16H5zM8 2v6m8-6v6M5 11h14",
+  organizacion: "M4 21h16M6 21V5l10-2v18m0-12h3v12M9 8h4m-4 4h4m-4 4h4",
+  cumplimiento: "M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10m-3-10 2 2 4-4",
+  ayuda: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20m-3-13a3 3 0 1 1 4 2.8c-.7.3-1 .7-1 1.7m0 3.5h.01",
+};
+function Icono({ vista }: { vista: Vista }) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={iconos[vista]} /></svg>;
+}
+
+export function EspacioTrabajo({ vista, navegar, organizacion, perfil, acciones, children }: {
+  vista: Vista; navegar: (vista: Vista) => void; organizacion?: Organizacion;
+  perfil?: string; acciones: ReactNode; children: ReactNode;
+}) {
+  const etiquetas: Record<Vista, string> = {
+    inicio: "Inicio", donaciones: perfil === "DONANTE" ? "Mis donaciones" : "Catálogo de alimentos",
+    reservas: perfil === "DONANTE" ? "Recogidas" : "Mis reservas",
+    organizacion: perfil === "ADMINISTRADOR" ? "Revisión de organizaciones" : "Mi organización",
+    cumplimiento: "Cumplimiento y trazabilidad", ayuda: "Ayuda y recursos",
+  };
+  const principales: Vista[] = perfil && perfil !== "ADMINISTRADOR" ? ["inicio", "donaciones", "reservas"] : ["inicio"];
+  const boton = (destino: Vista) => <button key={destino} type="button" aria-current={vista === destino ? "page" : undefined}
+    onClick={() => navegar(destino)}><Icono vista={destino} /><span>{etiquetas[destino]}</span>{vista === destino && <i aria-hidden="true" />}</button>;
+  return <div className="app espacio">
+    <aside className="espacio-lateral">
+      <div className="marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
+      <nav aria-label="Espacio de trabajo"><p>Espacio de trabajo</p>{principales.map(boton)}</nav>
+      <nav aria-label="Organización y recursos"><p>Organización</p>{boton("organizacion")}{perfil && boton("cumplimiento")}{boton("ayuda")}</nav>
+      <div className="espacio-piloto"><strong>Cada alimento cuenta</strong><small>Funza · Mosquera · Madrid</small></div>
+    </aside>
+    <div className="espacio-principal">
+      <header className="espacio-cabecera">
+        <div className="espacio-ruta">Espacio de trabajo <span aria-hidden="true">›</span> <strong>{etiquetas[vista]}</strong></div>
+        <div className="espacio-cuenta"><span className="espacio-avatar" aria-hidden="true">{organizacion?.nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("") || "RA"}</span>
+          <div><strong>{organizacion?.nombre ?? (perfil === "ADMINISTRADOR" ? "Revisión administrativa" : "Tu cuenta")}</strong><small>{perfil === "DONANTE" ? "Donante" : perfil === "RECEPTORA" ? "Organización receptora" : perfil === "ADMINISTRADOR" ? "Administración" : "Selecciona una organización"}</small></div>
+          {organizacion && <span className="espacio-estado">{organizacion.estado}</span>}
+          <div className="espacio-controles">{acciones}</div>
+        </div>
+      </header>
+      <main className="espacio-contenido">{children}</main>
+    </div>
+  </div>;
+}
+
+export function InicioTrabajo({ organizacion, perfil, navegar }: { organizacion?: Organizacion; perfil?: string; navegar: (vista: Vista) => void }) {
+  const donante = perfil === "DONANTE";
+  return <section className="espacio-inicio">
+    <h1>{organizacion ? `Hola, ${organizacion.nombre}` : perfil ? "Revisión administrativa" : "Bienvenido a tu espacio de trabajo"}</h1>
+    <p className="muted">{donante ? "Este es tu espacio para donar excedentes y coordinar sus recogidas." : perfil === "RECEPTORA" ? "Encuentra alimentos disponibles y acompaña las reservas de tu organización." : "Selecciona una organización o consulta tus solicitudes para continuar."}</p>
+    <section className="espacio-destacado">
+      <Cosecha /><div><span>Rescate de alimentos</span><h2>{donante ? "Dale una segunda vida a tus alimentos" : "Conectamos alimentos con nuevas oportunidades"}</h2>
+        <p>{donante ? "Publica tus excedentes para que una organización verificada pueda reservarlos y recogerlos directamente." : "Cada publicación, reserva y entrega tiene un lugar en este espacio de trabajo."}</p>
+        <button onClick={() => navegar(perfil && perfil !== "ADMINISTRADOR" ? "donaciones" : "organizacion")}>{donante ? "+ Publicar donación" : perfil === "RECEPTORA" ? "Explorar alimentos" : "Gestionar mi organización"}</button>
+      </div>
+    </section>
+    {perfil && perfil !== "ADMINISTRADOR" && <div className="espacio-atajos">
+      {(["donaciones", "reservas", "organizacion"] as Vista[]).map((destino, i) => <button className="secundario" key={destino} onClick={() => navegar(destino)}>
+        <Icono vista={destino} /><strong>{i === 0 ? donante ? "Ver mis donaciones" : "Alimentos disponibles" : i === 1 ? donante ? "Coordinar recogidas" : "Consultar mis reservas" : "Consultar mi organización"}</strong>
+        <span>{i === 0 ? "Consulta y gestiona los lotes" : i === 1 ? "Acompaña cada entrega" : "Consulta y copia tu identificador"}</span>
+      </button>)}
+    </div>}
+  </section>;
+}

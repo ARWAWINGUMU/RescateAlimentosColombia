@@ -46,9 +46,13 @@ it("al prevalidar un lote desde el formulario de publicar, se consulta CUM y se 
   const fetch = red(); render(<App />); const usuario = await ingresar();
   await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
+  await usuario.click(await screen.findByRole("button", { name: "Mis donaciones" }));
   const alimento = await screen.findByLabelText("Alimento");
   const lote = within(alimento.closest("fieldset")!);
   await usuario.type(alimento, "Arroz");
+  await usuario.click(screen.getByRole("button", { name: "Inicio" }));
+  await usuario.click(screen.getByRole("button", { name: "Mis donaciones" }));
+  expect((screen.getByLabelText("Alimento") as HTMLInputElement).value).toBe("Arroz");
   await usuario.type(lote.getByLabelText("Categoría"), "CAT-01");
   await usuario.type(lote.getByLabelText("Cantidad"), "5");
   await usuario.selectOptions(lote.getByLabelText("Unidad"), "kg");
