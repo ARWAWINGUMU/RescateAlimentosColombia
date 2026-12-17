@@ -5,6 +5,10 @@ import { cerrar, consultarOrganizacion, iniciar, pedir, registrar } from "./api"
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe("cliente IAM", () => {
+  it("explica un conflicto de interés con un texto conocido, sin mostrar el mensaje remoto", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ codigo: "conflicto_interes", mensaje: "contenido remoto arbitrario" }), { status: 403 })));
+    await expect(pedir("/iam/organizaciones/fixture/decisiones", { token: "fixture" })).rejects.toMatchObject({ estado: 403, codigo: "conflicto_interes", message: expect.stringContaining("Otra persona administradora") });
+  });
   it("inicia sesión por el proxy sin persistir credenciales", async () => {
     const respuesta = { accessToken: "fixture-no-real", tokenType: "bearer", expiraEn: "2026-12-20T20:00:00Z" };
     const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(respuesta), { status: 201 }));

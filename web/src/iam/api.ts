@@ -5,7 +5,7 @@ export type Sesion = Esquemas["SesionPublica"];
 export type Organizacion = Esquemas["OrganizacionRespuesta"];
 
 export class ErrorApi extends Error {
-  constructor(public estado: number, mensaje: string, public requestId?: string) {
+    constructor(public estado: number, mensaje: string, public requestId?: string, public codigo?: string) {
     super(mensaje);
   }
 }
@@ -17,6 +17,20 @@ const mensajes: Record<number, string> = {
   409: "El estado cambió o el registro ya existe. Actualiza y revisa los datos.",
   422: "Revisa los campos: alguno está vacío, excede el límite o tiene un formato inválido.",
   503: "El servicio no está disponible temporalmente. Intenta de nuevo.",
+};
+
+// Solo códigos conocidos: no mostramos mensajes arbitrarios del servidor.
+const mensajesCodigo: Record<string, string> = {
+  administrador_requerido: "Tu cuenta no tiene permisos administrativos. Vuelve al espacio de organizaciones o contacta al administrador de la plataforma.",
+  revision_administrativa_requerida: "Solo una cuenta administrativa habilitada puede aceptar o rechazar evidencias.",
+  conflicto_interes: "No puedes revisar una organización que solicitaste o representas. Otra persona administradora debe realizar esta revisión.",
+  evidencia_incompleta: "Faltan evidencias aceptadas o su vínculo con el representante. Revisa los documentos seleccionados y la asignación de representación antes de aprobar.",
+  referencia_evidencia_invalida: "Revisa los documentos seleccionados y el identificador del representante: alguna referencia no es válida.",
+  version_organizacion_desactualizada: "Otra operación actualizó la organización. Consulta otra vez el expediente antes de registrar tu decisión.",
+  organizacion_no_encontrada: "No hay una organización disponible para tu cuenta con ese código. Revisa que sea el UUID de la organización. Si acabas de solicitarla y aún no eres representante, comparte el código con quien realiza la revisión.",
+  membresia_existente: "Ese usuario ya tiene una representación registrada en esta organización.",
+  usuario_no_encontrado: "No se encontró al usuario indicado. Usa el identificador que recibió al crear su cuenta, no el código de organización.",
+  estado_organizacion_incompatible: "Esta operación no corresponde al estado actual de la organización. Consulta de nuevo y revisa el siguiente paso indicado.",
 };
 
 export async function pedir<T>(
@@ -41,13 +55,16 @@ export async function pedir<T>(
       credentials: "omit",
     });
     if (!respuesta.ok) {
+      const detalle: unknown = await respuesta.json().catch(() => null);
+      const codigo = detalle && typeof detalle === "object" && "codigo" in detalle && typeof detalle.codigo === "string" ? detalle.codigo : undefined;
       if (respuesta.status === 401 && opciones.token) {
         window.dispatchEvent(new Event("iam:sesion-vencida"));
       }
       throw new ErrorApi(
         respuesta.status,
-        mensajes[respuesta.status] ?? "No se pudo completar la operación.",
+        (codigo && mensajesCodigo[codigo]) || mensajes[respuesta.status] || "No se pudo completar la operación.",
         respuesta.headers.get("X-Request-Id") ?? undefined,
+        codigo,
       );
     }
     return respuesta.status === 204 ? (undefined as T) : respuesta.json();
