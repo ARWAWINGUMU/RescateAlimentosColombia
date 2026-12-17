@@ -30,6 +30,10 @@ button.secundario { background: white; }
 .identificador code { flex: 1; min-width: 0; user-select: all; font-size: .875rem; }
 .identificador small { color: #505e54; }
 .identificador button { flex-shrink: 0; }
+.navegacion-trabajo { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 0 16px; border-bottom: 1px solid var(--linea); }
+.navegacion-trabajo a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border: 1px solid #cdd7cd; border-radius: 10px; text-decoration: none; background: white; font-weight: 600; }
+.navegacion-trabajo a:hover { background: var(--suave); }
+#donaciones, #reservas, #organizaciones, #cumplimiento { scroll-margin-top: 24px; }
 @media (max-width: 760px) {
   .app main { padding-block: 16px; }
   .cabecera .acciones { width: 100%; }

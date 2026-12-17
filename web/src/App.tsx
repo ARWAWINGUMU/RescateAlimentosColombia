@@ -90,19 +90,30 @@ export function App() {
           <div>{contexto.perfil} {org && "· " + org.estado}</div>
           {org && <Identificador etiqueta="Identificador de organización" valor={org.id} />}
         </div>
-        {contexto.perfil === "ADMINISTRADOR" ? <Organizaciones token={contexto.token} administrativa /> : <>
+        <nav className="navegacion-trabajo" aria-label="Secciones de trabajo">
+          {contexto.perfil === "ADMINISTRADOR" ? <a href="#organizaciones">Organizaciones</a> : <>
+            <a href="#donaciones">{contexto.perfil === "DONANTE" ? "Mis donaciones" : "Catálogo de alimentos"}</a>
+            <a href="#reservas">{contexto.perfil === "DONANTE" ? "Recogidas y entregas" : "Mis reservas"}</a>
+          </>}
+          <a href="#cumplimiento">Cumplimiento y trazabilidad</a>
+        </nav>
+        {contexto.perfil === "ADMINISTRADOR" ? <div id="organizaciones"><Organizaciones token={contexto.token} administrativa /></div> : <>
+          <div id="donaciones">
           <Donaciones sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
             alSeleccionarLote={contexto.perfil === "RECEPTORA" ? elegirLote : undefined} revisionCatalogo={revisionCatalogo} />
+          </div>
+          <div id="reservas">
           <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
             aviso={contexto.perfil === "RECEPTORA" ? avisoRecepcion : undefined}
             alVerExpediente={contexto.perfil === "RECEPTORA"
               ? id => abrirExpediente(prev => ({ id, visita: (prev?.visita ?? 0) + 1 }))
               : undefined}
             lote={lote} alCambiar={() => { elegirLote(undefined); actualizarCatalogo(n => n + 1); }} />
+          </div>
         </>}
       </ProveedorSesion>}
-      {contexto && <Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil + ":" + (expediente?.visita ?? 0)}
-        expediente={expediente?.id} sesion={contexto} />}
+      {contexto && <div id="cumplimiento"><Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil + ":" + (expediente?.visita ?? 0)}
+        expediente={expediente?.id} sesion={contexto} /></div>}
     </main>
   </div>;
 }

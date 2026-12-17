@@ -75,7 +75,8 @@ it("un 401 desde RES desmonta el panel y vuelve al acceso", async () => {
 it("un 403 mantiene la sesión y explica la restricción", async () => {
   await abrir(403);
   expect((await screen.findByText("Tu organización no tiene permiso para esta operación.")).textContent).toContain("no tiene permiso");
-  expect(screen.getByText("Mis reservas")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Mis reservas" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Mis reservas" }).getAttribute("href")).toBe("#reservas");
 });
 
 it("abre el expediente elegido, permite repetir la consulta y lo limpia al cambiar de organización", async () => {
