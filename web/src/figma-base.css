@@ -43,6 +43,9 @@ body:has(.espacio)::before, body:has(.espacio)::after { display: none; }
 .espacio-controles .muted { font-size: .7rem; width: 100%; }
 .app.espacio .espacio-controles button { font-size: .75rem; padding: 6px 9px; min-height: 36px; }
 .app.espacio .espacio-contenido { max-width: 1440px; margin: 0 auto; padding: 34px 36px 48px; }
+.espacio-contenido:focus { outline: none; }
+.salto-contenido { position: fixed; top: 8px; left: 8px; transform: translateY(-160%); z-index: 10; background: white; padding: 12px 16px; border: 2px solid var(--accion); border-radius: 8px; }
+.salto-contenido:focus { transform: none; }
 .espacio-inicio > h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -1.4px; line-height: 1.2; }
 .espacio-inicio > .muted { font-size: .95rem; max-width: none; margin: 0 0 28px; }
 .espacio-destacado { position: relative; isolation: isolate; overflow: hidden; border-radius: 18px; padding: 28px; background: var(--accion); color: white; }
@@ -73,6 +76,34 @@ body:has(.espacio)::before, body:has(.espacio)::after { display: none; }
 .organizacion-admin summary { cursor: pointer; color: #505e54; }
 .organizacion-formulario fieldset { padding: 16px 20px; border: 1px solid var(--linea); border-radius: 12px; margin-block: 24px; background: #fafbf8; }
 .organizacion-formulario legend { padding: 0 8px; font-weight: 600; font-size: .9rem; }
+.guia-administrativa { margin-block: 20px; }
+.guia-administrativa summary { cursor: pointer; font-weight: 600; }
+.guia-administrativa > p { max-width: 90ch; color: #505e54; font-size: .9rem; }
+.guia-administrativa ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0; list-style: none; counter-reset: revision; }
+.guia-administrativa li { counter-increment: revision; padding: 16px; border: 1px solid var(--linea); border-radius: 12px; background: #fafbf8; }
+.guia-administrativa li::before { content: counter(revision, decimal-leading-zero); display: block; color: #266046; font-size: .75rem; font-weight: 700; margin-bottom: 8px; }
+.guia-administrativa strong, .guia-administrativa span { display: block; }
+.guia-administrativa span { font-size: .8rem; color: #505e54; margin-top: 6px; }
+.guia-administrativa p strong { display: inline; }
+.siguiente-paso { max-width: 90ch; padding: 16px; border-radius: 10px; background: var(--suave); font-size: .9rem; }
+.organizacion-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; max-width: 780px; margin: 20px 0; }
+.organizacion-datos dt { font-size: .8rem; color: #505e54; }
+.organizacion-datos dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.revision-paso { margin-top: 28px; border-top: 1px solid var(--linea); padding-top: 8px; }
+.revision-paso h4 { font-size: 1.1rem; }
+.guia-contexto { padding: 16px 20px; max-width: none; background: var(--suave); border-radius: 12px; color: #254636; font-size: .9rem; }
+.revision-paso fieldset { border: 1px solid var(--linea); border-radius: 12px; padding: 16px 20px; }
+.revision-paso form { max-width: 800px; }
+.revision-paso fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.revision-paso fieldset > :is(p, div), .revision-paso label:has(textarea) { grid-column: 1 / -1; }
+.revision-paso fieldset button { width: fit-content; align-self: end; }
+.revision-etapas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.app.espacio .revision-etapas button[aria-pressed=true] { background: var(--accion); color: white; }
+.revision-paso legend { font-weight: 600; font-size: .85rem; padding-inline: 6px; }
+.revision-paso fieldset:disabled { opacity: .65; }
+.acceso .acceso-alternativo { width: 100%; margin-top: 20px; font-size: .85rem; }
+@media (max-width: 1100px) { .guia-administrativa ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .guia-administrativa ol, .revision-paso fieldset { grid-template-columns: 1fr; } }
 .organizacion-inicial .organizacion-formulario { max-width: 780px; }
 .organizacion-formulario fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
 .organizacion-formulario fieldset:first-of-type label:first-of-type { grid-column: 1 / -1; }
