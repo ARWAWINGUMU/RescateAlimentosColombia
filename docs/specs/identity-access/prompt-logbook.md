@@ -399,3 +399,13 @@
 - Validación: 62 pruebas web, 96 IAM aprobadas y 22 de integración deseleccionadas; una prueba PostgreSQL de filtrado real aprobada en base temporal creada y eliminada para el ensayo. Compilación y Ruff correctos. RTM 0 errores/23 avisos consolidados; guard hexagonal 0 violaciones/4 avisos existentes.
 - HTTP real: donante=1, receptora=1, administrador sin membresía=0 organizaciones propias. Sesiones de prueba revocadas, sin credenciales expuestas. API local reiniciada con los datos y claves existentes.
 - Visual: captura separada con dos organizaciones controladas y prueba móvil a 390 px sin desbordamiento. Se retiran las respuestas simuladas al terminar. El listado no es una nueva bandeja administrativa ni resuelve el seguimiento de solicitudes sin membresía.
+
+## PL-IAM-44 — Seguimiento propio sin introducir códigos
+
+- Fecha: 2026-12-17. Herramienta: Codex; modelo de esta sesión no expuesto por la herramienta, no se atribuye una versión concreta.
+- Solicitud del usuario: «solo quiero que aparezca una tarjeta mostrando el estado de la solicitud y ya. Quizas dando clic en la solicitud ahí si mirar los detalles de todo. No quiero que me sigan pidiendo el codigo de la solicitud».
+- Aplicación: separar seguimiento propio y autorización operativa. Especificar primero dos lecturas por solicitante autenticado; implementar puertos, persistencia en memoria/PostgreSQL, API sin caché, tipos y tarjetas. No conceder membresía ni leer evidencias internas. Actualizar ESC-IAM-52/53 y RTM del contexto.
+- Iteración: la prueba de navegación encontró que el nombre accesible del botón incluía su descripción; se añadió una etiqueta explícita. Vitest requirió ejecución con permiso para crear procesos y dos trabajadores. La comprobación HTTP se corrigió para usar accessToken, el campo del contrato, en lugar de token; no se modificó autenticación para acomodar el script.
+- Resultado: 66 pruebas web y build correctos; 98 pruebas IAM sin integración, 23 deseleccionadas; una prueba SQL adicional pasa en base temporal eliminada al terminar; Ruff sin errores. Las pruebas verifican aislamiento entre cuentas, rechazo a solicitudes ajenas incluso con administración, revocación y ausencia de permisos operativos nuevos.
+- HTTP local real: admin sin autoría lista cero; donante y receptora listan una solicitud cada uno y consultan su detalle. Sesiones de comprobación cerradas. API reiniciada y SPA compilada en el despliegue local.
+- Auditorías: RTM 0 errores/23 avisos de consolidación; hexagonal 0 violaciones/4 avisos existentes. No se edita la RTM consolidada ni se presenta esto como revisión cruzada o merge.
