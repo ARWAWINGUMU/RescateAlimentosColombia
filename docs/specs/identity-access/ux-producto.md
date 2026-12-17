@@ -4,7 +4,7 @@ Incremento de UI/UX en feature/iam-ux-figma. No altera reglas de verificación, 
 
 ## Componentes y navegación
 
-- Header superior: marca, hasta cuatro destinos por rol y menú del perfil. Cambiar organización solo aparece cuando hay varias asignadas; Mi organización y Ayuda quedan en el perfil, no en la navegación principal.
+- Barra lateral: marca y hasta cuatro destinos principales por rol; cabecera con ruta y menú del perfil. Cambiar organización solo aparece cuando hay varias asignadas; Mi organización y Ayuda quedan en el perfil, no en la navegación principal.
 - Sin organización: Mis solicitudes con lista de estados y registro corto sin archivos. Una organización se revalida y selecciona; varias se eligen antes de operar. La selección manual no se pierde si una respuesta de carga llega después.
 - Donante habilitado: Inicio, Mis lotes, Registrar recogida y Trazabilidad. Publicar se abre bajo demanda, conserva su borrador y no cambia el contrato. Los resúmenes de disponibilidad/reservas identifican explícitamente su alcance de página; no se presentan como indicadores globales.
 - Receptora habilitada: Explorar alimentos, Mis reservas y Trazabilidad. Elegir Reservar abre el formulario real de cantidad parcial con máximo disponible. Confirmar recepción sigue limitado a reservas recogidas y conserva aviso obligatorio y costo cero permitido.
@@ -27,7 +27,7 @@ Una revisión propia se bloquea antes de enviar la acción. Los 403 y 409 se mue
 
 ## Diseño y verificación
 
-DM Sans, fondo gris neutro, superficies blancas, verde esmeralda, bordes y espacios consistentes. EstadoBadge ofrece texto y color: verde habilitado/entregado, ámbar pendiente y rojo rechazo/suspensión. El color no es el único indicador. Header adaptable, catálogo en columnas, expediente apilado en móvil, foco visible y menús operables por teclado.
+DM Sans, fondo gris neutro, superficies blancas, verde esmeralda, bordes y espacios consistentes. EstadoBadge ofrece texto y color: verde habilitado/entregado, ámbar pendiente y rojo rechazo/suspensión. El color no es el único indicador. Menú lateral plegable en móvil, catálogo en columnas, expediente apilado en móvil, foco visible y menús operables por teclado.
 
 La batería frontend comprueba navegación por rol, cero/una/varias organizaciones, estados bloqueados, persistencia del borrador, decisiones verdaderas/falsas, evidencia requerida, conflictos y errores del servidor. La comprobación SQL usa una base temporal eliminada al terminar; no decide sobre solicitudes reales del usuario.
 

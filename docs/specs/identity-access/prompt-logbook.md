@@ -445,3 +445,9 @@
 - Diagnóstico de lectura, sin modificar solicitudes: había registros de Identidad aceptada, pero ninguno de Representación. El selector regresaba a Identidad, facilitando repetir el mismo criterio. Los requisitos de representación y aprobación del servidor seguían siendo los existentes.
 - Corrección UX: el selector sugiere el siguiente criterio faltante (Identidad, Representación y luego los del perfil). No registra nada automáticamente ni inventa respaldos. El panel explica que dos identidades no sustituyen representación y muestra por qué Aprobar permanece bloqueado.
 - Validación: 10 pruebas enfocadas de verificación aprobadas y build TypeScript/Vite correcto. La prueba nueva confirma que se sugiere Representación tras aceptar Identidad y que no se envía ningún POST al sugerirla. Se conservan conflicto de interés, justificación y requisitos de evidencia.
+## PL-IAM-49 — Retomar el estilo lateral de la referencia
+
+- Fecha: 2026-12-17. Herramienta: Codex. Solicitud literal: «creo que me gustaba un poquito más esta interfaz», acompañada de la captura del prototipo.
+- Ajuste: vuelve el menú lateral contextual, la ruta en cabecera, el fondo cálido y el hero verde oscuro con ilustración y CTA claro. Se conservan los permisos, filtros, solicitudes y verificación simplificada. No se copian contadores, reservas ni modo demo ficticios.
+- Móvil: menú desplegable con foco inicial, cierre con Escape y al elegir una vista. La captura de revisión detectó una regla responsive heredada que reordenaba los menús; se fijó el orden principal/recursos/piloto y la alineación del perfil.
+- Validación: 13 pruebas enfocadas de menú, navegación y roles aprobadas; TypeScript/Vite correcto. Comprobación de la vista donante real con lateral visible y banner rgb(21,63,46), sin publicar ni alterar alimentos. No cambia backend ni contratos.

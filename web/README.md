@@ -27,7 +27,7 @@ La API ofrece **`GET /iam/organizaciones/propias`**, autenticado, sin caché y s
 
 ## Experiencia de trabajo y controles funcionales
 
-- Header superior y navegación por rol adaptan la composición del prototipo exportado, sin su almacén ficticio, cambios de perfil simulados ni códigos de recogida calculados.
+- Barra lateral contextual y cabecera adaptan la composición del prototipo exportado, sin su almacén ficticio, cambios de perfil simulados ni códigos de recogida calculados.
 - Sin organizaciones asignadas se abre Mis solicitudes; con una se entra directamente y con varias se elige. El borrador permanece en memoria al alternar opciones. El tipo de identificación es una lista con alternativa Otro.
 - Mi organización muestra los datos del contexto ya consultado y prellena su código: no exige volver a pegarlo para verlos. Los UUID públicos se pueden copiar; no se copian tokens ni contraseñas.
 - La revisión administrativa separa datos de la solicitud y verificaciones externas. No pide archivos al solicitante ni muestra adjuntos vacíos. Las validaciones se registran bajo demanda, la asignación prellena al solicitante y Aprobar/Rechazar exigen justificación. Los conflictos y requisitos pendientes bloquean acciones; el servidor conserva su autorización.
@@ -63,7 +63,7 @@ Este incremento desbloquea la integración de vistas. El catálogo/publicación 
 
 ## Rediseño por rol y verificación administrativa
 
-La guía actual de experiencia está en [ux-producto.md](../docs/specs/identity-access/ux-producto.md). El header superior contiene hasta cuatro destinos por rol; cuenta sin organización aterriza en Mis solicitudes. Pendiente/Rechazada no montan nuevas operaciones; Suspendida conserva los cierres autorizados. Los tipos de categoría se muestran con los nombres reales del piloto, enviando sus códigos originales.
+La guía actual de experiencia está en [ux-producto.md](../docs/specs/identity-access/ux-producto.md). La barra lateral contiene hasta cuatro destinos principales por rol; cuenta sin organización aterriza en Mis solicitudes. Pendiente/Rechazada no montan nuevas operaciones; Suspendida conserva los cierres autorizados. Los tipos de categoría se muestran con los nombres reales del piloto, enviando sus códigos originales.
 
 `GET /iam/revision/solicitudes/{id}` devuelve una proyección administrativa de solo lectura con datos de la organización, nombre/ID del solicitante, conflicto de interés del dominio y existencia de representación activa. No cambia ninguna escritura ni concede representación. El nuevo componente VerificacionSolicitud separa los datos enviados del registro de comprobaciones externas; no muestra adjuntos vacíos, no genera respaldos y no permite sustituirlos por una nota.
 
