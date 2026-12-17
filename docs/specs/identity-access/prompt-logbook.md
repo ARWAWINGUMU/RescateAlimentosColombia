@@ -314,3 +314,16 @@
 - Fecha / autor / herramienta: 2026-12-15 / Yeiner / Codex (modelo específico no verificado).
 - Detalle: [PL-IAM-37](./prompts/PL-IAM-37.md).
 - Revisiones de cierre #45/#46/#49/#51/#52; balance IAM aportado. No se inventan ejecuciones, notas ni métricas globales pendientes.
+
+## PL-IAM-38 — Adaptación visual incremental desde Figma
+
+- Fecha / autor / herramienta: 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- Instrucción del usuario: «dale, empieza, pero al menos ya tienes una idea de cómo queremos que se vea».
+- Contexto: exportación local `code.zip`, prototipo React 19/Tailwind con datos y autorización simulados. Se adapta presentación a React 18 existente, sin importar su configuración, dependencias, categorías, códigos de recogida ni almacén de demostración.
+- Primera iteración: tokens visuales, superficies y espaciado en una hoja separada; se mantienen DM Sans/Fraunces, fotografías y logo del equipo.
+- Refinamiento: UUID público del registro separado del aviso transitorio y botón de copia, con alternativa manual al denegar el portapapeles; UUID de la organización activa también copiable. Sin almacenamiento local, tokens expuestos ni nuevo endpoint de perfil.
+- Navegación: enlaces a secciones reales por perfil, sin ocultar/desmontar formularios ni sustituir permisos del servidor. No se modifican carpetas de DON, RES o CUM.
+- Validación intermedia: 39 pruebas aprobadas antes de navegación. El primer intento de Vitest no pudo crear procesos por EPERM; repetición fuera del aislamiento. Al agregar navegación, una prueba consultaba «Mis reservas» por texto y encontró enlace y título: se corrigió la consulta por rol y se comprueba también el destino del enlace, sin retirar la verificación del 403.
+- Observación del navegador: el patrón anterior `[0-9a-fA-F-]{36}` no compila con la bandera HTML `v`. Se sustituye en los formularios IAM por la estructura UUID 8-4-4-4-12, manteniendo la validación del servidor y los mismos endpoints.
+- Pendiente de etapas posteriores: distribución detallada de cada contexto y UUID de usuario en perfil autenticado; el contrato de sesión actual no devuelve ese identificador y no se modifica el backend para inventarlo.
+- Cierre de esta iteración: 40 pruebas web aprobadas en 11 archivos y `npm run build` correcto (TypeScript + Vite). La vista previa local se recompiló. La apertura de una pestaña adicional falló en la herramienta de navegador: no se declara una revisión visual completada ni una prueba de punta a punta nueva.

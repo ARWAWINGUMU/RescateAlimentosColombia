@@ -562,3 +562,12 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - Resultado: grader y Gemini 5/5, aprobación humana 3/5. Pendiente nueva mutación semántica para 04/05; no se declara ejecutada.
 
 Seguimiento RH-IAM-07 (2026-12-14): cuatro mutantes semánticos detectados sin romper símbolos importados. Evidencia en evals/reports/sensibilidad-semantica-iam/. Los controles restaurados y ambas suites IAM pasan (94 por referencia, 21 de integración deseleccionadas). Se conserva la valoración humana inicial; no se recalifica de oficio.
+
+### RH-IAM-08 — Navegación y selectores de prueba ambiguos
+
+- **Fecha / responsable del contexto / herramienta:** 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- **Qué generó la IA:** enlaces de navegación con el mismo texto que los títulos existentes, sin actualizar una consulta por texto de la prueba de integración web.
+- **Detección:** ejecución automática de Vitest, no una revisión humana adicional atribuida al equipo. `App.reservas.test.tsx` falló por dos coincidencias «Mis reservas»; las otras 39 pruebas pasaron.
+- **Corrección:** seleccionar el título por rol `heading` y comprobar por separado el enlace y su destino `#reservas`. Se conserva la aserción de que un 403 mantiene sesión y explica la restricción.
+- **Categoría:** fragilidad de prueba de interfaz.
+- **Límite:** no es un fallo de autorización ni evidencia de aprobación humana de esta adaptación visual. El cambio queda pendiente de revisión cruzada.
