@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { consultarOrganizacion, pedir, type Esquemas, type Organizacion } from "./api";
+import { Identificador } from "./Identificador";
 
 export function Organizaciones({ token, administrativa = false }: { token: string; administrativa?: boolean }) {
   const [org, mostrar] = useState<Organizacion>();
@@ -89,7 +90,7 @@ export function Organizaciones({ token, administrativa = false }: { token: strin
     {error && <p role="alert" className="error">{error}</p>}
     {mensaje && <p role="status" className="aviso">{mensaje}</p>}
     <form onSubmit={consultar}>
-      <label>Consultar expediente por identificador<input name="id" required pattern="[0-9a-fA-F-]{36}" /></label>
+      <label>Consultar expediente por identificador<input name="id" required pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
       <button disabled={ocupado}>Consultar expediente</button>
     </form>
     {!administrativa && <details><summary>Solicitar una organización nueva</summary>
@@ -105,7 +106,7 @@ export function Organizaciones({ token, administrativa = false }: { token: strin
     </details>}
     {org && <div className="solo-lectura">
       <h3>{org.nombre} · {org.estado}</h3><p>{org.perfil} · {org.municipio} · Versión {org.version}</p>
-      <p>Identificador: <code>{org.id}</code></p>
+      <Identificador etiqueta="Identificador de organización" valor={org.id} />
       <h4>Evidencias registradas</h4>
       {!org.evidencias.length && <p>No hay evidencias registradas.</p>}
       <ul>{org.evidencias.map(e => <li key={e.id}>{e.criterio} · {e.resultado} · {e.tipo} · {e.emisor}<br /><small>Referencia: {e.referencia}</small></li>)}</ul>
@@ -117,7 +118,7 @@ export function Organizaciones({ token, administrativa = false }: { token: strin
           <label>Emisor<input name="emisor" required maxLength={255} /></label>
           <label>Fecha de emisión<input name="fecha" type="date" required /></label>
           <label>Vigencia (si aplica)<input name="vigencia" type="date" /></label>
-          <label>Identificador del representante (si aplica)<input name="usuario" pattern="[0-9a-fA-F-]{36}" /></label>
+          <label>Identificador del representante (si aplica)<input name="usuario" pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
           <label>Resultado<select name="resultado"><option>Pendiente</option><option>Aceptada</option><option>Rechazada</option></select></label>
           <button disabled={ocupado}>Registrar evidencia</button>
         </form></details>
@@ -132,7 +133,7 @@ export function Organizaciones({ token, administrativa = false }: { token: strin
         <details><summary>Asignar representante</summary>
           <p className="muted">Prepara las evidencias de identidad y representación aceptadas para ese usuario antes de verificar la organización.</p>
           <form onSubmit={representar}>
-            <label>Identificador del usuario<input name="usuario" required pattern="[0-9a-fA-F-]{36}" /></label>
+            <label>Identificador del usuario<input name="usuario" required pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
             {org.evidencias.filter(e => e.resultado === "Aceptada" && ["IDENTIDAD", "REPRESENTACION"].includes(e.criterio)).map(e =>
               <label key={e.id}><span><input type="checkbox" name="evidencia" value={e.id} /> {e.criterio} · Usuario {e.usuarioRepresentadoId || "sin vínculo indicado"}</span></label>)}
             <label>Motivo del alta<textarea name="motivo" required maxLength={2048} /></label>

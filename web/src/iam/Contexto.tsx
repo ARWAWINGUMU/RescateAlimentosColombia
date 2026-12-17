@@ -26,7 +26,7 @@ export function SeleccionarContexto({ token, alElegir, alAdministrar }: {
     <p>Ingresa el identificador que te compartió tu organización. El sistema comprobará tu acceso.</p>
     {error && <p role="alert" className="error">{error}</p>}
     <form onSubmit={elegir}>
-      <label>Identificador de organización<input name="organizacion" required pattern="[0-9a-fA-F-]{36}" placeholder="UUID de la organización" /></label>
+      <label>Identificador de organización<input name="organizacion" required pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" placeholder="UUID de la organización" /></label>
       <button disabled={ocupado}>{ocupado ? "Consultando…" : "Continuar"}</button>
     </form>
     <hr />
