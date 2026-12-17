@@ -580,3 +580,12 @@ Seguimiento RH-IAM-07 (2026-12-14): cuatro mutantes semánticos detectados sin r
 - **Detección adicional automática:** la IA usó `exact: true` en consultas `getByRole`/`findByRole`. Las 40 pruebas pasaban, pero la compilación TypeScript rechazó la opción inexistente; se eliminó y se repitieron pruebas y compilación.
 - **Validación:** 40 pruebas web aprobadas, compilación correcta y revisión del panel en navegador con respuestas controladas. Comprobación de móvil a 390 px sin desbordamiento horizontal. Se mantienen pruebas de identidad, 401/403, inventario actualizado, aviso de recepción y expediente; se comprueba además conservar el borrador DON al navegar.
 - **Límite:** las tarjetas son accesos, no métricas de demostración; no se atribuye la captura controlada a datos productivos ni a una nueva prueba PostgreSQL.
+
+### RH-IAM-10 — Prometer seguimiento sin comprobar la autorización de consulta
+
+- **Fecha / responsable / herramienta:** 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- **Error:** el texto del registro daba a entender que el solicitante podría consultar su solicitud inmediatamente, aunque solicitar no crea membresía y `ServicioOrganizaciones._visible` exige representación activa o administración global.
+- **Detección:** revisión técnica del código existente durante la petición de mejora UX; no se atribuye a una revisión humana independiente ni a un cambio solicitado del dominio.
+- **Corrección:** indicaciones de guardar y compartir el UUID con quien realiza la revisión, permiso de consulta explicado y mensajes accionables para falta de acceso. Se preserva la política, no se amplían permisos para ocultar la limitación.
+- **Error adicional de inspección:** una consulta local de solo lectura supuso la columna `correo`; la migración usa `correo_normalizado`. Se leyó el esquema y se repitió correctamente. No se consultaron credenciales ni se modificaron cuentas.
+- **Lección:** la UI debe explicar la capacidad realmente disponible, no convertir una intención de experiencia en una promesa de autorización.

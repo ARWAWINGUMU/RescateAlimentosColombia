@@ -1,0 +1,46 @@
+# Flujos UX y acciones funcionales de IAM
+
+## Acuerdos preservados
+
+No cambia el backend, los requisitos, los permisos ni el registro por UUID. La interfaz usa React 18 y los componentes reales; no incorpora el estado demo del ZIP de Figma. Una cuenta puede tener varias representaciones, pero cada operación se autoriza para la organización activa. Administrar una organización no equivale a convertirse en administrador global.
+
+## Qué hace cada acción
+
+| Acción visible | Resultado o contrato real | Control comprobado |
+|---|---|---|
+| Ingresar / Ingresar a revisión | `POST /iam/sesiones` con correo y contraseña | La elección administrativa no añade rol al cuerpo ni otorga permiso |
+| Crear cuenta | `POST /iam/usuarios` | Muestra UUID público; no crea membresía ni administración |
+| Entrar a mi organización | `GET /iam/organizaciones/{id}` | Consulta autorizada; errores no revelan recursos ajenos |
+| Registrar mi organización | `POST /iam/organizaciones` | Perfil organizacional explícito; NIT/CC/CE/Otro sin nuevos permisos |
+| Consultar solicitud | `GET /iam/organizaciones/{id}` | Requiere representación activa o administración, incluso para el solicitante |
+| Copiar ID | Portapapeles con alternativa manual | Solo UUID público, sin transformación ni persistencia |
+| Mi organización | Datos ya consultados y código prellenado | No exige una segunda consulta para mostrar el contexto |
+| Registrar evidencia | `POST /iam/organizaciones/{id}/evidencias` | Versión, criterio, revisión y vínculo al usuario; estado compatible |
+| Asignar representante | `POST /iam/organizaciones/{id}/representantes` | UUID de usuario, dos evidencias y motivo; sin rol elegido por el navegador |
+| Registrar decisión | `POST /iam/organizaciones/{id}/decisiones` | Selección explícita, motivo, evidencias y versión; rechazo envía `aprobar: false` |
+| Cambiar organización | Desmonta el contexto y vuelve al acceso por código | Limpia lote, expediente y paneles; no crea otra organización |
+| Cerrar sesión | Limpieza inmediata y `DELETE /iam/sesiones/actual` | Sin token en almacenamiento del navegador; explica si no se confirmó la revocación |
+| Inicio, menús y tarjetas | Abren la sección correspondiente | No son contadores ficticios ni enlaces a módulos inexistentes |
+| Elegir lote / Ver expediente | Abren RES / CUM con el identificador seleccionado | Conservan las integraciones originales |
+
+## Revisión administrativa
+
+1. Elegir el acceso de revisión e iniciar sesión con la cuenta administrativa habilitada.
+2. Consultar el código que comparte el solicitante. No existe bandeja de todas las solicitudes en el contrato actual.
+3. Registrar documentos y su resultado de revisión. Para un donante se revisan identidad y representación; para receptora, ESAL, objeto social y logística. La asignación de representante usa además identidad y representación aceptadas.
+4. Asignar el usuario representante con dos evidencias adecuadas. No se autoasigna al solicitante ni al administrador.
+5. Elegir expresamente aprobar o rechazar, seleccionar las evidencias y explicar el motivo. El servidor controla suficiencia, versión y conflicto de interés.
+
+Las acciones incompatibles con el estado aparecen deshabilitadas junto a una explicación, no como operaciones que simulan éxito. Verificada no implica que todo usuario pueda representar la organización.
+
+## Validación de este incremento
+
+- Pruebas web: login común y administrativo, registro por tipos, conservación de borradores, errores 401/403, aprobación y rechazo explícitos, evidencia y representación por contrato, inventario actualizado, recepción con aviso v1 y expediente repetido.
+- Resultado del incremento: 52 pruebas web aprobadas y compilación TypeScript/Vite correcta. Documentos, representante y decisión se presentan uno a la vez; navegar entre secciones enfoca y desplaza al contenido. La consulta del expediente conserva su foco específico.
+- Pruebas existentes de backend ejecutadas: `test_actor_integrado.py` y `test_expedientes.py`, 18 aprobadas. Incluyen falta de membresía, perfil falso, sesión revocada, administrador no habilitado y reversión de decisión/outbox. Usan el entorno de pruebas; no se presentan como nueva medición de PostgreSQL.
+- Consulta de solo lectura en PostgreSQL local: `admin@example.org` es administrador global activo; `donante@example.org` y `receptora@example.org` están activas y no son administradoras. No se cambian cuentas ni se leen credenciales.
+- Las comprobaciones visuales con respuestas controladas se separan de la API real. No se aprueban solicitudes de usuarios como parte de la inspección visual.
+
+## Lo que requiere otro alcance
+
+Listado de organizaciones por usuario, identificación automática de administración al ingresar y bandeja administrativa requieren un contrato de lectura adicional acordado por el equipo. No se simulan en frontend ni se sustituyen con datos de otras cuentas. La ausencia de esos listados no autoriza acceso por conocer un identificador.

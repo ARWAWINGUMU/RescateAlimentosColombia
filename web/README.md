@@ -15,11 +15,26 @@ Para desarrollo sin construir el servicio web: API en `127.0.0.1:8000` con auten
 1. Registrar cuenta desde la web. La confirmación muestra su identificador para la gestión de representación. Registrarse no otorga rol administrativo ni membresía.
 2. Una cuenta autenticada puede solicitar una organización. Guardar el identificador que devuelve el expediente.
 3. Para el **primer administrador**, usar el procedimiento IAM existente, fuera de HTTP: `docker compose exec api python -m rescate.identity_access.adapters.bootstrap --correo correo-de-la-cuenta`. Requiere una cuenta registrada y solo funciona una vez por base. No promueve automáticamente cuentas demo ni sustituye la revisión del equipo.
-4. Entrar con el administrador y abrir «Revisión administrativa». Consultar expediente, registrar las evidencias revisadas y motivar la decisión. La API aplica los criterios y rechaza conflicto de interés.
+4. En la pantalla de acceso, elegir **«Acceso para revisión administrativa»** e ingresar con la cuenta habilitada. También se puede abrir «Revisión administrativa» desde la cabecera de una sesión sin organización seleccionada. La pantalla guía consulta, evidencias, representación y decisión. No existe aprobación de administradores desde la web: aquí se verifican organizaciones. La API aplica los criterios y rechaza conflicto de interés.
 5. Antes de verificar la organización, preparar identidad y representación aceptadas para el usuario que actuará por ella. «Asignar representante» envía las dos evidencias y el usuario, sin permitir editar roles desde el formulario. IAM valida vínculo, versión y autorización.
 6. Con la organización verificada y la membresía asignada, el representante ingresa y selecciona su organización por UUID. El perfil visible se deriva de la consulta, no de un selector de roles.
 
-La API actual no expone un listado general de membresías ni una bandeja administrativa: se consulta por identificador. Este incremento usa ese contrato vigente y no inventa endpoints. El alta de demo con cuentas precargadas queda como incremento posterior coordinado; no hay cuentas ni contraseñas ocultas en la SPA.
+La API actual no expone un listado general de membresías, el rol global en la respuesta de sesión ni una bandeja administrativa: se consulta por identificador. La elección de acceso administrativo solo elige una vista; no acredita ni concede el rol. El servidor comprueba cada operación. El alta demo existente se realiza con `scripts/semilla.py`, no con cuentas ocultas en la SPA.
+
+**Solicitud no equivale a representación:** la consulta de una organización exige membresía activa o administración global. El solicitante recibe el resultado al crearla, pero no obtiene automáticamente permiso para consultarla después. Debe guardar el código y compartirlo con quien revisa hasta que se le asigne representación. La interfaz no promete un seguimiento automático que ese contrato no ofrece.
+
+**Una sesión, varias representaciones:** el modelo admite que un usuario represente más de una organización. Se trabaja con una sola organización activa por contexto; cambiarla desmonta y limpia los paneles, y las peticiones usan su `X-Organizacion-Id`. Conocer un UUID no habilita una operación: se validan membresía, perfil y estado. No se limita a una organización por cuenta ni se modifica esa política desde la interfaz.
+
+## Experiencia de trabajo y controles funcionales
+
+- Inicio y menú lateral adaptan la composición del prototipo exportado, sin su almacén ficticio, cambios de perfil simulados ni códigos de recogida calculados.
+- Antes de elegir organización, tres recorridos: entrar, registrar y consultar con permiso. El borrador permanece en memoria al alternar opciones. El tipo de identificación es una lista con alternativa Otro.
+- Mi organización muestra los datos del contexto ya consultado y prellena su código: no exige volver a pegarlo para verlos. Los UUID públicos se pueden copiar; no se copian tokens ni contraseñas.
+- Revisión administrativa requiere decisión explícita (no hay aprobación preseleccionada). Documentos, representación y decisión explican sus requisitos; las acciones no compatibles con el estado se deshabilitan con su motivo.
+- Los errores conocidos se traducen a instrucciones concretas sin presentar mensajes arbitrarios del servidor. Un 403 no cierra la sesión ni confirma una operación rechazada.
+- Los módulos DON/RES/CUM conservan sus contratos. Elegir un lote abre la reserva y Ver expediente abre CUM; navegar dentro del contexto no desmonta borradores. Cerrar sesión o cambiar de organización sí los limpia.
+
+Matriz y alcance verificados: [UX y acciones IAM](../docs/specs/identity-access/ux-flujos.md). No se declara que todo el producto esté probado por una captura ni que exista una bandeja/listado no implementado.
 
 ## Integración para Kelly, Jose y David
 
