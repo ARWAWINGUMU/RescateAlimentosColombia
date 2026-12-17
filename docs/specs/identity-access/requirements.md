@@ -88,3 +88,12 @@ Actualización de revisión (2026-12-08): RF-IAM-04/ESC-IAM-42 conserva solicita
 - Diseño completo de política documental, altas de membresía, cambios sensibles, snapshots y límites de serialización: [seguimiento del dominio](./domain.md).
 - BDD en [scenarios.feature](./scenarios.feature), trazabilidad en [traceability.csv](./traceability.csv).
 - Las etiquetas RN se usan solo cuando la regla global aplica. NFR y autenticación no reciben una RN inventada para satisfacer un formato.
+
+## Incremento de visibilidad administrativa (RF-IAM-02/03)
+
+`GET /iam/sesiones/actual` permite consultar exclusivamente `usuarioId`, `nombre`
+y `administradorGlobal` de la sesión Bearer vigente, sin credenciales y sin caché.
+ESC-IAM-48/49 concretan la lectura y el rechazo de sesión revocada. La SPA debe
+usar ese permiso para mostrar entradas administrativas, no un correo ni una
+elección de vista. No se modifican bootstrap, membresías o decisiones; la API
+conserva la autorización vigente de cada operación.

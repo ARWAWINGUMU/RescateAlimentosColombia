@@ -50,6 +50,12 @@ class SesionPublica(BaseModel):
     expiraEn: datetime
 
 
+class IdentidadSesionPublica(BaseModel):
+    usuarioId: UUID
+    nombre: str
+    administradorGlobal: bool
+
+
 def crear_router(servicio: ServicioIdentidad) -> APIRouter:
     router = APIRouter(prefix="/iam", tags=["IAM"], responses=RESPUESTAS_ERROR)
 
@@ -69,6 +75,25 @@ def crear_router(servicio: ServicioIdentidad) -> APIRouter:
         token, sesion = servicio.iniciar(datos.correo, datos.contrasena)
         respuesta.headers["Cache-Control"] = "no-store"
         return SesionPublica(accessToken=token, expiraEn=sesion.expira_en)
+
+    @router.get(
+        "/sesiones/actual",
+        response_model=IdentidadSesionPublica,
+        operation_id="consultarSesionActual",
+    )
+    def consultar_actual(
+        respuesta: Response,
+        credencial: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    ):
+        if credencial is None:
+            raise NoAutenticado("sesion_invalida", "Sesión inválida")
+        usuario = servicio.autenticar(credencial.credentials)
+        respuesta.headers["Cache-Control"] = "no-store"
+        return IdentidadSesionPublica(
+            usuarioId=UUID(usuario.id),
+            nombre=usuario.nombre,
+            administradorGlobal=usuario.administrador_global,
+        )
 
     @router.delete("/sesiones/actual", status_code=204, operation_id="cerrarSesion")
     def cerrar(credencial: HTTPAuthorizationCredentials | None = Depends(_bearer)):

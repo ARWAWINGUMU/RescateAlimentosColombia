@@ -338,3 +338,17 @@ Característica: Identidad y acceso de organizaciones
     Dado un donante Verificado con membresia activa
     Cuando se solicita REGISTRAR_RECOGIDA sin receptora_id
     Entonces IAM devuelve NO_DISPONIBLE sin conceder permiso
+
+  @RF-IAM-03 @ESC-IAM-48
+  Escenario: Mostrar acceso administrativo solo con permiso consultado al servidor
+    Dado una sesion vigente de una cuenta sin administracion global
+    Cuando consulta GET /iam/sesiones/actual indicando un perfil administrativo falso
+    Entonces la respuesta informa administradorGlobal falso y no contiene credenciales
+    Y la interfaz no muestra entradas administrativas para esa cuenta
+    Y elegir revision antes de ingresar no le permite abrir el panel
+
+  @RF-IAM-02 @ESC-IAM-49
+  Escenario: La lectura de permisos requiere una sesion vigente
+    Dado una sesion que fue revocada
+    Cuando consulta GET /iam/sesiones/actual con ese token
+    Entonces recibe 401 y no se presuponen permisos en la interfaz

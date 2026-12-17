@@ -264,6 +264,90 @@
             "HTTPBearer": []
           }
         ]
+      },
+      "get": {
+        "tags": [
+          "IAM"
+        ],
+        "summary": "Consultar Actual",
+        "operationId": "consultarSesionActual",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentidadSesionPublica"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/iam/organizaciones": {
@@ -2098,6 +2182,30 @@
           "versionEsperada"
         ],
         "title": "Version"
+      },
+      "IdentidadSesionPublica": {
+        "properties": {
+          "usuarioId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Usuarioid"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "administradorGlobal": {
+            "type": "boolean",
+            "title": "Administradorglobal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usuarioId",
+          "nombre",
+          "administradorGlobal"
+        ],
+        "title": "IdentidadSesionPublica"
       }
     },
     "securitySchemes": {

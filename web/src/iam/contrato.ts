@@ -45,7 +45,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Consultar Actual */
+        get: operations["consultarSesionActual"];
         put?: never;
         post?: never;
         /** Cerrar */
@@ -511,6 +512,18 @@ export interface components {
             /** Versionesperada */
             versionEsperada: number;
         };
+        /** IdentidadSesionPublica */
+        IdentidadSesionPublica: {
+            /**
+             * Usuarioid
+             * Format: uuid
+             */
+            usuarioId: string;
+            /** Nombre */
+            nombre: string;
+            /** Administradorglobal */
+            administradorGlobal: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -618,6 +631,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SesionPublica"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+        };
+    };
+    consultarSesionActual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentidadSesionPublica"];
                 };
             };
             /** @description Unauthorized */

@@ -82,3 +82,17 @@ Usuario, Sesión, Organización, Membresía, EvidenciaVerificacion y DecisionVer
 - [NEEDS CLARIFICATION: acordar con RES/DON la autorización de REGISTRAR_RECOGIDA y CONFIRMAR_RECEPCION en organizaciones suspendidas y el punto de serialización de nuevas operaciones.]
 - La consulta histórica de datos para soportes permanece pendiente con CUM; devolver una versión actual no acredita datos a fecha de recepción.
 - Las decisiones técnicas se desarrollarán en el plan y ADR-006; no se atribuye una aprobación al equipo antes de su revisión.
+
+## Incremento UX — lectura del permiso administrativo propio
+
+RF-IAM-02/03: `GET /iam/sesiones/actual` requiere Bearer de una sesión vigente y
+devuelve únicamente `usuarioId`, `nombre` y `administradorGlobal` del usuario
+autenticado, con `Cache-Control: no-store`. No acepta un usuario, rol o permiso
+declarado por el cliente. No cambia registro, bootstrap, membresías ni decisiones.
+La autorización de cada operación sigue comprobándose en el servidor.
+
+La SPA consulta esa lectura antes de abrir una sesión de trabajo y no muestra
+entradas administrativas a cuentas con `administradorGlobal=false`. Si falla la
+lectura o el formato es inválido, no se presupone permiso. Si una cuenta normal
+elige el acceso administrativo antes de autenticarse, se rechaza esa entrada y
+se revoca la sesión recién creada; no se abre el panel administrativo.
