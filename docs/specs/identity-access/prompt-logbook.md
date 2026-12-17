@@ -388,3 +388,14 @@
 - Petición: mostrar el nombre de quien se registra y no únicamente «Tu cuenta».
 - Cambio: la cabecera recibe `identidad.nombre` de la lectura autenticada de sesión; el avatar usa las iniciales de esa persona. Al seleccionar organización, su nombre y el perfil aparecen debajo sin sustituir el nombre personal. Se conserva «Tu cuenta» solo como alternativa si no se dispone de un nombre.
 - Alcance: presentación, sin nueva petición ni cambio de contratos, permisos o persistencia. No se deduce el nombre del correo ni se guarda en almacenamiento local.
+
+## PL-IAM-43 — Mis organizaciones, sin copiar UUID
+
+- Fecha / autor / herramienta: 2026-12-17 / Yeiner / Codex (modelo específico no verificado).
+- Petición: «Ingresar → ver Mis organizaciones → elegir una → trabajar»; tarjetas con nombre, participación y estado, entrada automática con una y registro si no hay ninguna.
+- Diseño: proyección mínima en dominio, puerto de lectura propio IAM y adaptadores memoria/SQL. GET `/iam/organizaciones/propias` usa el actor autenticado, membresía activa y rol compatible; sin datos de terceros, sin privilegio global para ampliar el listado, sin escrituras ni migración.
+- UI: tarjetas y estados, caso vacío, reintento de carga, reconsulta de detalle al elegir, automático solo en la primera selección de sesión. Cambiar organización permite quedarse en el selector. El código sigue como opción secundaria; no se simulan membresías ni aprobaciones.
+- Revisión preventiva: cambiar a Registrar durante una consulta pendiente no debe disparar una entrada automática tardía. Referencias de visibilidad y cancelación mantienen esa intención y evitan recargas al alternar los formularios.
+- Validación: 62 pruebas web, 96 IAM aprobadas y 22 de integración deseleccionadas; una prueba PostgreSQL de filtrado real aprobada en base temporal creada y eliminada para el ensayo. Compilación y Ruff correctos. RTM 0 errores/23 avisos consolidados; guard hexagonal 0 violaciones/4 avisos existentes.
+- HTTP real: donante=1, receptora=1, administrador sin membresía=0 organizaciones propias. Sesiones de prueba revocadas, sin credenciales expuestas. API local reiniciada con los datos y claves existentes.
+- Visual: captura separada con dos organizaciones controladas y prueba móvil a 390 px sin desbordamiento. Se retiran las respuestas simuladas al terminar. El listado no es una nueva bandeja administrativa ni resuelve el seguimiento de solicitudes sin membresía.

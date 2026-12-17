@@ -10,7 +10,7 @@ Se conservan permisos y registro por UUID. La corrección de visibilidad adminis
 |---|---|---|
 | Ingresar / Ingresar a revisión | `POST /iam/sesiones` y `GET /iam/sesiones/actual` | Permiso real consultado; las cuentas normales no ven entradas administrativas; sin permiso no se abre revisión |
 | Crear cuenta | `POST /iam/usuarios` | Muestra UUID público; no crea membresía ni administración |
-| Entrar a mi organización | `GET /iam/organizaciones/{id}` | Consulta autorizada; errores no revelan recursos ajenos |
+| Mis organizaciones / Elegir tarjeta | `GET /iam/organizaciones/propias` y `GET /iam/organizaciones/{id}` | Lista por membresía activa y rol compatible; revalidación antes de entrar |
 | Registrar mi organización | `POST /iam/organizaciones` | Perfil organizacional explícito; NIT/CC/CE/Otro sin nuevos permisos |
 | Consultar solicitud | `GET /iam/organizaciones/{id}` | Requiere representación activa o administración, incluso para el solicitante |
 | Copiar ID | Portapapeles con alternativa manual | Solo UUID público, sin transformación ni persistencia |
@@ -43,4 +43,10 @@ Las acciones incompatibles con el estado aparecen deshabilitadas junto a una exp
 
 ## Lo que requiere otro alcance
 
-Listado de organizaciones por usuario y bandeja administrativa siguen fuera del contrato actual. La identificación del permiso administrativo propio se incorpora de forma aditiva en este incremento, para revisión conjunta de API y SPA. No se simulan listados en frontend ni se sustituyen con datos de otras cuentas. La ausencia de esos listados no autoriza acceso por conocer un identificador.
+La lista propia y la identificación del permiso administrativo se incorporan de forma aditiva para revisión conjunta de API y SPA. La bandeja administrativa de solicitudes ajenas continúa fuera del contrato actual. La lista propia no incluye solicitudes sin membresía ni se amplía por tener administración global. Se conservan sesiones, revisión y autorización por operación.
+
+## Mis organizaciones
+
+Con cero membresías se muestra Registrar mi organización; con una se revalida y entra al iniciar sesión; con varias se presentan tarjetas con nombre, participación y estado. Cambiar organización desactiva la selección automática para no atrapar al usuario en la misma organización. La entrada por código queda dentro de Otras opciones. Un fallo de red no se presenta como lista vacía, y una revocación entre listado y selección impide abrir el contexto.
+
+Validación de este incremento: 62 pruebas web, 96 IAM sin integración y una prueba SQL en una base PostgreSQL temporal que se elimina al terminar. Consulta HTTP real con cuentas demo: donante y receptora ven una organización propia cada uno; admin sin membresía ve cero. Las sesiones HTTP de prueba se cierran. La inspección visual con dos tarjetas usa una pestaña con respuestas controladas, separada de los datos reales.
