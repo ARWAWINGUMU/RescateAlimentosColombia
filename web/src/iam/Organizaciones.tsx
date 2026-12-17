@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { consultarOrganizacion, pedir, type Esquemas, type Organizacion } from "./api";
 import { Identificador } from "./Identificador";
 import { MisSolicitudes } from "./MisSolicitudes";
+import { BandejaRevision } from "./BandejaRevision";
 
 export function Organizaciones({ token, administrativa = false, modo, organizacionInicial, alSolicitar }: { token: string; administrativa?: boolean; modo?: "solicitar" | "consultar"; organizacionInicial?: Organizacion; alSolicitar?: () => void }) {
   const [org, mostrar] = useState<Organizacion | undefined>(organizacionInicial);
@@ -13,7 +14,11 @@ export function Organizaciones({ token, administrativa = false, modo, organizaci
   const [pasoRevision, elegirPaso] = useState<"documentos" | "representante" | "decision">("documentos");
   const vista = modo ?? opcion;
   const controlador = useRef<AbortController>();
+  const tituloExpediente = useRef<HTMLHeadingElement>(null);
   useEffect(() => () => controlador.current?.abort(), []);
+  useEffect(() => {
+    if (administrativa && org) { tituloExpediente.current?.focus({ preventScroll: true }); tituloExpediente.current?.scrollIntoView?.({ block: "start" }); }
+  }, [administrativa, org?.id]);
 
   async function ejecutar(accion: (signal: AbortSignal) => Promise<Organizacion>, mensaje: string) {
     if (ocupado) return;
@@ -96,15 +101,16 @@ export function Organizaciones({ token, administrativa = false, modo, organizaci
     <h2>{administrativa ? "Revisión de organizaciones" : vista === "solicitar" ? "Registra tu organización" : vista === "organizacion" ? "Mi organización" : "Seguimiento de solicitudes"}</h2>
     {administrativa && <details className="guia-administrativa" open={!org}><summary>¿Cómo se verifica una organización?</summary>
       <p>Este espacio es para verificar <strong>organizaciones</strong> y asignar sus representantes. No crea ni aprueba cuentas administrativas. Necesitas una cuenta administrativa habilitada para registrar revisiones y decisiones.</p>
-      <ol><li><strong>Abre una solicitud</strong><span>Pega el código que te compartió quien registró la organización.</span></li><li><strong>Revisa los documentos</strong><span>Registra su referencia, resultado y a quién corresponden.</span></li><li><strong>Asigna al representante</strong><span>Vincula su usuario con las evidencias de identidad y representación aceptadas.</span></li><li><strong>Aprueba o rechaza</strong><span>Selecciona las evidencias y explica el motivo. La organización solo se verifica si cumple las reglas.</span></li></ol>
+      <ol><li><strong>Abre una solicitud</strong><span>Elige una tarjeta en la bandeja de solicitudes para abrir su expediente.</span></li><li><strong>Revisa los documentos</strong><span>Registra su referencia, resultado y a quién corresponden.</span></li><li><strong>Asigna al representante</strong><span>Vincula su usuario con las evidencias de identidad y representación aceptadas.</span></li><li><strong>Aprueba o rechaza</strong><span>Selecciona las evidencias y explica el motivo. La organización solo se verifica si cumple las reglas.</span></li></ol>
     </details>}
     {!administrativa && !modo && <div className="acciones">{organizacionInicial && <button type="button" className="secundario" aria-pressed={vista === "organizacion"} onClick={() => elegirOpcion("organizacion")}>Mi organización</button>}<button type="button" className="secundario" aria-pressed={vista === "consultar"} onClick={() => elegirOpcion("consultar")}>Mis solicitudes</button><button type="button" className="secundario" aria-pressed={vista === "solicitar"} onClick={() => elegirOpcion("solicitar")}>Registrar una organización</button></div>}
     {error && <p role="alert" className="error">{error}</p>}
     {mensaje && <p role="status" className="aviso">{mensaje}</p>}
-    {administrativa && <form onSubmit={consultar}>
+    {administrativa && <BandejaRevision token={token} bloqueada={ocupado} alAbrir={id => { mostrar(undefined); elegirPaso("documentos"); void ejecutar(signal => consultarOrganizacion(id, token, signal), "Expediente actualizado."); }} />}
+    {administrativa && <details className="organizacion-codigo"><summary>Otras opciones: consultar por código</summary><form onSubmit={consultar}>
       <label>Consultar expediente por identificador<input name="id" required placeholder="Pega el identificador de la organización" pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
       <button disabled={ocupado}>{ocupado ? "Consultando…" : "Consultar expediente"}</button>
-    </form>}
+    </form></details>}
     {!administrativa && vista === "consultar" && <MisSolicitudes token={token} alRegistrar={() => elegirOpcion("solicitar")} />}
     {!administrativa && <form onSubmit={solicitar} hidden={vista !== "solicitar"} className="organizacion-formulario">
         <p>Cuéntanos a quién representas. Al enviarla, podrás seguir el estado en Mis solicitudes.</p>
@@ -123,7 +129,7 @@ export function Organizaciones({ token, administrativa = false, modo, organizaci
         <button disabled={ocupado}>{ocupado ? "Enviando…" : "Enviar solicitud de registro"}</button>
       </form>}
     {org && (administrativa || vista !== "consultar") && <div className="solo-lectura">
-      <h3>{org.nombre} · {org.estado}</h3>
+      <h3 ref={tituloExpediente} tabIndex={-1}>{org.nombre} · {org.estado}</h3>
       <dl className="organizacion-datos"><div><dt>Participación</dt><dd>{org.perfil === "DONANTE" ? "Donante" : "Organización receptora"}</dd></div><div><dt>Municipio</dt><dd>{org.municipio}</dd></div><div><dt>Identificación</dt><dd>{org.identificacionTipo} {org.identificacionValor}</dd></div><div><dt>Contacto</dt><dd>{org.contacto}</dd></div></dl>
       <Identificador etiqueta="Identificador de organización" valor={org.id} />
       <p className="siguiente-paso"><strong>Siguiente paso: </strong>{org.estado === "Pendiente" ? administrativa ? "Revisa las evidencias y la representación antes de registrar la decisión." : "Comparte el código con quien realiza la revisión. La verificación y la representación se gestionan por separado." : org.estado === "Verificada" ? "La organización está verificada. Cada usuario necesita además su representación activa para operar." : org.estado === "Suspendida" ? "No se permiten nuevas operaciones. Las entregas en curso siguen las reglas de cierre acordadas." : "Contacta a quien realizó la revisión para conocer las correcciones necesarias antes de reenviar."}</p>

@@ -29,6 +29,7 @@ function red(administradorGlobal = false) {
     }), { status: 201 });
     if (ruta === "/api/iam/sesiones/actual" && opciones?.method !== "DELETE") return Response.json({ usuarioId: "24b31081-e6d5-4b27-8dd2-81265ab86aa1", nombre: "Fixture", administradorGlobal });
     if (ruta === "/api/iam/organizaciones/propias") return Response.json({ organizaciones: [org, { ...org, id: "6fe2f96a-21fe-4f5b-9117-f3ed879700c5", nombre: "Otra organización fixture" }] });
+    if (ruta === "/api/iam/revision/solicitudes?pagina=0") return Response.json({ organizaciones: [org] });
     if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
     if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
     return new Response("{}", { status: 404 });
@@ -79,4 +80,16 @@ it("una cuenta normal no ve entradas administrativas después de autenticar", as
   expect(screen.queryByRole("button", { name: "Revisión administrativa" })).toBeNull();
   expect(screen.queryByText("Acceso para administradores de la plataforma")).toBeNull();
   expect(screen.queryByRole("button", { name: "Abrir revisión administrativa" })).toBeNull();
+});
+
+it("el administrador entra a la bandeja también desde el ingreso común", async () => {
+  red(true); render(<App />); const usuario = userEvent.setup();
+  await usuario.type(screen.getByLabelText("Correo electrónico"), "admin@example.org");
+  await usuario.type(screen.getByLabelText("Contraseña"), "fixture");
+  await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
+  await usuario.click(await screen.findByRole("button", { name: "Revisar Receptora fixture" }));
+  expect(await screen.findByText("Expediente actualizado.")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Revisión de organizaciones" })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Mis organizaciones" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Mis reservas" })).toBeNull();
 });

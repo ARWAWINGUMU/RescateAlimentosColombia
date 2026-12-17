@@ -77,11 +77,11 @@ export function App() {
     finally { bloquear(false); }
   }
 
-  if (!sesion) return <Acceso aviso={aviso} bloqueado={saliendo} alIngresar={(s, cuenta, administrativa) => {
+  if (!sesion) return <Acceso aviso={aviso} bloqueado={saliendo} alIngresar={(s, cuenta) => {
     if (saliendo) return;
     autenticar(s); identificar(cuenta); seleccionar(undefined); mostrarOrg(undefined); informar("");
     permitirAutomatica(true);
-    if (administrativa && cuenta.administradorGlobal) { seleccionar({ token: s.accessToken, expiraEn: s.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }
+    if (cuenta.administradorGlobal) { seleccionar({ token: s.accessToken, expiraEn: s.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }
   }} />;
 
   const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); permitirAutomatica(false); navegar("organizacion"); };

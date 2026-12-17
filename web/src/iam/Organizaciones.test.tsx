@@ -4,6 +4,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Organizaciones } from "./Organizaciones";
 
+vi.mock("./BandejaRevision", () => ({ BandejaRevision: () => null }));
+
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const id = "e6f2f96a-21fe-4f5b-9117-f3ed879700c5";
 const evidencia = "10b3fe01-cb92-41b5-952d-4f693e1a2414";
@@ -35,6 +37,7 @@ it("la vista administrativa respeta el 403 del backend y no habilita decisiones"
   vi.stubGlobal("fetch", fetch);
   const usuario = userEvent.setup();
   render(<Organizaciones token="fixture-token" administrativa />);
+  await usuario.click(screen.getByText("Otras opciones: consultar por código"));
   await usuario.type(screen.getByLabelText("Consultar expediente por identificador"), id);
   await usuario.click(screen.getByRole("button", { name: "Consultar expediente" }));
   expect((await screen.findByRole("alert")).textContent).toContain("No tienes permiso");
@@ -50,6 +53,7 @@ it("envía la versión consultada, la evidencia y la decisión explícita", asyn
   });
   vi.stubGlobal("fetch", fetch); const usuario = userEvent.setup();
   render(<Organizaciones token="fixture-token" administrativa />);
+  await usuario.click(screen.getByText("Otras opciones: consultar por código"));
   await usuario.type(screen.getByLabelText("Consultar expediente por identificador"), id);
   await usuario.click(screen.getByRole("button", { name: "Consultar expediente" }));
   await usuario.click(await screen.findByRole("button", { name: "3. Decisión" }));
@@ -70,6 +74,7 @@ it("un conflicto de versión conserva el expediente y solicita actualizar", asyn
     .mockResolvedValueOnce(new Response("{}", { status: 409 }));
   vi.stubGlobal("fetch", fetch); const usuario = userEvent.setup();
   render(<Organizaciones token="fixture-token" administrativa />);
+  await usuario.click(screen.getByText("Otras opciones: consultar por código"));
   await usuario.type(screen.getByLabelText("Consultar expediente por identificador"), id);
   await usuario.click(screen.getByRole("button", { name: "Consultar expediente" }));
   await usuario.click(await screen.findByRole("button", { name: "3. Decisión" }));
@@ -87,6 +92,7 @@ it("un intento de decisión sin rol administrativo no confirma una aprobación n
     .mockResolvedValueOnce(new Response(JSON.stringify({ codigo: "administrador_requerido" }), { status: 403 }));
   vi.stubGlobal("fetch", fetch); const usuario = userEvent.setup();
   render(<Organizaciones token="fixture-token" administrativa />);
+  await usuario.click(screen.getByText("Otras opciones: consultar por código"));
   await usuario.type(screen.getByLabelText("Consultar expediente por identificador"), id);
   await usuario.click(screen.getByRole("button", { name: "Consultar expediente" }));
   await usuario.click(await screen.findByRole("button", { name: "3. Decisión" }));
@@ -104,6 +110,7 @@ it("rechazar envía false y no se convierte en una aprobación por defecto", asy
     .mockResolvedValueOnce(new Response(JSON.stringify({ organizacion: { ...org, estado: "Rechazada", version: 5 }, decisionId: "rechazo-fixture" })));
   vi.stubGlobal("fetch", fetch); const usuario = userEvent.setup();
   render(<Organizaciones token="fixture" administrativa />);
+  await usuario.click(screen.getByText("Otras opciones: consultar por código"));
   await usuario.type(screen.getByLabelText("Consultar expediente por identificador"), id);
   await usuario.click(screen.getByRole("button", { name: "Consultar expediente" }));
   await usuario.click(await screen.findByRole("button", { name: "3. Decisión" }));
@@ -129,6 +136,7 @@ it("asignar representante envía el UUID del usuario y las dos evidencias, no el
     .mockResolvedValueOnce(new Response(JSON.stringify({ ...expediente, version: 5 })));
   vi.stubGlobal("fetch", fetch); const usuario = userEvent.setup();
   render(<Organizaciones token="fixture" administrativa />);
+  await usuario.click(screen.getByText("Otras opciones: consultar por código"));
   await usuario.type(screen.getByLabelText("Consultar expediente por identificador"), id);
   await usuario.click(screen.getByRole("button", { name: "Consultar expediente" }));
   await usuario.click(await screen.findByRole("button", { name: "2. Representante" }));
@@ -149,6 +157,7 @@ it("registrar evidencia envía su revisión y su vínculo al usuario", async () 
     .mockResolvedValueOnce(new Response(JSON.stringify({ ...org, version: 5 })));
   vi.stubGlobal("fetch", fetch); const usuario = userEvent.setup();
   render(<Organizaciones token="fixture" administrativa />);
+  await usuario.click(screen.getByText("Otras opciones: consultar por código"));
   await usuario.type(screen.getByLabelText("Consultar expediente por identificador"), id);
   await usuario.click(screen.getByRole("button", { name: "Consultar expediente" }));
   await screen.findByRole("button", { name: "Registrar evidencia" });
