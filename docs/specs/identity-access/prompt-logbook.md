@@ -346,3 +346,13 @@
 - Corrección de generación: `exact: true` no existe en `ByRoleOptions`; Vitest ejecutaba las pruebas, pero TypeScript lo rechazó. Se retira esa opción (las cadenas de `name` ya son exactas) y se vuelve a compilar.
 - Revisión del navegador: panel del donante capturado en una pestaña de prueba con respuestas HTTP controladas y token ficticio; se revisa composición visual, no se atribuye ese ensayo a una integración real con PostgreSQL ni a una organización autenticada de producción.
 - Cierre: 40 pruebas en 11 archivos aprobadas, TypeScript y compilación Vite correctos. A 390 px el contenido no excede el ancho del navegador y la navegación pasa a disposición móvil. La prueba visual se mantiene separada de la pestaña del usuario y sus rutas controladas se retiran al terminar.
+
+## PL-IAM-39 — Registro y acceso a organizaciones comprensibles
+
+- Fecha / autor / herramienta: 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- Instrucción del usuario: «Me gustaría que en ese formulario el tipo de identificación sea una lista a escoger»; señaló además que la selección por UUID y la mezcla de consulta y registro no resultaban intuitivas.
+- Cambio: tres recorridos excluyentes (entrar, registrar y consultar) con tarjetas descriptivas, sin mostrar todos los formularios al tiempo. El acceso administrativo se separa en un desplegable. Se mantiene el mismo UUID de organización y su comprobación en IAM, explicado como código, distinto del NIT y del UUID del usuario.
+- Registro: grupos de datos y contacto, desplegable de tipo NIT/CC/CE/Otro; Otro permite conservar tipos no listados sin restringir el contrato abierto existente. Estas opciones son ayudas de captura, no nuevos requisitos legales ni aprobación automática de ESAL o donantes.
+- Persistencia y límites: los borradores permanecen en memoria al cambiar de recorrido; no se guarda token ni formulario en almacenamiento del navegador. Sin listado inventado de organizaciones ni modificación del backend.
+- Validación: 45 pruebas web aprobadas en 12 archivos y compilación TypeScript/Vite correcta. Cuatro casos verifican el cuerpo HTTP de NIT, CC, CE y Otro; una prueba verifica la separación de recorridos, conservación de borrador y ausencia de peticiones al navegar.
+- Navegador: inspección de la pantalla de registro y selección de NIT en una pestaña con sesión de prueba controlada; sin enviar una solicitud real. Se conserva la validación administrativa 403/conflicto de versión de las pruebas existentes.
