@@ -89,7 +89,7 @@ def respuesta(reserva: Reserva) -> dict:
 
 
 def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
-    errores = {estado: {"model": ErrorReserva} for estado in (401, 403, 409, 422, 503)}
+    errores = {estado: {"model": ErrorReserva} for estado in (401, 403, 422, 503)}
     router = APIRouter(prefix="/reservas", tags=["Reservas"], responses=errores)
     actor_dep = Depends(obtener_actor)
     clave_dep = Header(alias="Idempotency-Key", min_length=1, max_length=255, pattern=PATRON_LINEA)
@@ -122,7 +122,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
         operation_id="crearReserva",
         response_model=ReservaCreadaRespuesta,
         response_model_exclude_none=True,
-        responses={200: {"model": RespuestaReserva}},
+        responses={200: {"model": RespuestaReserva}, 409: {"model": ErrorReserva}},
     )
     def crear(
         entrada: CrearReserva, salida: Response, actor: Actor = actor_dep, clave: str = clave_dep
@@ -140,7 +140,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
 
     @router.post(
         "/{reservaId}/cancelaciones",
-        responses={404: {"model": ErrorReserva}},
+        responses={404: {"model": ErrorReserva}, 409: {"model": ErrorReserva}},
         operation_id="cancelarReserva",
         response_model=RespuestaReserva,
         response_model_exclude_none=True,
@@ -150,7 +150,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
 
     @router.post(
         "/{reservaId}/recogidas",
-        responses={404: {"model": ErrorReserva}},
+        responses={404: {"model": ErrorReserva}, 409: {"model": ErrorReserva}},
         operation_id="registrarRecogida",
         response_model=RespuestaReserva,
         response_model_exclude_none=True,
@@ -174,7 +174,7 @@ def crear_router(servicio: ServicioReservas, obtener_actor) -> APIRouter:
 
     @router.post(
         "/{reservaId}/confirmaciones",
-        responses={404: {"model": ErrorReserva}},
+        responses={404: {"model": ErrorReserva}, 409: {"model": ErrorReserva}},
         operation_id="confirmarRecepcion",
         response_model=RespuestaReserva,
         response_model_exclude_none=True,

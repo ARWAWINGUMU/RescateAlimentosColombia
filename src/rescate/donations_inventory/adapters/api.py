@@ -35,6 +35,13 @@ from rescate.shared.textos import PATRON_LINEA, TextoLinea
 Municipio = Literal[MUNICIPIOS]  # type: ignore[valid-type]
 
 
+class ErrorDonacion(BaseModel):
+    codigo: str
+    mensaje: str
+    requestId: str
+    detalles: dict | list | None = None
+
+
 class VentanaEntrada(BaseModel):
     inicio: AwareDatetime
     fin: AwareDatetime
@@ -170,7 +177,8 @@ def crear_router(
     avisos: ServicioAvisos,
     obtener_actor,
 ) -> APIRouter:
-    router = APIRouter(tags=["Donaciones e inventario"])
+    errores = {estado: {"model": ErrorDonacion} for estado in (401, 503)}
+    router = APIRouter(tags=["Donaciones e inventario"], responses=errores)
     actor_dep = Depends(obtener_actor)
     pagina_dep = Query(default=1, ge=1)
     tamano_dep = Query(default=20, ge=1, le=50)
@@ -182,7 +190,11 @@ def crear_router(
         "/donaciones",
         status_code=201,
         operation_id="publicarDonacion",
-        responses={200: {"description": "Reintento con la misma clave y el mismo cuerpo"}},
+        responses={
+            200: {"description": "Reintento con la misma clave y el mismo cuerpo"},
+            403: {"model": ErrorDonacion},
+            409: {"model": ErrorDonacion},
+        },
     )
     def publicar(
         entrada: DonacionEntrada,
@@ -199,7 +211,11 @@ def crear_router(
         resultado = publicacion.publicar(actor, clave, solicitud)
         return JSONResponse(_publicacion(resultado), status_code=201 if resultado.nueva else 200)
 
-    @router.get("/lotes/propios", operation_id="consultarLotesPropios")
+    @router.get(
+        "/lotes/propios",
+        operation_id="consultarLotesPropios",
+        responses={403: {"model": ErrorDonacion}},
+    )
     def lotes_propios(
         pagina: int = pagina_dep, tamanoPagina: int = tamano_dep, actor: Actor = actor_dep
     ):
@@ -211,7 +227,11 @@ def crear_router(
             "lotes": [_lote_propio(lote, resultado.ahora) for lote in resultado.lotes],
         }
 
-    @router.get("/avisos", operation_id="consultarAvisos")
+    @router.get(
+        "/avisos",
+        operation_id="consultarAvisos",
+        responses={403: {"model": ErrorDonacion}},
+    )
     def consultar_avisos(
         pagina: int = pagina_dep, tamanoPagina: int = tamano_dep, actor: Actor = actor_dep
     ):
