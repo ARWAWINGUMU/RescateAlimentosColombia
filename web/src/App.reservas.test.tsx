@@ -103,7 +103,7 @@ it("abre el expediente elegido, permite repetir la consulta y lo limpia al cambi
   await usuario.click(screen.getByRole("button", { name: "Cambiar organización" }));
   expect(screen.queryByText(/Cadena de auditoría íntegra/)).toBeNull();
   await usuario.click(await screen.findByRole("button", { name: "Entrar a " + org.nombre }));
-  await usuario.click(await screen.findByRole("button", { name: "Cumplimiento y trazabilidad" }));
+  await usuario.click(await screen.findByRole("button", { name: "Trazabilidad" }));
   await screen.findByRole("heading", { name: "Expediente de auditoría" });
   expect(peticiones.mock.calls.filter(([url]) => url === ruta)).toHaveLength(2);
 });

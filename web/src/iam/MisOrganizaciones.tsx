@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { consultarOrganizacion, listarMisOrganizaciones, type Organizacion, type OrganizacionPropia } from "./api";
 
-export function MisOrganizaciones({ token, alElegir, alRegistrar, seleccionarUnica = true, activa = true }: {
-  token: string; alElegir: (org: Organizacion) => void; alRegistrar: () => void; seleccionarUnica?: boolean; activa?: boolean;
+export function MisOrganizaciones({ token, alElegir, alRegistrar, alCargar, seleccionarUnica = true, activa = true }: {
+  token: string; alElegir: (org: Organizacion) => void; alRegistrar: () => void; alCargar?: (cantidad: number) => void; seleccionarUnica?: boolean; activa?: boolean;
 }) {
   const [organizaciones, mostrar] = useState<OrganizacionPropia[]>();
   const [error, fallar] = useState("");
@@ -11,6 +11,7 @@ export function MisOrganizaciones({ token, alElegir, alRegistrar, seleccionarUni
   const peticion = useRef<AbortController>();
   const automaticaIntentada = useRef(false);
   const recibir = useRef(alElegir);
+  const notificar = useRef(alCargar); notificar.current = alCargar;
   recibir.current = alElegir;
   const automatica = useRef(seleccionarUnica); automatica.current = seleccionarUnica;
   const visible = useRef(activa); visible.current = activa;
@@ -20,6 +21,7 @@ export function MisOrganizaciones({ token, alElegir, alRegistrar, seleccionarUni
     void listarMisOrganizaciones(token, intento.signal).then(async lista => {
       if (intento.signal.aborted) return;
       mostrar(lista.organizaciones);
+      notificar.current?.(lista.organizaciones.length);
       if (lista.organizaciones.length === 1 && automatica.current && visible.current && !automaticaIntentada.current) {
         automaticaIntentada.current = true;
         const org = await consultarOrganizacion(lista.organizaciones[0].id, token, intento.signal);

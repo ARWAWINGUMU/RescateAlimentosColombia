@@ -3,6 +3,7 @@ import type {components} from "./contrato";
 import {prevalidar, type Solicitud as SolicitudCum, type Prevalidacion as ResultadoCum} from "../cumplimiento/api";
 import {ResultadoPrevalidacion} from "../cumplimiento/Prevalidacion";
 import "./donaciones.css";
+import {EstadoBadge} from "../iam/EstadoBadge";
 
 type S = components["schemas"];
 type Sesion = { organizacion: string; token: string; perfil: "DONANTE"|"RECEPTORA" };
@@ -11,10 +12,20 @@ type Props = {
   sesion: Sesion;
   alSeleccionarLote?: (lote: LoteElegido) => void;
   revisionCatalogo?: number;
+  abrirPublicacion?: number;
+  alVerExpediente?: (id:string) => void;
 };
 
 const municipios = ["Funza","Mosquera","Madrid"] as const;
 const unidades = ["unidad","kg","litro","paquete"] as const;
+const categorias: Record<string,string> = {
+  "CAT-01":"Panadería seca (sin rellenos refrigerados)",
+  "CAT-02":"Granos, cereales, harinas y pastas secas",
+  "CAT-03":"Enlatados y conservas cerradas",
+  "CAT-04":"Frutas y hortalizas frescas a temperatura ambiente",
+  "CAT-05":"Snacks y confitería empacados",
+  "CAT-06":"Bebidas y lácteos UHT cerrados",
+};
 const tiposFecha = [
   {valor:"vencimiento", texto:"Fecha de vencimiento"},
   {valor:"duracionMinima", texto:"Duración mínima"},
@@ -44,16 +55,18 @@ export function Donaciones(props:Props){
   return <Panel key={organizacion+":"+perfil} {...props}/>;
 }
 
-function Panel({sesion,alSeleccionarLote,revisionCatalogo}:Props){
+function Panel({sesion,alSeleccionarLote,revisionCatalogo,abrirPublicacion,alVerExpediente}:Props){
   const donante = sesion.perfil==="DONANTE";
   const headers={Authorization:"Bearer "+sesion.token,"X-Organizacion-Id":sesion.organizacion};
   return <section className="don-panel">
-    <h2>{donante?"Donaciones":"Catálogo de donaciones"}</h2>
-    {donante?<PanelDonante headers={headers} sesion={sesion}/>:<PanelReceptora headers={headers} alSeleccionarLote={alSeleccionarLote} revisionCatalogo={revisionCatalogo}/>}
+    <h2>{donante?"Mis lotes":"Explorar alimentos"}</h2>
+    {donante?<PanelDonante headers={headers} sesion={sesion} abrirPublicacion={abrirPublicacion} alVerExpediente={alVerExpediente}/>:<PanelReceptora headers={headers} alSeleccionarLote={alSeleccionarLote} revisionCatalogo={revisionCatalogo}/>}
   </section>;
 }
 
-function PanelDonante({headers,sesion}:{headers:Record<string,string>; sesion:Sesion}){
+function PanelDonante({headers,sesion,abrirPublicacion,alVerExpediente}:{headers:Record<string,string>; sesion:Sesion; abrirPublicacion?:number; alVerExpediente?:(id:string)=>void}){
+  const [publicando,mostrarFormulario]=useState(false);
+  useEffect(()=>{if(abrirPublicacion)mostrarFormulario(true)},[abrirPublicacion]);
   const [filas,fijarFilas]=useState<string[]>([crypto.randomUUID()]);
   const [resultado,mostrarResultado]=useState<S["ResultadoPublicacion"]>();
   const [errorPublicar,fallarPublicar]=useState("");
@@ -156,7 +169,8 @@ function PanelDonante({headers,sesion}:{headers:Record<string,string>; sesion:Se
   }
 
   return <>
-    <form onSubmit={publicar} autoComplete="off">
+    <div className="producto-acciones"><button type="button" onClick={()=>mostrarFormulario(!publicando)}>{publicando?"Volver a mis lotes":"+ Publicar donación"}</button></div>
+    <form hidden={!publicando} className="don-publicacion" onSubmit={publicar} autoComplete="off">
       <h3>Publicar donación</h3>
       <label>Dirección del punto de recogida<input required name="direccion"/></label>
       <label>Municipio<select required name="municipio" defaultValue="">
@@ -166,7 +180,7 @@ function PanelDonante({headers,sesion}:{headers:Record<string,string>; sesion:Se
       {filas.map((id,i)=><fieldset key={id}>
         <legend>Lote {i+1}</legend>
         <label>Alimento<input required name={"alimento__"+id}/></label>
-        <label>Categoría<input required name={"categoria__"+id} placeholder="CAT-01"/></label>
+        <label>Categoría<select required name={"categoria__"+id} defaultValue=""><option value="" disabled>Elige una categoría</option>{Object.entries(categorias).map(([codigo,nombre])=><option key={codigo} value={codigo}>{nombre}</option>)}</select></label>
         <label>Cantidad<input required name={"cantidad__"+id} type="number" min="0" step="any"/></label>
         <label>Unidad<select required name={"unidad__"+id} defaultValue="">
           <option value="" disabled>Elige una unidad</option>
@@ -202,15 +216,17 @@ function PanelDonante({headers,sesion}:{headers:Record<string,string>; sesion:Se
       </div>)}
     </aside>}
 
-    <h3>Mis lotes</h3>
+    <div hidden={publicando} className="don-listado"><h3>Mis lotes</h3>
     <nav aria-label="Actualizar lotes"><button onClick={()=>actualizar(n=>n+1)}>Actualizar</button></nav>
     {errorLotes?<p role="alert">{errorLotes}</p>:!lotes?<p>Cargando tus lotes…</p>:<>
-    {!lotes.total&&<p>Todavía no has publicado lotes.</p>}
+    {!lotes.total&&<p>Todavía no has publicado lotes. Publica tu primera donación para compartir excedentes.</p>}
+    {!!lotes.total&&<div className="producto-metricas"><div><strong>{lotes.total}</strong><span>Lotes registrados</span></div><div><strong>{lotes.lotes.filter(l=>Number(l.disponible)>0).length}</strong><span>Con disponibilidad en esta página</span></div><div><strong>{lotes.lotes.filter(l=>Number(l.comprometida)>0).length}</strong><span>Con reservas en esta página</span></div></div>}
     {lotes.lotes.map(l=><article key={l.loteId}>
-      <strong>{l.alimento} · {l.estado}</strong>
+      <strong>{l.alimento} · <EstadoBadge estado={l.estado}/></strong>
       <div>Total {l.cantidadTotal} {l.unidad} · Disponible {l.disponible} · Comprometida {l.comprometida}</div>
       <div>Entregada {l.entregada} · Faltante {l.faltante} · No aprovechada {l.noAprovechada}</div>
       <div>Fecha límite {soloFecha.format(new Date(l.fechaLimite))} ({l.vigente?"vigente":"vencida"})</div>
+      {alVerExpediente&&<button className="secundario" onClick={()=>alVerExpediente(l.loteId)} aria-label={`Ver trazabilidad de ${l.alimento}`}>Ver trazabilidad</button>}
       {l.motivos.length>0&&<ul>{l.motivos.map(m=><li key={m}>{motivosTexto[m]||m}</li>)}</ul>}
     </article>)}
     {lotes.total>10&&<nav aria-label="Paginación"><button disabled={pagina===1} onClick={()=>paginar(pagina-1)}>Anterior</button>
@@ -218,13 +234,13 @@ function PanelDonante({headers,sesion}:{headers:Record<string,string>; sesion:Se
       <button disabled={pagina*10>=lotes.total} onClick={()=>paginar(pagina+1)}>Siguiente</button></nav>}
     </>}
 
-    <h3>Avisos de vencimiento</h3>
+    <details className="producto-detalles"><summary>Avisos de vencimiento</summary>
     {errorAvisos?<p role="alert">{errorAvisos}</p>:!avisos?<p>Cargando avisos…</p>:
     !avisos.total?<p>No tienes avisos.</p>:avisos.avisos.map(a=><article key={a.avisoId}>
       <strong>{a.tipo==="alertaVencimiento"?"Alerta de vencimiento":"Recordatorio final"}</strong>
       <div>Lote {a.loteId} · Disponible {a.disponible} · Fecha límite {soloFecha.format(new Date(a.fechaLimite))}</div>
       <div>Generado el {fecha.format(new Date(a.creadoEn))} (Colombia)</div>
-    </article>)}
+    </article>)}</details></div>
   </>;
 }
 
@@ -260,18 +276,18 @@ function PanelReceptora({headers,alSeleccionarLote,revisionCatalogo}:{headers:Re
       <label>Municipio<select value={municipio} onChange={e=>{fijarMunicipio(e.target.value);paginar(1)}}>
         <option value="">Todos</option>{municipios.map(m=><option key={m}>{m}</option>)}
       </select></label>
-      <label>Categoría<input value={categoria} onChange={e=>{fijarCategoria(e.target.value);paginar(1)}} placeholder="CAT-01"/></label>
+      <label>Categoría<select value={categoria} onChange={e=>{fijarCategoria(e.target.value);paginar(1)}}><option value="">Todas las categorías</option>{Object.entries(categorias).map(([codigo,nombre])=><option key={codigo} value={codigo}>{nombre}</option>)}</select></label>
       <label>Disponible mínimo<input value={disponibleMinimo} onChange={e=>{fijarDisponibleMinimo(e.target.value);paginar(1)}} type="number" min="0" step="any"/></label>
       <button onClick={()=>actualizar(n=>n+1)}>Actualizar</button>
     </nav>
     {error?<p role="alert">{error}</p>:!catalogo?<p>Cargando catálogo…</p>:<>
     {!catalogo.total&&<p>No hay lotes disponibles para esta selección.</p>}
-    {catalogo.lotes.map(l=><article key={l.loteId}>
+    <div className="catalogo-producto">{catalogo.lotes.map(l=><article key={l.loteId}>
       <strong>{l.alimento} · Disponible {l.disponible} {l.unidad}</strong>
-      <div>{l.categoria} · {l.municipio} · {l.direccion}</div>
+      <div>{categorias[l.categoria] || l.categoria} · {l.municipio} · {l.direccion}</div>
       <div>Fecha límite {soloFecha.format(new Date(l.fechaLimite))} · Conservación: {l.conservacion}</div>
-      <button onClick={()=>alSeleccionarLote?.({id:l.loteId,alimento:l.alimento,disponible:l.disponible,unidad:l.unidad})}>Reservar</button>
-    </article>)}
+      {alSeleccionarLote&&<button disabled={Number(l.disponible)<=0} onClick={()=>alSeleccionarLote({id:l.loteId,alimento:l.alimento,disponible:l.disponible,unidad:l.unidad})}>Reservar</button>}
+    </article>)}</div>
     {catalogo.total>10&&<nav aria-label="Paginación"><button disabled={pagina===1} onClick={()=>paginar(pagina-1)}>Anterior</button>
       Página {pagina} de {Math.ceil(catalogo.total/10)}
       <button disabled={pagina*10>=catalogo.total} onClick={()=>paginar(pagina+1)}>Siguiente</button></nav>}

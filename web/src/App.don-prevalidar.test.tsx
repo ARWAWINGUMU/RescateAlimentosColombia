@@ -47,14 +47,15 @@ function red() {
 it("al prevalidar un lote desde el formulario de publicar, se consulta CUM y se muestra el resultado sin publicar", async () => {
   const fetch = red(); render(<App />); const usuario = await ingresar();
   await usuario.click(await screen.findByRole("button", { name: "Entrar a " + org.nombre }));
-  await usuario.click(await screen.findByRole("button", { name: "Mis donaciones" }));
+  await usuario.click(await screen.findByRole("button", { name: "Mis lotes" }));
+  await usuario.click(screen.getByRole("button", { name: "+ Publicar donación" }));
   const alimento = await screen.findByLabelText("Alimento");
   const lote = within(alimento.closest("fieldset")!);
   await usuario.type(alimento, "Arroz");
   await usuario.click(screen.getByRole("button", { name: "Inicio" }));
-  await usuario.click(screen.getByRole("button", { name: "Mis donaciones" }));
+  await usuario.click(screen.getByRole("button", { name: "Mis lotes" }));
   expect((screen.getByLabelText("Alimento") as HTMLInputElement).value).toBe("Arroz");
-  await usuario.type(lote.getByLabelText("Categoría"), "CAT-01");
+  await usuario.selectOptions(lote.getByLabelText("Categoría"), "CAT-01");
   await usuario.type(lote.getByLabelText("Cantidad"), "5");
   await usuario.selectOptions(lote.getByLabelText("Unidad"), "kg");
   await usuario.type(lote.getByLabelText("Fecha límite"), "2026-12-20");

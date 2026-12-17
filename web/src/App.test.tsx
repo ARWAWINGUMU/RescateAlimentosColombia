@@ -31,6 +31,7 @@ function red(administradorGlobal = false) {
     if (ruta === "/api/iam/organizaciones/propias") return Response.json({ organizaciones: [org, { ...org, id: "6fe2f96a-21fe-4f5b-9117-f3ed879700c5", nombre: "Otra organización fixture" }] });
     if (ruta === "/api/iam/revision/solicitudes?pagina=0&orden=recientes&estado=Pendiente") return Response.json({ organizaciones: [{ ...org, fechaSolicitud: null }], total: 1 });
     if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
+    if (ruta === "/api/iam/revision/solicitudes/" + org.id) return Response.json({ organizacion: org, conflictoInteres: false, solicitanteId: null, solicitanteNombre: null, representanteAsignado: true });
     if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
     return new Response("{}", { status: 404 });
   });
@@ -70,9 +71,9 @@ it("el acceso administrativo abre revisión sin selector de organizaciones ni vi
   await usuario.type(screen.getByLabelText("Correo electrónico"), "admin@example.org");
   await usuario.type(screen.getByLabelText("Contraseña"), "fixture");
   await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
-  expect(await screen.findByRole("heading", { name: "Revisión de organizaciones" })).toBeTruthy();
-  expect(screen.getByLabelText("Consultar expediente por identificador")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Mis donaciones" })).toBeNull();
+  expect(await screen.findByRole("heading", { name: "Solicitudes", level: 1 })).toBeTruthy();
+  expect(screen.queryByLabelText("Consultar expediente por identificador")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Mis lotes" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull();
 });
 
@@ -89,8 +90,8 @@ it("el administrador entra a la bandeja también desde el ingreso común", async
   await usuario.type(screen.getByLabelText("Contraseña"), "fixture");
   await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
   await usuario.click(await screen.findByRole("button", { name: "Revisar Receptora fixture" }));
-  expect(await screen.findByText("Expediente actualizado.")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Revisión de organizaciones" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Verificación de solicitud" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Solicitudes", level: 1 })).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Mis organizaciones" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Mis reservas" })).toBeNull();
 });

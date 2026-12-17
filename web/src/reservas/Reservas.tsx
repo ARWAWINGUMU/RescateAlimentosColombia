@@ -1,6 +1,8 @@
 import React, {useEffect, useState, useRef} from "react";
 import type {components} from "./contrato";
 import "./reservas.css";
+import {EstadoBadge} from "../iam/EstadoBadge";
+import {Identificador} from "../iam/Identificador";
 
 type S = components["schemas"];
 type Sesion = { organizacion: string; token: string; perfil: "DONANTE"|"RECEPTORA" };
@@ -32,6 +34,7 @@ function Panel({sesion,lote,aviso,alCambiar,alVerExpediente}:Props){
   const [errorLista,fallo]=useState("");
   const [mensaje,avisar]=useState("");
   const [codigo,guardar]=useState("");
+  const [codigoReserva,vincularCodigo]=useState("");
   const [ocupado,bloquear]=useState(false);
   const [accion,elegir]=useState("");
   const intento=useRef<{ruta:string; cuerpo:string; clave:string}>();
@@ -101,6 +104,7 @@ function Panel({sesion,lote,aviso,alCambiar,alVerExpediente}:Props){
       intento.current=undefined;
       if(tipo==="crear"){
         guardar("codigo" in dato?dato.codigo:"");
+        vincularCodigo(dato.reservaId);
         avisar("codigo" in dato?"Reserva creada.":"Reserva ya registrada. El código solo se muestra al crearla.");
         filtrar("");paginar(1);
       }else avisar("Reserva "+dato.reservaId+" · "+dato.estado);
@@ -113,7 +117,7 @@ function Panel({sesion,lote,aviso,alCambiar,alVerExpediente}:Props){
   return <section className="res-panel">
     <h2>{donante?"Registrar recogida":"Mis reservas"}</h2>
     {mensaje&&<p role="status">{mensaje}</p>}
-    {codigo&&<aside>Guarda el código de recogida. Solo se muestra una vez.
+    {codigo&&<aside><h3>Código de recogida</h3><p>Reserva {codigoReserva}. Guárdalo para presentarlo al donante: solo se muestra al crear la reserva.</p>
       <strong>{codigo}</strong><button onClick={()=>guardar("")}>Ya lo guardé</button></aside>}
     {donante?<form onSubmit={e=>enviar(e,"recogidas")} autoComplete="off">
       <label>Identificador de reserva<input required name="id"/></label>
@@ -131,8 +135,8 @@ function Panel({sesion,lote,aviso,alCambiar,alVerExpediente}:Props){
     {errorLista?<p role="alert">{errorLista}</p>:!datos?<p>Cargando reservas…</p>:<>
     {!datos.total&&<p>No hay reservas para esta selección.</p>}
     {datos.reservas.map(r=><article key={r.reservaId} data-estado={r.estado}>
-      <strong>{r.cantidadReservada} {r.unidad} · {r.estado}</strong>
-      <div>Lote {r.loteId}</div><div>Reserva {r.reservaId}</div>
+      <strong>{r.cantidadReservada} {r.unidad} · <EstadoBadge estado={r.estado}/></strong>
+      <details className="producto-detalles"><summary>Datos de la reserva</summary><Identificador etiqueta="Identificador de reserva" valor={r.reservaId}/><div>Lote {r.loteId}</div></details>
       {alVerExpediente && <button type="button" className="secundario"
         aria-label={`Ver expediente de reserva ${r.reservaId}`}
         onClick={() => alVerExpediente(r.reservaId)}>Ver expediente</button>}
