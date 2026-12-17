@@ -571,3 +571,12 @@ Seguimiento RH-IAM-07 (2026-12-14): cuatro mutantes semánticos detectados sin r
 - **Corrección:** seleccionar el título por rol `heading` y comprobar por separado el enlace y su destino `#reservas`. Se conserva la aserción de que un 403 mantiene sesión y explica la restricción.
 - **Categoría:** fragilidad de prueba de interfaz.
 - **Límite:** no es un fallo de autorización ni evidencia de aprobación humana de esta adaptación visual. El cambio queda pendiente de revisión cruzada.
+
+### RH-IAM-09 — Trasladar estilos no equivale a trasladar la experiencia
+
+- **Fecha / responsable / herramienta:** 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- **Error de la IA:** concentró la adaptación en estilos y acceso, aunque la referencia del usuario mostraba un espacio de trabajo con barra lateral y vistas separadas. El usuario lo detectó comparando ambas capturas.
+- **Corrección:** revisar la composición `App` del ZIP y trasladar la estructura a un contenedor IAM, sin importar estado ficticio ni cambiar permisos del backend. Los componentes de contexto siguen siendo los reales.
+- **Detección adicional automática:** la IA usó `exact: true` en consultas `getByRole`/`findByRole`. Las 40 pruebas pasaban, pero la compilación TypeScript rechazó la opción inexistente; se eliminó y se repitieron pruebas y compilación.
+- **Validación:** 40 pruebas web aprobadas, compilación correcta y revisión del panel en navegador con respuestas controladas. Comprobación de móvil a 390 px sin desbordamiento horizontal. Se mantienen pruebas de identidad, 401/403, inventario actualizado, aviso de recepción y expediente; se comprueba además conservar el borrador DON al navegar.
+- **Límite:** las tarjetas son accesos, no métricas de demostración; no se atribuye la captura controlada a datos productivos ni a una nueva prueba PostgreSQL.
