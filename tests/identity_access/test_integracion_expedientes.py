@@ -373,8 +373,15 @@ def test_rf_iam_04_solicitante_persistido_no_revisa_su_expediente(expediente_sql
 
 def test_rf_iam_04_esc_iam_54_bandeja_sql_solo_administrador(expediente_sql):
     servicio, _, admin, persona, org = expediente_sql
-    lista = servicio.listar_revision(admin)
+    lista, total = servicio.listar_revision(admin)
     assert org.id in {solicitud.id for solicitud in lista}
+    assert total >= 1
+    filtrada, cantidad = servicio.listar_revision(admin, busqueda=org.nombre, estado="Pendiente")
+    assert cantidad == 1
+    assert filtrada[0].id == org.id
+    assert filtrada[0].fecha_solicitud is not None
+    assert servicio.listar_revision(admin, busqueda="%' OR true --")[1] == 0
+    assert servicio.listar_revision(admin, busqueda=org.nombre, estado="Verificada")[1] == 0
     with pytest.raises(NoAutorizado, match="administrador_requerido"):
         servicio.listar_revision(persona)
 

@@ -1484,6 +1484,53 @@
               "default": 0,
               "title": "Pagina"
             }
+          },
+          {
+            "name": "busqueda",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "default": "",
+              "title": "Busqueda"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "Pendiente",
+                    "Verificada",
+                    "Rechazada",
+                    "Suspendida"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "recientes",
+                "antiguas"
+              ],
+              "type": "string",
+              "default": "recientes",
+              "title": "Orden"
+            }
           }
         ],
         "responses": {
@@ -1492,7 +1539,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganizacionesPropiasRespuesta"
+                  "$ref": "#/components/schemas/BandejaRevisionRespuesta"
                 }
               }
             }
@@ -2747,6 +2794,76 @@
           "motivoDecision"
         ],
         "title": "SolicitudPropiaDetalle"
+      },
+      "SolicitudRevisionRespuesta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/PerfilOrganizacion"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "Pendiente",
+              "Verificada",
+              "Rechazada",
+              "Suspendida"
+            ],
+            "title": "Estado"
+          },
+          "fechaSolicitud": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fechasolicitud"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "perfil",
+          "estado",
+          "fechaSolicitud"
+        ],
+        "title": "SolicitudRevisionRespuesta"
+      },
+      "BandejaRevisionRespuesta": {
+        "properties": {
+          "organizaciones": {
+            "items": {
+              "$ref": "#/components/schemas/SolicitudRevisionRespuesta"
+            },
+            "type": "array",
+            "title": "Organizaciones"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organizaciones",
+          "total"
+        ],
+        "title": "BandejaRevisionRespuesta"
       }
     },
     "securitySchemes": {

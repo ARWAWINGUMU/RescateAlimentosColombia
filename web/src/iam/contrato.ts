@@ -660,6 +660,31 @@ export interface components {
             /** Motivodecision */
             motivoDecision: string | null;
         };
+        /** SolicitudRevisionRespuesta */
+        SolicitudRevisionRespuesta: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            perfil: components["schemas"]["PerfilOrganizacion"];
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "Pendiente" | "Verificada" | "Rechazada" | "Suspendida";
+            /** Fechasolicitud */
+            fechaSolicitud: string | null;
+        };
+        /** BandejaRevisionRespuesta */
+        BandejaRevisionRespuesta: {
+            /** Organizaciones */
+            organizaciones: components["schemas"]["SolicitudRevisionRespuesta"][];
+            /** Total */
+            total: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1833,6 +1858,9 @@ export interface operations {
         parameters: {
             query?: {
                 pagina?: number;
+                busqueda?: string;
+                estado?: ("Pendiente" | "Verificada" | "Rechazada" | "Suspendida") | null;
+                orden?: "recientes" | "antiguas";
             };
             header?: never;
             path?: never;
@@ -1846,7 +1874,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrganizacionesPropiasRespuesta"];
+                    "application/json": components["schemas"]["BandejaRevisionRespuesta"];
                 };
             };
             /** @description Unauthorized */

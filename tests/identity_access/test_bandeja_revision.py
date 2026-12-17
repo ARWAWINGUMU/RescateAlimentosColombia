@@ -1,8 +1,14 @@
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
+from rescate.identity_access.domain.organizaciones import (
+    DatosOrganizacion,
+    Organizacion,
+    PerfilOrganizacion,
+)
 from rescate.main import create_app
 from rescate.shared.dependencias import construir
 
@@ -39,10 +45,65 @@ def test_rf_iam_04_esc_iam_54_bandeja_solo_admin_activo(cfg):
         assert lista.headers["cache-control"] == "no-store"
         resumen = lista.json()["organizaciones"]
         assert [r["id"] for r in resumen] == [creada.json()["id"]]
-        assert set(resumen[0]) == {"id", "nombre", "perfil", "estado"}
-        assert cliente.get(ruta + "?pagina=1", headers=h_admin).json() == {"organizaciones": []}
+        assert set(resumen[0]) == {"id", "nombre", "perfil", "estado", "fechaSolicitud"}
+        assert cliente.get(ruta + "?pagina=1", headers=h_admin).json() == {
+            "organizaciones": [],
+            "total": 1,
+        }
         assert cliente.get(ruta + "?pagina=-1", headers=h_admin).status_code == 422
         identidad.repositorio.usuarios[admin.id] = replace(admin, administrador_global=False)
         assert cliente.get(ruta, headers=h_admin).status_code == 403
         cliente.delete("/iam/sesiones/actual", headers=h_admin)
         assert cliente.get(ruta, headers=h_admin).status_code == 401
+
+
+def test_rf_iam_04_esc_iam_55_filtra_y_ordena_antes_de_paginar_mil_solicitudes(cfg):
+    deps = construir(cfg)
+    with TestClient(create_app(cfg, deps)) as cliente:
+        identidad = deps.extras["iam_identidad"]
+        admin = identidad.registrar("admin@example.org", "Admin", "fixture")
+        identidad.repositorio.usuarios[admin.id] = replace(admin, administrador_global=True)
+        token, _ = identidad.iniciar(admin.correo, "fixture")
+        headers = {"Authorization": f"Bearer {token}"}
+        repo = deps.extras["iam_organizaciones"].repositorio
+        inicio = datetime(2026, 12, 1, tzinfo=UTC)
+        for n in range(1001):
+            org = Organizacion(
+                str(uuid4()),
+                f"Fundación {n:04}",
+                PerfilOrganizacion.RECEPTORA,
+                datos=DatosOrganizacion("NIT", str(n), "Funza", "Fixture"),
+            )
+            repo.organizaciones[org.id] = replace(
+                org, estado="Verificada" if n == 1000 else "Pendiente"
+            )
+            repo.movimientos.append(
+                {
+                    "tipo": "SolicitudCreada",
+                    "organizacion_id": org.id,
+                    "ocurrido_en": inicio + timedelta(minutes=n),
+                }
+            )
+        ruta = "/iam/revision/solicitudes"
+
+        def buscar(**params):
+            respuesta = cliente.get(ruta, headers=headers, params=params)
+            assert respuesta.status_code == 200
+            return respuesta.json()
+
+        primera = buscar()
+        assert primera["total"] == 1001
+        assert len(primera["organizaciones"]) == 50
+        assert primera["organizaciones"][0]["nombre"] == "Fundación 1000"
+        segunda = buscar(pagina=1)
+        assert not (
+            {o["id"] for o in primera["organizaciones"]}
+            & {o["id"] for o in segunda["organizaciones"]}
+        )
+        assert buscar(orden="antiguas")["organizaciones"][0]["nombre"] == "Fundación 0000"
+        assert buscar(busqueda="1000", estado="Verificada")["total"] == 1
+        assert buscar(busqueda="1000", estado="Pendiente")["total"] == 0
+        assert buscar(busqueda="%'")["total"] == 0
+        assert (
+            cliente.get(ruta, headers=headers, params={"orden": "nombre; DROP"}).status_code == 422
+        )

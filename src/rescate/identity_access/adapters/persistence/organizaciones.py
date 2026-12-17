@@ -9,6 +9,7 @@ from rescate.identity_access.domain.organizaciones import (
     Organizacion,
     PerfilOrganizacion,
     ResumenOrganizacion,
+    ResumenRevision,
 )
 from rescate.shared.errores import Conflicto
 
@@ -29,20 +30,43 @@ def _parametros(org):
 
 
 class RepositorioOrganizacionesSql:
-    def listar_revision(self, uow, pagina):
+    def listar_revision(self, uow, pagina, busqueda, estado, orden):
+        parametros = {"desplazamiento": pagina * 50, "busqueda": busqueda, "estado": estado}
+        filtro = (
+            " WHERE strpos(lower(o.nombre), lower(:busqueda)) > 0 "
+            "AND (CAST(:estado AS text) IS NULL OR o.estado = :estado) "
+        )
+        total = uow.conexion.execute(
+            text("SELECT count(*) FROM iam.organizaciones o" + filtro), parametros
+        ).scalar_one()
+        # Dos órdenes SQL constantes: nunca se interpola el valor recibido del navegador.
+        orden_sql = (
+            " ORDER BY fecha_solicitud DESC NULLS LAST, o.id"
+            if orden == "recientes"
+            else " ORDER BY fecha_solicitud ASC NULLS LAST, o.id"
+        )
         filas = uow.conexion.execute(
             text(
-                "SELECT id, nombre, perfil, estado FROM iam.organizaciones "
-                "ORDER BY lower(nombre), id LIMIT 50 OFFSET :desplazamiento"
+                "SELECT o.id, o.nombre, o.perfil, o.estado, "
+                "(SELECT min(m.ocurrido_en) FROM iam.movimientos_organizacion m "
+                "WHERE m.organizacion_id = o.id AND m.tipo = 'SolicitudCreada') "
+                "AS fecha_solicitud FROM iam.organizaciones o"
+                + filtro
+                + orden_sql
+                + " LIMIT 50 OFFSET :desplazamiento"
             ),
-            {"desplazamiento": pagina * 50},
+            parametros,
         ).mappings()
         return [
-            ResumenOrganizacion(
-                str(f["id"]), f["nombre"], PerfilOrganizacion(f["perfil"]), f["estado"]
+            ResumenRevision(
+                str(f["id"]),
+                f["nombre"],
+                PerfilOrganizacion(f["perfil"]),
+                f["estado"],
+                f["fecha_solicitud"],
             )
             for f in filas
-        ]
+        ], total
 
     def listar_solicitudes_propias(self, uow, usuario_id):
         filas = uow.conexion.execute(

@@ -1,4 +1,4 @@
-from rescate.identity_access.domain.organizaciones import ResumenOrganizacion
+from rescate.identity_access.domain.organizaciones import ResumenOrganizacion, ResumenRevision
 from rescate.shared.errores import Conflicto
 
 
@@ -22,12 +22,24 @@ class RepositorioOrganizacionesMemoria:
         ultima = max(decisiones, key=lambda d: (d.ocurrida_en, d.id), default=None)
         return ultima.motivo if ultima else None
 
-    def listar_revision(self, uow, pagina):
-        todas = sorted(self.organizaciones.values(), key=lambda o: (o.nombre.lower(), o.id))
-        return [
-            ResumenOrganizacion(o.id, o.nombre, o.perfil, o.estado)
-            for o in todas[pagina * 50 : (pagina + 1) * 50]
+    def listar_revision(self, uow, pagina, busqueda, estado, orden):
+        fechas = {}
+        for movimiento in self.movimientos:
+            if movimiento["tipo"] == "SolicitudCreada":
+                id = movimiento["organizacion_id"]
+                fecha = movimiento["ocurrido_en"]
+                if id not in fechas or fecha < fechas[id]:
+                    fechas[id] = fecha
+        todas = [
+            ResumenRevision(o.id, o.nombre, o.perfil, o.estado, fechas.get(o.id))
+            for o in self.organizaciones.values()
+            if busqueda.lower() in o.nombre.lower() and (estado is None or o.estado == estado)
         ]
+        todas.sort(key=lambda o: o.id)
+        con_fecha = [o for o in todas if o.fecha_solicitud is not None]
+        con_fecha.sort(key=lambda o: o.fecha_solicitud, reverse=orden == "recientes")
+        ordenadas = con_fecha + [o for o in todas if o.fecha_solicitud is None]
+        return ordenadas[pagina * 50 : (pagina + 1) * 50], len(todas)
 
     def listar_propias(self, uow, usuario_id):
         propias = [

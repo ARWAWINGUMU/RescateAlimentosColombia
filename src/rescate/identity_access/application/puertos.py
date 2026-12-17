@@ -5,6 +5,7 @@ from rescate.identity_access.domain.organizaciones import (
     DecisionVerificacion,
     Organizacion,
     ResumenOrganizacion,
+    ResumenRevision,
 )
 from rescate.shared.contratos.unidad_de_trabajo import UnidadDeTrabajo
 
@@ -25,7 +26,9 @@ class Seguridad(Protocol):
 
 
 class RepositorioOrganizaciones(Protocol):
-    def listar_revision(self, uow: UnidadDeTrabajo, pagina: int) -> list[ResumenOrganizacion]: ...
+    def listar_revision(
+        self, uow: UnidadDeTrabajo, pagina: int, busqueda: str, estado: str | None, orden: str
+    ) -> tuple[list[ResumenRevision], int]: ...
     def listar_solicitudes_propias(
         self, uow: UnidadDeTrabajo, usuario_id: str
     ) -> list[ResumenOrganizacion]: ...

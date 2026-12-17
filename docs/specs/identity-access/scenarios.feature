@@ -391,3 +391,18 @@ Característica: Identidad y acceso de organizaciones
     Entonces ve nombre, participación y estado en páginas de hasta 50 registros
     Y puede abrir el expediente con los permisos de revisión existentes
     Pero una cuenta común recibe 403 y una sesión ausente o revocada recibe 401
+  @RF-IAM-04 @RN-08 @ESC-IAM-55
+  Escenario: Revisar una bandeja extensa sin cargar todas las solicitudes
+    Dado un administrador activo y 1001 solicitudes con fechas de creación registradas
+    Cuando busca por nombre y filtra un estado y un orden de fecha
+    Entonces el servidor aplica los filtros antes de devolver hasta 50 resultados por página y el total
+    Y la búsqueda trata los caracteres especiales como texto literal
+    Y las solicitudes sin fecha registrada aparecen al final sin inventar su fecha
+
+  @RF-IAM-02 @ESC-IAM-56
+  Escenario: Ingreso único y acciones desde el perfil
+    Dado un usuario que se autentica por el formulario común
+    Cuando IAM confirma su identidad y permisos
+    Entonces la interfaz abre el espacio correspondiente sin pedir escoger un tipo de acceso
+    Y las acciones de cambiar organización y cerrar sesión se abren desde el perfil
+    Y el menú se cierra al elegir una acción, pulsar Escape o hacer clic fuera

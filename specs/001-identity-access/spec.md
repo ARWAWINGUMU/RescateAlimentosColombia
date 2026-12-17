@@ -131,3 +131,7 @@ solicitud, la UI abre sus tarjetas sin pedir un código.
 ### Incremento UX: bandeja administrativa
 
 La identidad administrativa confirmada por el servidor abre revisión al ingresar, también desde el acceso común. GET /iam/revision/solicitudes ofrece resúmenes paginados (50 por página, índice desde cero) de organizaciones para revisión solo a administradores globales activos. La interfaz muestra nombre, perfil y estado, abre el expediente existente por tarjeta y permite actualizar y recorrer páginas. La lectura no modifica estados, evidencias ni reglas de conflicto de interés. Cuentas comunes reciben 403; sesiones ausentes o revocadas, 401. Respuesta sin caché. RF-IAM-04 / ESC-IAM-54.
+
+### Incremento UX: revisión a escala y acceso único
+
+La bandeja permite búsqueda literal por nombre, filtro de estado y orden por fecha de solicitud (más recientes o más antiguas), aplicados en el servidor antes de paginar a 50 resultados, con total de coincidencias. La fecha se obtiene del movimiento SolicitudCreada; si no existe, se muestra sin fecha y se ordena al final, sin inventarla. El acceso HTTP mantiene administración global activa. El login deja de pedir modalidad: usa identidad confirmada por IAM. Acciones de sesión se agrupan en un desplegable de perfil, accesible por teclado, con cierre por Escape y clic fuera. RF-IAM-04/ESC-IAM-55 y RF-IAM-02/ESC-IAM-56.

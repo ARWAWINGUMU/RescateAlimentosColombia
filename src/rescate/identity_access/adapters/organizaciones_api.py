@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -156,6 +156,15 @@ def _respuesta(org):
     )
 
 
+class SolicitudRevisionRespuesta(OrganizacionPropiaRespuesta):
+    fechaSolicitud: datetime | None
+
+
+class BandejaRevisionRespuesta(Estricto):
+    organizaciones: list[SolicitudRevisionRespuesta]
+    total: int
+
+
 def crear_router(servicio, identidad):
     router = APIRouter(prefix="/iam", tags=["IAM"], responses=RESPUESTAS_ERROR)
 
@@ -222,23 +231,31 @@ def crear_router(servicio, identidad):
 
     @router.get(
         "/revision/solicitudes",
-        response_model=OrganizacionesPropiasRespuesta,
+        response_model=BandejaRevisionRespuesta,
         operation_id="listarSolicitudesRevision",
     )
     def listar_revision(
         respuesta: Response,
         pagina: int = Query(default=0, ge=0, le=100000),
+        busqueda: str = Query(default="", max_length=255),
+        estado: Literal["Pendiente", "Verificada", "Rechazada", "Suspendida"] | None = None,
+        orden: Literal["recientes", "antiguas"] = "recientes",
         actor=Depends(usuario),
     ):
-        solicitudes = servicio.listar_revision(actor.id, pagina)
+        solicitudes, total = servicio.listar_revision(actor.id, pagina, busqueda, estado, orden)
         respuesta.headers["Cache-Control"] = "no-store"
-        return OrganizacionesPropiasRespuesta(
+        return BandejaRevisionRespuesta(
+            total=total,
             organizaciones=[
-                OrganizacionPropiaRespuesta(
-                    id=o.id, nombre=o.nombre, perfil=o.perfil, estado=o.estado
+                SolicitudRevisionRespuesta(
+                    id=o.id,
+                    nombre=o.nombre,
+                    perfil=o.perfil,
+                    estado=o.estado,
+                    fechaSolicitud=o.fecha_solicitud,
                 )
                 for o in solicitudes
-            ]
+            ],
         )
 
     @router.get(
