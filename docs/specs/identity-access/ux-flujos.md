@@ -14,8 +14,8 @@ Se conservan permisos y registro por UUID. La corrección de visibilidad adminis
 | Registrar mi organización | `POST /iam/organizaciones` | Perfil organizacional explícito; NIT/CC/CE/Otro sin nuevos permisos |
 | Mis solicitudes / Ver detalles | `GET /iam/solicitudes/propias` y `GET /iam/solicitudes/propias/{id}` | Solo el solicitante autenticado; estado y último motivo de decisión, sin otorgar representación |
 | Copiar ID | Portapapeles con alternativa manual | Solo UUID público, sin transformación ni persistencia |
-| Mi organización | Datos ya consultados y código prellenado | No exige una segunda consulta para mostrar el contexto |
-| Registrar evidencia | `POST /iam/organizaciones/{id}/evidencias` | Versión, criterio, revisión y vínculo al usuario; estado compatible |
+| Mi organización | Datos ya consultados e identificador secundario | No exige una segunda consulta para mostrar el contexto |
+| Registrar validación externa | `POST /iam/organizaciones/{id}/evidencias` | Versión, criterio, revisión y vínculo al usuario; estado compatible |
 | Asignar representante | `POST /iam/organizaciones/{id}/representantes` | UUID de usuario, dos evidencias y motivo; sin rol elegido por el navegador |
 | Registrar decisión | `POST /iam/organizaciones/{id}/decisiones` | Selección explícita, motivo, evidencias y versión; rechazo envía `aprobar: false` |
 | Cambiar organización | Desmonta el contexto y vuelve al selector de tarjetas | Limpia lote, expediente y paneles; no crea otra organización |
@@ -67,3 +67,8 @@ Comprobación real local: admin ve cinco organizaciones; las cuentas donante y r
 La bandeja inicia en Pendientes; Aprobadas corresponde al estado Verificada del dominio. Ofrece también Rechazadas, Suspendidas y Todas. Buscar se envía al servidor junto al estado y orden, reiniciando la página. El total determina las páginas; no se descarga la colección completa para filtrar en el navegador. La fecha procede de SolicitudCreada; los registros sin fecha se muestran como tales y al final. Solicitud anterior/siguiente permite recorrer los resultados de la página.
 
 El ingreso es único. Nombre y avatar abren las acciones de sesión y contexto, ocultas hasta desplegar el perfil. Se cierra con Escape, clic fuera o al elegir una acción. No se guardan tokens en almacenamiento del navegador. En móvil, solo la tabla tiene desplazamiento horizontal, no la página completa.
+## Rediseño de producto por rol
+
+La composición actual y la separación entre solicitud sin adjuntos y verificación administrativa están descritas en [ux-producto.md](./ux-producto.md). Este incremento sustituye el menú lateral y los formularios administrativos anteriores por header contextual y expediente dividido. Las validaciones históricas de este documento se conservan como tales; no equivalen a nuevas mediciones del rediseño.
+
+La proyección administrativa de lectura resuelve el conflicto de interés con la regla del dominio. VerificacionSolicitud mantiene las escrituras existentes y bloquea nuevas acciones si se guardó un cambio pero falló su actualización. Una nota no desbloquea una aprobación sin respaldos. El registro no solicita archivos y no se presenta una bandeja vacía de adjuntos.

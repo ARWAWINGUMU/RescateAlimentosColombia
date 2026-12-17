@@ -598,3 +598,11 @@ Seguimiento RH-IAM-07 (2026-12-14): cuatro mutantes semánticos detectados sin r
 - **Corrección:** lectura mínima autenticada del permiso propio y ocultación de opciones por la respuesta del servidor; ninguna inferencia por correo, cabeceras fake o almacenamiento. El acceso administrativo solicitado antes de login se rechaza sin permiso y se cierra la sesión recién creada. No se amplía autoridad ni se modifica bootstrap.
 - **Evidencia:** reproducción 405 antes de implementar la lectura; 56 pruebas web y 94 IAM aprobadas después, más lectura HTTP real de donante y administrador con cierre de sesiones.
 - **Límite:** visibilidad consultada al ingresar; cada operación administrativa sigue revalidándose en el servidor, incluso si se revocó el rol después. El cambio de contrato es aditivo y se mantiene separado para revisión del equipo.
+
+### RH-IAM-12 — Confundir datos de solicitud con documentos supuestamente adjuntos
+
+- Fecha: 2026-12-17. Herramienta: Codex; identificador exacto del modelo no expuesto en la sesión.
+- Detección humana: Yeiner señaló que el formulario no pide documentos, pero la revisión parecía esperar adjuntos, y solicitó separar la experiencia por rol y estado.
+- Error: la interfaz anterior exponía controles documentales y reglas técnicas sin distinguir qué había enviado el solicitante y qué debía verificar el administrador por fuera de la plataforma. También ofrecía demasiados destinos genéricos.
+- Corrección: solicitud sin archivos; datos enviados separados de verificaciones externas; formularios administrativos bajo demanda; header por rol; bloqueo visual de revisión propia con datos proyectados del dominio. No se crean evidencias ni se eliminan sus requisitos para aparentar una simplificación.
+- Evidencia: pruebas de VerificacionSolicitud, App.producto, identidad y expediente SQL. Las decisiones mantienen sus contratos y 403/409. Una nota sola no habilita aprobar; se conserva la limitación del código de recogida mostrado una vez.

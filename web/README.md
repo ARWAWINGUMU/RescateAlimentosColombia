@@ -13,7 +13,7 @@ Para desarrollo sin construir el servicio web: API en `127.0.0.1:8000` con auten
 ## Acceso y aprovisionamiento
 
 1. Registrar cuenta desde la web. La confirmación muestra su identificador para la gestión de representación. Registrarse no otorga rol administrativo ni membresía.
-2. Una cuenta autenticada puede solicitar una organización. Guardar el identificador que devuelve el expediente.
+2. Una cuenta autenticada puede solicitar una organización sin adjuntar archivos. Su estado queda en Mis solicitudes; no necesita introducir el identificador para consultarlo.
 3. Para el **primer administrador**, usar el procedimiento IAM existente, fuera de HTTP: `docker compose exec api python -m rescate.identity_access.adapters.bootstrap --correo correo-de-la-cuenta`. Requiere una cuenta registrada y solo funciona una vez por base. No promueve automáticamente cuentas demo ni sustituye la revisión del equipo.
 4. Ingresar por el único formulario: el permiso confirmado por IAM abre directamente la revisión administrativa cuando corresponde. La bandeja es una lista con búsqueda por nombre, filtros de estado y orden por fecha. Revisar abre el expediente para gestionar evidencias, representación y decisión. Incluye total de coincidencias, páginas de 50 y recorrido anterior/siguiente entre los expedientes de la página. La consulta por código queda como opción secundaria. No existe aprobación de administradores desde la web: aquí se verifican organizaciones. La API aplica los criterios y rechaza conflicto de interés.
 5. Antes de verificar la organización, preparar identidad y representación aceptadas para el usuario que actuará por ella. «Asignar representante» envía las dos evidencias y el usuario, sin permitir editar roles desde el formulario. IAM valida vínculo, versión y autorización.
@@ -27,14 +27,14 @@ La API ofrece **`GET /iam/organizaciones/propias`**, autenticado, sin caché y s
 
 ## Experiencia de trabajo y controles funcionales
 
-- Inicio y menú lateral adaptan la composición del prototipo exportado, sin su almacén ficticio, cambios de perfil simulados ni códigos de recogida calculados.
-- Antes de elegir organización, tres recorridos: entrar, registrar y consultar con permiso. El borrador permanece en memoria al alternar opciones. El tipo de identificación es una lista con alternativa Otro.
+- Header superior y navegación por rol adaptan la composición del prototipo exportado, sin su almacén ficticio, cambios de perfil simulados ni códigos de recogida calculados.
+- Sin organizaciones asignadas se abre Mis solicitudes; con una se entra directamente y con varias se elige. El borrador permanece en memoria al alternar opciones. El tipo de identificación es una lista con alternativa Otro.
 - Mi organización muestra los datos del contexto ya consultado y prellena su código: no exige volver a pegarlo para verlos. Los UUID públicos se pueden copiar; no se copian tokens ni contraseñas.
-- Revisión administrativa requiere decisión explícita (no hay aprobación preseleccionada). Documentos, representación y decisión explican sus requisitos; las acciones no compatibles con el estado se deshabilitan con su motivo.
+- La revisión administrativa separa datos de la solicitud y verificaciones externas. No pide archivos al solicitante ni muestra adjuntos vacíos. Las validaciones se registran bajo demanda, la asignación prellena al solicitante y Aprobar/Rechazar exigen justificación. Los conflictos y requisitos pendientes bloquean acciones; el servidor conserva su autorización.
 - Los errores conocidos se traducen a instrucciones concretas sin presentar mensajes arbitrarios del servidor. Un 403 no cierra la sesión ni confirma una operación rechazada.
 - Los módulos DON/RES/CUM conservan sus contratos. Elegir un lote abre la reserva y Ver expediente abre CUM; navegar dentro del contexto no desmonta borradores. Cerrar sesión o cambiar de organización sí los limpia.
 
-Matriz y alcance verificados: [UX y acciones IAM](../docs/specs/identity-access/ux-flujos.md). No se declara que todo el producto esté probado por una captura ni que exista una bandeja/listado no implementado.
+Experiencia por rol y límites del piloto: [Diseño de producto](../docs/specs/identity-access/ux-producto.md). Matriz y alcance verificados: [UX y acciones IAM](../docs/specs/identity-access/ux-flujos.md). No se declara que todo el producto esté probado por una captura ni que exista una bandeja/listado no implementado.
 
 ## Integración para Kelly, Jose y David
 
@@ -60,3 +60,11 @@ El identificador se escribe a mano porque CUM no expone listados. Para integrarl
 Las pruebas de UI usan HTTP simulado y verifican credenciales, errores, timeout, sesión, limpieza de contexto y decisiones con control de versión. No se presentan como pruebas de seguridad de V1 contra una API desplegada. La pantalla de acceso se comprobó en navegador local. El recorrido real API/PostgreSQL y los vectores HTTP tienen su propia evidencia; V1 y demo completa siguen en el plan E3 de Yeiner.
 
 Este incremento desbloquea la integración de vistas. El catálogo/publicación DON y el aviso de recepción se conectan con sus dueños; no se anuncian como pantallas terminadas por la existencia del esqueleto.
+
+## Rediseño por rol y verificación administrativa
+
+La guía actual de experiencia está en [ux-producto.md](../docs/specs/identity-access/ux-producto.md). El header superior contiene hasta cuatro destinos por rol; cuenta sin organización aterriza en Mis solicitudes. Pendiente/Rechazada no montan nuevas operaciones; Suspendida conserva los cierres autorizados. Los tipos de categoría se muestran con los nombres reales del piloto, enviando sus códigos originales.
+
+`GET /iam/revision/solicitudes/{id}` devuelve una proyección administrativa de solo lectura con datos de la organización, nombre/ID del solicitante, conflicto de interés del dominio y existencia de representación activa. No cambia ninguna escritura ni concede representación. El nuevo componente VerificacionSolicitud separa los datos enviados del registro de comprobaciones externas; no muestra adjuntos vacíos, no genera respaldos y no permite sustituirlos por una nota.
+
+La prevalidación sigue disponible dentro de Publicar donación. La sección de Trazabilidad muestra el historial sin mezclar el formulario genérico de prevalidación. Los lotes propios ofrecen Ver trazabilidad; las reservas conservan Ver expediente. El código de recogida permanece disponible solo en su creación; se destaca junto al identificador correspondiente, sin persistirlo ni recuperar hashes.
