@@ -177,7 +177,7 @@ def crear_router(
     avisos: ServicioAvisos,
     obtener_actor,
 ) -> APIRouter:
-    errores = {estado: {"model": ErrorDonacion} for estado in (401, 503)}
+    errores = {estado: {"model": ErrorDonacion} for estado in (401, 422, 503)}
     router = APIRouter(tags=["Donaciones e inventario"], responses=errores)
     actor_dep = Depends(obtener_actor)
     pagina_dep = Query(default=1, ge=1)
