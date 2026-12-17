@@ -463,3 +463,8 @@
 - Integración: origin/develop f459a2f (PR #61), tres commits de documentación de respuestas de error DON/RES, mediante merge normal 5841a5e en feature/iam-ux-figma. Sin conflictos; se preserva el archivo local no versionado del usuario y no se actualizan ramas de entrega ni tags.
 - Validación: Ruff global correcto, 187 archivos con formato correcto; 209 pruebas DON/RES sin integración aprobadas y 17 deseleccionadas. Web: 81 pruebas en 19 archivos aprobadas y build TypeScript/Vite correcto.
 - Ejecución local: API reiniciada con la misma base y configuración; salud 200. OpenAPI real verifica DON 422 con ErrorDonacion, POST RES 409 con ErrorReserva y GET RES sin 409 heredado. El puerto web 8080 y su preparación para túneles permanecen activos. No se regeneran contratos de otros contextos ni se cambian reglas de negocio.
+## PL-IAM-52 — Mostrar el bloqueo junto a la decision administrativa
+
+- Fecha: 2026-12-17. Herramienta: Codex. El usuario aporta captura con Guardar validacion aceptada activo y Aprobar deshabilitado pese a una nota escrita.
+- Ajuste de experiencia: se enumeran los criterios faltantes junto a Aprobar y se ofrece abrir el paso correspondiente. Los errores de campos HTML y las respuestas de guardado desplazan la vista al aviso para que no queden fuera de pantalla.
+- Validacion: 11 pruebas del componente aprobadas y compilacion TypeScript/Vite correcta. No se cambia la autorizacion ni se aprueban solicitudes reales. La captura no permite identificar un eventual rechazo del servidor al guardar: queda pendiente observar esa respuesta si el problema persiste.

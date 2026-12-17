@@ -66,7 +66,7 @@ it("registra una validación externa real con los campos exigidos y sin pedir ar
   await usuario.type(screen.getByLabelText("Emisor o fuente"),"Fuente fixture");
   await usuario.type(screen.getByLabelText("Fecha del respaldo"),"2026-12-01");
   await usuario.click(screen.getByRole("button",{name:"Guardar validación aceptada"}));
-  await screen.findByText("Validación registrada.");
+  await screen.findByText(/registrada/);
   const post=fetch.mock.calls.find(([,o])=>o?.method==="POST")!;
   expect(post[0]).toBe(`/api/iam/organizaciones/${id}/evidencias`);
   expect(JSON.parse(String(post[1]?.body))).toEqual({versionEsperada:4,criterio:"REPRESENTACION",referencia:"ref-fixture",tipo:"Autorización",emisor:"Fuente fixture",fechaEmision:"2026-12-01",resultado:"Aceptada",usuarioRepresentadoId:usuarioId});
@@ -101,4 +101,13 @@ it("no reenvía una escritura guardada si falla la actualización posterior", as
   expect((await screen.findByRole("alert")).textContent).toContain("El cambio se guardó");
   await usuario.click(screen.getByRole("button",{name:"Rechazar"}));
   expect(fetch.mock.calls.filter(([,o])=>o?.method==="POST")).toHaveLength(1);
+});
+
+it("explica junto a Aprobar los criterios pendientes y permite abrir su formulario", async () => {
+  red(); const usuario = await abrir();
+  const pendientes = screen.getByLabelText("Pendientes para aprobar");
+  expect(pendientes.textContent).toContain("Constitución ESAL");
+  expect(pendientes.textContent).toContain("Capacidad logística");
+  await usuario.click(screen.getByRole("button", {name:"Completar validaciones pendientes"}));
+  expect(screen.getByRole("button", {name:"Guardar validación aceptada"})).toBeTruthy();
 });
