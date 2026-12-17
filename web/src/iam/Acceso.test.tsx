@@ -26,13 +26,13 @@ it("mantiene visible el UUID del registro al alternar entre acceso y registro", 
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ id }), { status: 201 })));
   const usuario = userEvent.setup();
   render(<Acceso alIngresar={vi.fn()} />);
-  await usuario.click(screen.getByRole("button", { name: "Registrarme" }));
+  await usuario.click(screen.getByRole("button", { name: "Registrarse" }));
   await usuario.type(screen.getByLabelText("Nombre"), "Persona fixture");
   await usuario.type(screen.getByLabelText("Correo electrónico"), "persona@example.org");
   await usuario.type(screen.getByLabelText("Contraseña"), "sintetica");
   await usuario.click(screen.getByRole("button", { name: "Crear cuenta" }));
   expect(await screen.findByText(id)).toBeTruthy();
-  await usuario.click(screen.getByRole("button", { name: "Registrarme" }));
+  await usuario.click(screen.getByRole("button", { name: "Registrarse" }));
   expect(screen.getByText(id)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Copiar identificador de usuario" })).toBeTruthy();
 });

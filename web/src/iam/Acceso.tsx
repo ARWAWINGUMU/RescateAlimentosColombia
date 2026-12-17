@@ -47,7 +47,7 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
 
   return <main className="portada">
     <header className="acceso-cabecera"><div className="marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
-      <span className="acceso-piloto">Una red local, un propósito compartido</span>
+      <span className="acceso-piloto">Piloto Local · Funza · Mosquera · Madrid</span>
     </header>
     <div className="acceso">
       <section className="acceso-presentacion"><span className="etiqueta">Cada alimento cuenta</span>
@@ -73,7 +73,7 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
           <label>Contraseña<input name="contrasena" type="password" required maxLength={1024} autoComplete={registro ? "new-password" : "current-password"} /></label>
           <button disabled={ocupado || bloqueado}>{ocupado || bloqueado ? "Un momento…" : registro ? "Crear cuenta" : "Ingresar"}</button>
           {<button disabled={ocupado || bloqueado} type="button" className="secundario" onClick={() => { cambiar(!registro); fallar(""); informar(""); }}>
-            {registro ? "Ya tengo cuenta" : "Registrarme"}
+            {registro ? "Ya tengo cuenta" : "Registrarse"}
           </button>}
         </form>
         <p className="acceso-seguridad">El registro no asigna permisos administrativos ni habilita una organización automáticamente.</p>
