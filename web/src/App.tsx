@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Acceso } from "./iam/Acceso";
+import { Identificador } from "./iam/Identificador";
 import { SeleccionarContexto } from "./iam/Contexto";
 import { cerrar, type Organizacion, type Sesion } from "./iam/api";
 import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
@@ -87,7 +88,7 @@ export function App() {
       <ProveedorSesion sesion={contexto} key={contexto.organizacion + ":" + contexto.perfil}>
         <div className="contexto"><strong>{org?.nombre ?? "Revisión administrativa"}</strong>
           <div>{contexto.perfil} {org && "· " + org.estado}</div>
-          {org && <small>Organización <code>{org.id}</code></small>}
+          {org && <Identificador etiqueta="Identificador de organización" valor={org.id} />}
         </div>
         {contexto.perfil === "ADMINISTRADOR" ? <Organizaciones token={contexto.token} administrativa /> : <>
           <Donaciones sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}

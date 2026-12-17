@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { iniciar, registrar, type Sesion } from "./api";
+import { Identificador } from "./Identificador";
 
 export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (sesion: Sesion) => void; aviso?: string; bloqueado?: boolean }) {
   const [registro, cambiar] = useState(false);
   const [ocupado, bloquear] = useState(false);
   const [error, fallar] = useState("");
   const [mensaje, informar] = useState("");
+  const [usuarioCreado, guardarUsuario] = useState("");
   const peticion = useRef<AbortController>();
   useEffect(() => () => peticion.current?.abort(), []);
 
@@ -24,7 +26,8 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
         const usuario = await registrar({ correo, contrasena, nombre: String(datos.get("nombre") ?? "").trim() }, controlador.signal);
         if (controlador.signal.aborted) return;
         formulario.reset(); cambiar(false);
-        informar("Cuenta creada. Identificador de usuario: " + usuario.id + ". Ya puedes ingresar. Tu organización se verifica por separado.");
+        guardarUsuario(usuario.id);
+        informar("Cuenta creada. Ya puedes ingresar. Conserva tu identificador para los trámites de representación. Tu organización se verifica por separado.");
       } else {
         const sesion = await iniciar({ correo, contrasena }, controlador.signal);
         if (!controlador.signal.aborted) alIngresar(sesion);
@@ -48,6 +51,7 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
         <h2>{registro ? "Crea tu cuenta" : "Bienvenido de nuevo"}</h2>
         <p className="muted">{registro ? "Comienza con tus datos personales." : "Ingresa para continuar con tu organización."}</p>
         {(aviso || mensaje) && <p className="aviso" role="status">{mensaje || aviso}</p>}
+        {usuarioCreado && <Identificador etiqueta="Identificador de usuario" valor={usuarioCreado} />}
         {error && <p className="error" role="alert">{error}</p>}
         <form onSubmit={enviar} key={String(registro)}>
           {registro && <label>Nombre<input name="nombre" required maxLength={255} autoComplete="name" /></label>}
