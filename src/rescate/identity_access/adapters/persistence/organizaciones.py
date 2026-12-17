@@ -29,6 +29,21 @@ def _parametros(org):
 
 
 class RepositorioOrganizacionesSql:
+    def listar_revision(self, uow, pagina):
+        filas = uow.conexion.execute(
+            text(
+                "SELECT id, nombre, perfil, estado FROM iam.organizaciones "
+                "ORDER BY lower(nombre), id LIMIT 50 OFFSET :desplazamiento"
+            ),
+            {"desplazamiento": pagina * 50},
+        ).mappings()
+        return [
+            ResumenOrganizacion(
+                str(f["id"]), f["nombre"], PerfilOrganizacion(f["perfil"]), f["estado"]
+            )
+            for f in filas
+        ]
+
     def listar_solicitudes_propias(self, uow, usuario_id):
         filas = uow.conexion.execute(
             text(

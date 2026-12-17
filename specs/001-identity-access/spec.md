@@ -127,3 +127,7 @@ solicitudes ajenas mediante estas rutas propias. La revisión administrativa
 mantiene sus rutas y permisos existentes. Seguir la solicitud no concede
 representación ni permite operar por la organización. Tras enviar una nueva
 solicitud, la UI abre sus tarjetas sin pedir un código.
+
+### Incremento UX: bandeja administrativa
+
+La identidad administrativa confirmada por el servidor abre revisión al ingresar, también desde el acceso común. GET /iam/revision/solicitudes ofrece resúmenes paginados (50 por página, índice desde cero) de organizaciones para revisión solo a administradores globales activos. La interfaz muestra nombre, perfil y estado, abre el expediente existente por tarjeta y permite actualizar y recorrer páginas. La lectura no modifica estados, evidencias ni reglas de conflicto de interés. Cuentas comunes reciben 403; sesiones ausentes o revocadas, 401. Respuesta sin caché. RF-IAM-04 / ESC-IAM-54.

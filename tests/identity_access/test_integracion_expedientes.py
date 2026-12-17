@@ -371,6 +371,14 @@ def test_rf_iam_04_solicitante_persistido_no_revisa_su_expediente(expediente_sql
         servicio.decidir(persona, org.id, org.version, False, "Revisión propia", ())
 
 
+def test_rf_iam_04_esc_iam_54_bandeja_sql_solo_administrador(expediente_sql):
+    servicio, _, admin, persona, org = expediente_sql
+    lista = servicio.listar_revision(admin)
+    assert org.id in {solicitud.id for solicitud in lista}
+    with pytest.raises(NoAutorizado, match="administrador_requerido"):
+        servicio.listar_revision(persona)
+
+
 def test_recepcion_sql_permite_solo_cierre_tras_suspension(expediente_sql):
     servicio, motor, admin, persona, org = expediente_sql
     org, ids = preparar(servicio, admin, org, persona)

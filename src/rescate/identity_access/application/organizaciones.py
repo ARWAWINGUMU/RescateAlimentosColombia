@@ -93,6 +93,13 @@ class ServicioOrganizaciones:
             actor = self._actor(uow, usuario_id)
             return self.repositorio.listar_propias(uow, actor.id)
 
+    def listar_revision(self, usuario_id, pagina=0):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            if not actor.administrador_global:
+                raise NoAutorizado("administrador_requerido")
+            return self.repositorio.listar_revision(uow, pagina)
+
     def listar_solicitudes_propias(self, usuario_id):
         with self.fabrica() as uow:
             actor = self._actor(uow, usuario_id)

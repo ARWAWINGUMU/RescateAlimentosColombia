@@ -25,6 +25,7 @@ class Seguridad(Protocol):
 
 
 class RepositorioOrganizaciones(Protocol):
+    def listar_revision(self, uow: UnidadDeTrabajo, pagina: int) -> list[ResumenOrganizacion]: ...
     def listar_solicitudes_propias(
         self, uow: UnidadDeTrabajo, usuario_id: str
     ) -> list[ResumenOrganizacion]: ...

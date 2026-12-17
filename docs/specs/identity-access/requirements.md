@@ -107,3 +107,5 @@ activa y rol compatible, en `GET /iam/organizaciones/propias`. Devuelve solo id,
 nombre, perfil y estado. Administración global no amplía la lista propia. La
 selección reconsulta el detalle; sin permisos vigentes no abre el contexto.
 La lista no crea representación ni equivale a una bandeja administrativa.
+
+Incremento administrativo (2026-12-17): RF-IAM-04/ESC-IAM-54 añade una bandeja de solo lectura, paginada a 50, para administración global activa. El acceso se verifica en cada petición y no depende del modo de ingreso elegido en la SPA. La selección abre la consulta administrativa existente; no modifica los requisitos de evidencia, representación, versión o conflicto de interés. Una cuenta común recibe 403; las sesiones ausentes o revocadas, 401.

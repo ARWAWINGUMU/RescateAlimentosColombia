@@ -383,3 +383,11 @@ Característica: Identidad y acceso de organizaciones
     Cuando una cuenta ordinaria o administradora usa las rutas de solicitudes propias
     Entonces no aparece en su listado y el detalle devuelve 404
     Y la consulta administrativa existente conserva sus reglas separadas
+
+  @RF-IAM-04 @RN-08 @ESC-IAM-54
+  Escenario: Administrador abre solicitudes desde su bandeja
+    Dado un administrador global activo y una solicitud de otra cuenta
+    Cuando consulta la bandeja administrativa autenticada
+    Entonces ve nombre, participación y estado en páginas de hasta 50 registros
+    Y puede abrir el expediente con los permisos de revisión existentes
+    Pero una cuenta común recibe 403 y una sesión ausente o revocada recibe 401

@@ -2,7 +2,7 @@ from datetime import date
 from typing import Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Query, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
@@ -218,6 +218,27 @@ def crear_router(servicio, identidad):
                     datos.contacto,
                 ),
             )
+        )
+
+    @router.get(
+        "/revision/solicitudes",
+        response_model=OrganizacionesPropiasRespuesta,
+        operation_id="listarSolicitudesRevision",
+    )
+    def listar_revision(
+        respuesta: Response,
+        pagina: int = Query(default=0, ge=0, le=100000),
+        actor=Depends(usuario),
+    ):
+        solicitudes = servicio.listar_revision(actor.id, pagina)
+        respuesta.headers["Cache-Control"] = "no-store"
+        return OrganizacionesPropiasRespuesta(
+            organizaciones=[
+                OrganizacionPropiaRespuesta(
+                    id=o.id, nombre=o.nombre, perfil=o.perfil, estado=o.estado
+                )
+                for o in solicitudes
+            ]
         )
 
     @router.get(

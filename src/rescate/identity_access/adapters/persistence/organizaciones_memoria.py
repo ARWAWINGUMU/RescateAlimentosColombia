@@ -22,6 +22,13 @@ class RepositorioOrganizacionesMemoria:
         ultima = max(decisiones, key=lambda d: (d.ocurrida_en, d.id), default=None)
         return ultima.motivo if ultima else None
 
+    def listar_revision(self, uow, pagina):
+        todas = sorted(self.organizaciones.values(), key=lambda o: (o.nombre.lower(), o.id))
+        return [
+            ResumenOrganizacion(o.id, o.nombre, o.perfil, o.estado)
+            for o in todas[pagina * 50 : (pagina + 1) * 50]
+        ]
+
     def listar_propias(self, uow, usuario_id):
         propias = [
             ResumenOrganizacion(o.id, o.nombre, o.perfil, o.estado)
