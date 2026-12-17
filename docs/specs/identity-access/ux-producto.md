@@ -34,3 +34,6 @@ La batería frontend comprueba navegación por rol, cero/una/varias organizacion
 ## Límites preservados
 
 El código de recogida solo se devuelve al crear la reserva: se destaca junto a su identificador, sin recuperar ni fabricar códigos de reservas antiguas. No se almacena persistentemente en el navegador. Los documentos de entrega y validaciones E3 previos no se reescriben como si ya incluyeran este rediseño. La integración requiere revisión cruzada y desplegar API y SPA juntas.
+## Donaciones recientes en Inicio
+
+Bajo el banner del donante habilitado se muestran los cinco lotes más recientes devueltos por el listado propio. La tabla presenta alimento/categoría, disponibilidad y unidad, plazoAprovechamiento y estado. No confunde la fecha límite con el plazo de aprovechamiento ni una cantidad agotada con una reserva activa. Ver todos abre Mis lotes y cada flecha abre la trazabilidad del lote. Carga, error, reintento y vacío tienen presentación explícita; no se inventan filas.

@@ -451,3 +451,9 @@
 - Ajuste: vuelve el menú lateral contextual, la ruta en cabecera, el fondo cálido y el hero verde oscuro con ilustración y CTA claro. Se conservan los permisos, filtros, solicitudes y verificación simplificada. No se copian contadores, reservas ni modo demo ficticios.
 - Móvil: menú desplegable con foco inicial, cierre con Escape y al elegir una vista. La captura de revisión detectó una regla responsive heredada que reordenaba los menús; se fijó el orden principal/recursos/piloto y la alineación del perfil.
 - Validación: 13 pruebas enfocadas de menú, navegación y roles aprobadas; TypeScript/Vite correcto. Comprobación de la vista donante real con lateral visible y banner rgb(21,63,46), sin publicar ni alterar alimentos. No cambia backend ni contratos.
+## PL-IAM-50 — Tabla de donaciones recientes en Inicio
+
+- Fecha: 2026-12-17. Herramienta: Codex. Solicitud literal: «En el inicio, quiero que se vea esto», con la tabla de la referencia visual.
+- Implementación: tabla bajo el banner para el donante habilitado, alimentada por GET /lotes/propios (primera página de cinco, orden existente de creación). Alimento/categoría con icono, disponible/unidad, plazoAprovechamiento real y estado visual. Ver todos abre Mis lotes; la flecha de cada fila abre la trazabilidad del lote real.
+- Precisión: no se usa fechaLimite como si fuera plazoAprovechamiento. Cero disponible con compromiso muestra Reservada; cero sin compromiso muestra Agotada, no una reserva inexistente. Borrador y vencimiento no se presentan como disponibles. No se copian cantidades o unidades ficticias de Figma.
+- Validación: 10 pruebas enfocadas aprobadas y compilación TypeScript/Vite correcta. Las pruebas comprueban cabeceras de usuario/organización, plazo real, estados, navegación, error no confundido con vacío y reintento. No cambia backend, contratos ni reglas.
