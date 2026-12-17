@@ -41,6 +41,15 @@ it("bloquea la revisión propia antes de enviar acciones", async () => {
   expect(screen.queryByRole("button",{name:"Registrar validación"})).toBeNull();
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it("sugiere Representación cuando Identidad ya está aceptada, sin crear respaldos", async()=>{
+  const fetch=red({organizacion:{...org,evidencias:[{...validaciones[0],criterio:"IDENTIDAD"}]}});
+  const usuario=await abrir();
+  await usuario.click(screen.getByRole("button",{name:"Registrar validación"}));
+  expect((screen.getByLabelText("Aspecto verificado") as HTMLSelectElement).value).toBe("REPRESENTACION");
+  expect(fetch.mock.calls.filter(([,o])=>o?.method==="POST")).toHaveLength(0);
+  expect(screen.getByText(/Aprobar se habilitará al completar/)).toBeTruthy();
+});
 it.each([403,409])("respeta el rechazo %s del servidor sin simular una aprobación", async estado => {
   const fetch=red({organizacion:{...org,evidencias:validaciones}},Response.json({codigo:estado===403?"administrador_requerido":"organizacion_desactualizada"},{status:estado}));const usuario=await abrir();
   await usuario.type(screen.getByLabelText("Nota / justificación de verificación"),"Validado por canales del piloto");
