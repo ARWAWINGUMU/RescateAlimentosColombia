@@ -7,6 +7,7 @@ import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
 import { avisoRecepcion } from "./reservas/aviso";
 import { Reservas } from "./reservas/Reservas";
 import { Donaciones } from "./donaciones/Donaciones";
+import { DonacionesRecientes } from "./donaciones/DonacionesRecientes";
 import { Organizaciones } from "./iam/Organizaciones";
 import { Cumplimiento } from "./cumplimiento/Cumplimiento";
 
@@ -95,7 +96,7 @@ export function App() {
         <button className="secundario" onClick={salir} disabled={saliendo}>Cerrar sesión</button>
     </>}>
       {org && org.estado !== "Verificada" && <div className={`producto-banner ${org.estado === "Suspendida" || org.estado === "Rechazada" ? "peligro" : ""}`} role="status"><strong>{org.estado === "Suspendida" ? "Organización suspendida" : org.estado === "Rechazada" ? "Solicitud rechazada" : "Verificación pendiente"}</strong><p>{org.estado === "Suspendida" ? "Las nuevas operaciones están bloqueadas. Puedes completar los cierres en curso que estén autorizados." : "No puedes publicar ni reservar todavía. Revisa el estado de tu organización."}</p></div>}
-      {vista === "inicio" && contexto && <InicioTrabajo organizacion={org} perfil={contexto.perfil} navegar={navegar} alPublicar={() => { abrirPublicacion(n => n + 1); navegar("donaciones"); }} />}
+      {vista === "inicio" && contexto && <InicioTrabajo organizacion={org} perfil={contexto.perfil} navegar={navegar} alPublicar={() => { abrirPublicacion(n => n + 1); navegar("donaciones"); }} resumen={contexto.perfil === "DONANTE" && org?.estado === "Verificada" ? <DonacionesRecientes key={org.id} token={contexto.token} organizacion={org.id} alVerTodos={() => navegar("donaciones")} alVerLote={id => { abrirExpediente(prev => ({ id, visita: (prev?.visita ?? 0) + 1 })); navegar("cumplimiento"); }} /> : undefined} />}
       {vista === "ayuda" && <section className="tarjeta"><h1>Ayuda y recursos</h1><p>Elige tu organización al ingresar. Consulta sus datos desde el menú de tu cuenta; si todavía no tienes una asignada, sigue el estado en Mis solicitudes.</p><p>Usa el catálogo o tus donaciones para gestionar alimentos, las reservas para la recogida y recepción, y cumplimiento para consultar la trazabilidad. Los permisos de cada operación los comprueba el servidor.</p><button className="secundario" onClick={() => navegar("organizacion")}>Ir a mi organización</button></section>}
       {!contexto ? <div hidden={vista !== "inicio" && vista !== "organizacion"} className="espacio-preparacion"><OrganizacionInicial key={sesion.accessToken} token={sesion.accessToken} seleccionarUnica={seleccionAutomatica} alContar={contarOrganizaciones}
         alElegir={organizacion => { mostrarOrg(organizacion); seleccionar(representar(sesion.accessToken, sesion.expiraEn, organizacion)); navegar(organizacion.estado !== "Verificada" ? "organizacion" : organizacion.perfil === "RECEPTORA" ? "donaciones" : "inicio"); }}

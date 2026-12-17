@@ -77,7 +77,7 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, nombreUsu
   </div>;
 }
 
-export function InicioTrabajo({ organizacion, perfil, navegar, alPublicar }: { organizacion?: Organizacion; perfil?: string; navegar: (vista: Vista) => void; alPublicar?: () => void }) {
+export function InicioTrabajo({ organizacion, perfil, navegar, alPublicar, resumen }: { organizacion?: Organizacion; perfil?: string; navegar: (vista: Vista) => void; alPublicar?: () => void; resumen?: ReactNode }) {
   const donante = perfil === "DONANTE";
   const requiereRevision = organizacion && organizacion.estado !== "Verificada";
   return <section className="espacio-inicio">
@@ -89,6 +89,7 @@ export function InicioTrabajo({ organizacion, perfil, navegar, alPublicar }: { o
         <button onClick={() => { if (donante && !requiereRevision && alPublicar) alPublicar(); else navegar(!requiereRevision && perfil && perfil !== "ADMINISTRADOR" ? "donaciones" : "organizacion"); }}>{requiereRevision ? "Ver estado de mi organización" : donante ? "+ Publicar donación" : perfil === "RECEPTORA" ? "Explorar alimentos" : perfil === "ADMINISTRADOR" ? "Revisar una organización" : "Gestionar mi organización"}</button>
       </div>
     </section>
+    {resumen}
     {perfil && perfil !== "ADMINISTRADOR" && <div className="espacio-atajos">
       {(["donaciones", "reservas", "organizacion"] as Vista[]).map((destino, i) => <button className="secundario" key={destino} onClick={() => navegar(destino)}>
         <Icono vista={destino} /><strong>{i === 0 ? donante ? "Ver mis donaciones" : "Alimentos disponibles" : i === 1 ? donante ? "Coordinar recogidas" : "Consultar mis reservas" : "Consultar mi organización"}</strong>
