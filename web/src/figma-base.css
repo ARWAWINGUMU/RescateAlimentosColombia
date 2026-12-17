@@ -59,6 +59,25 @@ body:has(.espacio)::before, body:has(.espacio)::after { display: none; }
 .espacio-titulo h2 { margin-bottom: 4px; }
 .espacio-titulo p { margin-top: 0; }
 .espacio-preparacion { margin-top: 28px; }
+.organizacion-inicial { max-width: 1060px; margin-inline: auto; }
+.organizacion-inicial .espacio-titulo h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -.8px; }
+.organizacion-opciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
+.app.espacio .organizacion-opciones button { display: grid; gap: 8px; align-content: start; padding: 20px; text-align: left; border: 1px solid var(--linea); border-radius: 16px; background: white; color: var(--tinta); }
+.app.espacio .organizacion-opciones button[aria-pressed=true] { border-color: var(--accion); background: var(--suave); box-shadow: 0 0 0 1px var(--accion); }
+.organizacion-opciones button > span:last-child { font-size: .85rem; font-weight: 400; color: #505e54; }
+.organizacion-numero { display: grid; place-items: center; width: 32px; height: 32px; background: #f8f7f2; color: var(--accion); border-radius: 9px; font-size: .75rem; }
+.organizacion-inicial .tarjeta { margin-top: 0; }
+.organizacion-inicial form { max-width: 680px; }
+.ayuda-campo { font-size: .8rem; font-weight: 400; color: #505e54; margin: 8px 0 20px; }
+.organizacion-admin { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--linea); font-size: .85rem; }
+.organizacion-admin summary { cursor: pointer; color: #505e54; }
+.organizacion-formulario fieldset { padding: 16px 20px; border: 1px solid var(--linea); border-radius: 12px; margin-block: 24px; background: #fafbf8; }
+.organizacion-formulario legend { padding: 0 8px; font-weight: 600; font-size: .9rem; }
+.organizacion-inicial .organizacion-formulario { max-width: 780px; }
+.organizacion-formulario fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.organizacion-formulario fieldset:first-of-type label:first-of-type { grid-column: 1 / -1; }
+@media (max-width: 760px) { .organizacion-formulario fieldset { grid-template-columns: 1fr; padding: 12px; } }
+@media (max-width: 940px) { .organizacion-opciones { grid-template-columns: 1fr; } }
 .espacio .rejilla { align-items: start; }
 @media (max-width: 1100px) {
   .espacio-ruta { display: none; }

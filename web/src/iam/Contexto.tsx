@@ -22,16 +22,18 @@ export function SeleccionarContexto({ token, alElegir, alAdministrar }: {
     } finally { if (!intento.signal.aborted) bloquear(false); }
   }
   return <section className="tarjeta">
-    <h2>¿Con qué organización vas a trabajar?</h2>
-    <p>Ingresa el identificador que te compartió tu organización. El sistema comprobará tu acceso.</p>
+    <h2>Entra al espacio de tu organización</h2>
+    <p>Si ya eres representante, pega el código que te compartió la persona que administra tu organización.</p>
     {error && <p role="alert" className="error">{error}</p>}
     <form onSubmit={elegir}>
-      <label>Identificador de organización<input name="organizacion" required pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" placeholder="UUID de la organización" /></label>
+      <label>Código de tu organización<input name="organizacion" required aria-describedby="ayuda-codigo-organizacion" pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" placeholder="Pega aquí el código de tu organización" /></label>
+      <p id="ayuda-codigo-organizacion" className="ayuda-campo">Es el identificador (UUID) que se genera al registrar la organización. No es el NIT ni tu identificador de usuario. El sistema comprobará que tengas permiso para representarla.</p>
       <button disabled={ocupado}>{ocupado ? "Consultando…" : "Continuar"}</button>
     </form>
-    <hr />
-    <p className="muted">¿Realizas la revisión administrativa de organizaciones?</p>
+    <details className="organizacion-admin"><summary>Acceso para administradores de la plataforma</summary>
+    <p className="muted">Solo para las personas encargadas de verificar organizaciones.</p>
     <button className="secundario" onClick={alAdministrar}>Abrir revisión administrativa</button>
     <p className="muted">Esta opción abre la vista; los permisos se verifican en cada operación.</p>
+    </details>
   </section>;
 }

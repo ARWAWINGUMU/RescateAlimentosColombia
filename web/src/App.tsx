@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Acceso } from "./iam/Acceso";
 import { Identificador } from "./iam/Identificador";
 import { EspacioTrabajo, InicioTrabajo, type Vista } from "./iam/EspacioTrabajo";
-import { SeleccionarContexto } from "./iam/Contexto";
+import { OrganizacionInicial } from "./iam/OrganizacionInicial";
 import { cerrar, type Organizacion, type Sesion } from "./iam/api";
 import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
 import { avisoRecepcion } from "./reservas/aviso";
@@ -80,12 +80,12 @@ export function App() {
         {contexto && <button className="secundario" onClick={cambiar}>Cambiar organización</button>}
         <button className="secundario" onClick={salir} disabled={saliendo}>Cerrar sesión</button>
     </>}>
-      {vista === "inicio" && <InicioTrabajo organizacion={org} perfil={contexto?.perfil} navegar={navegar} />}
+      {vista === "inicio" && contexto && <InicioTrabajo organizacion={org} perfil={contexto.perfil} navegar={navegar} />}
       {vista === "ayuda" && <section className="tarjeta"><h1>Ayuda y recursos</h1><p>Selecciona tu organización usando su UUID. En «Mi organización» puedes consultar y copiar el identificador; el registro no verifica una organización automáticamente.</p><p>Usa el catálogo o tus donaciones para gestionar alimentos, las reservas para la recogida y recepción, y cumplimiento para consultar la trazabilidad. Los permisos de cada operación los comprueba el servidor.</p><button className="secundario" onClick={() => navegar("organizacion")}>Ir a mi organización</button></section>}
-      {!contexto ? <div hidden={vista !== "inicio" && vista !== "organizacion"} className="espacio-preparacion"><div className="espacio-titulo"><h2>Conecta tu organización</h2><p className="muted">Conservamos el acceso por identificador. Elige cómo continuar.</p></div><div className="rejilla"><SeleccionarContexto key={sesion.accessToken} token={sesion.accessToken}
+      {!contexto ? <div hidden={vista !== "inicio" && vista !== "organizacion"} className="espacio-preparacion"><OrganizacionInicial key={sesion.accessToken} token={sesion.accessToken}
         alElegir={organizacion => { mostrarOrg(organizacion); seleccionar(representar(sesion.accessToken, sesion.expiraEn, organizacion)); navegar("inicio"); }}
         alAdministrar={() => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }} />
-        <Organizaciones token={sesion.accessToken} /></div></div> :
+        </div> :
       <ProveedorSesion sesion={contexto} key={contexto.organizacion + ":" + contexto.perfil}>
         <div hidden={vista !== "organizacion"}>
         <div className="contexto"><strong>{org?.nombre ?? "Revisión administrativa"}</strong>

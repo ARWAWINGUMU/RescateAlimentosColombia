@@ -52,7 +52,7 @@ function red() {
 
 it("al reservar un lote, el catálogo vuelve a consultarse y muestra el disponible actualizado", async () => {
   const fetch = red(); render(<App />); const usuario = await ingresar();
-  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
+  await usuario.type(screen.getByLabelText("Código de tu organización"), org.id);
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
   await usuario.click(await screen.findByRole("button", { name: "Catálogo de alimentos" }));
   await screen.findByText("Disponible 10 kg", { exact: false });

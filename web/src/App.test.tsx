@@ -37,7 +37,7 @@ function red() {
 
 it("comparte con RES la organización consultada y desmonta al cambiarla", async () => {
   const fetch = red(); render(<App />); const usuario = await ingresar();
-  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
+  await usuario.type(screen.getByLabelText("Código de tu organización"), org.id);
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
   expect((await screen.findByTestId("reservas")).textContent).toContain(org.id);
   expect(fetch).toHaveBeenCalledWith("/api/iam/organizaciones/" + org.id, expect.objectContaining({ headers: { Authorization: "Bearer fixture-token-no-real" } }));

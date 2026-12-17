@@ -48,7 +48,7 @@ async function abrir(estado: number, reservas: object[] = []) {
   const peticiones = red(estado, reservas);
   render(<App />);
   const usuario = await ingresar();
-  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
+  await usuario.type(screen.getByLabelText("Código de tu organización"), org.id);
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
   if (estado !== 401) await usuario.click(await screen.findByRole("button", { name: "Mis reservas" }));
   return { usuario, peticiones };
@@ -99,7 +99,7 @@ it("abre el expediente elegido, permite repetir la consulta y lo limpia al cambi
   }
   await usuario.click(screen.getByRole("button", { name: "Cambiar organización" }));
   expect(screen.queryByText(/Cadena de auditoría íntegra/)).toBeNull();
-  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
+  await usuario.type(screen.getByLabelText("Código de tu organización"), org.id);
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
   await usuario.click(await screen.findByRole("button", { name: "Cumplimiento y trazabilidad" }));
   await screen.findByRole("heading", { name: "Expediente de auditoría" });

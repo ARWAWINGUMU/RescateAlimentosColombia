@@ -44,7 +44,7 @@ function red() {
 
 it("al prevalidar un lote desde el formulario de publicar, se consulta CUM y se muestra el resultado sin publicar", async () => {
   const fetch = red(); render(<App />); const usuario = await ingresar();
-  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
+  await usuario.type(screen.getByLabelText("Código de tu organización"), org.id);
   await usuario.click(screen.getByRole("button", { name: "Continuar" }));
   await usuario.click(await screen.findByRole("button", { name: "Mis donaciones" }));
   const alimento = await screen.findByLabelText("Alimento");
