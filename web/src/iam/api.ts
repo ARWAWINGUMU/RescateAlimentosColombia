@@ -5,6 +5,8 @@ export type Sesion = Esquemas["SesionPublica"];
 export type Organizacion = Esquemas["OrganizacionRespuesta"];
 export type IdentidadSesion = Esquemas["IdentidadSesionPublica"];
 export type OrganizacionPropia = Esquemas["OrganizacionPropiaRespuesta"];
+export type SolicitudResumen = Esquemas["SolicitudPropiaResumen"];
+export type SolicitudDetalle = Esquemas["SolicitudPropiaDetalle"];
 
 export class ErrorApi extends Error {
     constructor(public estado: number, mensaje: string, public requestId?: string, public codigo?: string) {
@@ -29,7 +31,8 @@ const mensajesCodigo: Record<string, string> = {
   evidencia_incompleta: "Faltan evidencias aceptadas o su vínculo con el representante. Revisa los documentos seleccionados y la asignación de representación antes de aprobar.",
   referencia_evidencia_invalida: "Revisa los documentos seleccionados y el identificador del representante: alguna referencia no es válida.",
   version_organizacion_desactualizada: "Otra operación actualizó la organización. Consulta otra vez el expediente antes de registrar tu decisión.",
-  organizacion_no_encontrada: "No hay una organización disponible para tu cuenta con ese código. Revisa que sea el UUID de la organización. Si acabas de solicitarla y aún no eres representante, comparte el código con quien realiza la revisión.",
+  organizacion_no_encontrada: "No hay una organización disponible para tu cuenta con ese código. Si enviaste una solicitud, puedes seguir su estado en Mis solicitudes sin necesitar representación.",
+  solicitud_no_encontrada: "Esa solicitud no está disponible para tu cuenta. Actualiza Mis solicitudes para consultar las que creaste.",
   membresia_existente: "Ese usuario ya tiene una representación registrada en esta organización.",
   usuario_no_encontrado: "No se encontró al usuario indicado. Usa el identificador que recibió al crear su cuenta, no el código de organización.",
   estado_organizacion_incompatible: "Esta operación no corresponde al estado actual de la organización. Consulta de nuevo y revisa el siguiente paso indicado.",
@@ -105,3 +108,12 @@ export async function listarMisOrganizaciones(token: string, signal?: AbortSigna
   if (!lista || !Array.isArray(lista.organizaciones)) throw new ErrorApi(0, "No se pudo verificar la lista de tus organizaciones.");
   return lista;
 }
+
+export async function listarMisSolicitudes(token: string, signal?: AbortSignal) {
+  const lista = await pedir<Esquemas["SolicitudesPropiasRespuesta"]>("/iam/solicitudes/propias", { token, signal });
+  if (!lista || !Array.isArray(lista.solicitudes)) throw new ErrorApi(0, "No se pudo verificar la lista de tus solicitudes.");
+  return lista;
+}
+
+export const consultarMiSolicitud = (id: string, token: string, signal?: AbortSignal) =>
+  pedir<SolicitudDetalle>("/iam/solicitudes/propias/" + encodeURIComponent(id), { token, signal });

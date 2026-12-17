@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { consultarOrganizacion, pedir, type Esquemas, type Organizacion } from "./api";
 import { Identificador } from "./Identificador";
+import { MisSolicitudes } from "./MisSolicitudes";
 
-export function Organizaciones({ token, administrativa = false, modo, organizacionInicial }: { token: string; administrativa?: boolean; modo?: "solicitar" | "consultar"; organizacionInicial?: Organizacion }) {
+export function Organizaciones({ token, administrativa = false, modo, organizacionInicial, alSolicitar }: { token: string; administrativa?: boolean; modo?: "solicitar" | "consultar"; organizacionInicial?: Organizacion; alSolicitar?: () => void }) {
   const [org, mostrar] = useState<Organizacion | undefined>(organizacionInicial);
   const [error, fallar] = useState("");
   const [mensaje, informar] = useState("");
   const [ocupado, bloquear] = useState(false);
-  const [opcion, elegirOpcion] = useState<"solicitar" | "consultar">("consultar");
+  const [opcion, elegirOpcion] = useState<"solicitar" | "consultar" | "organizacion">(organizacionInicial ? "organizacion" : "consultar");
   const [tipoIdentificacion, elegirTipo] = useState("");
   const [pasoRevision, elegirPaso] = useState<"documentos" | "representante" | "decision">("documentos");
   const vista = modo ?? opcion;
@@ -45,7 +46,7 @@ export function Organizaciones({ token, administrativa = false, modo, organizaci
       municipio: texto("municipio"), contacto: texto("contacto"),
     };
     void ejecutar(signal => pedir<Organizacion>("/iam/organizaciones", { method: "POST", token, datos, signal }),
-      "Recibimos tu solicitud. Copia el código de organización y compártelo con quien realiza la revisión. Crear la solicitud no te asigna representación: hasta que la habiliten, la consulta posterior puede no estar disponible para tu cuenta.");
+      "Recibimos tu solicitud. Puedes seguir su estado en Mis solicitudes, sin escribir códigos. La representación y la verificación se gestionan por separado.").then(correcto => { if (correcto) { if (alSolicitar) alSolicitar(); else if (!modo) elegirOpcion("consultar"); } });
   }
 
   function evidencia(e: FormEvent<HTMLFormElement>) {
@@ -92,22 +93,21 @@ export function Organizaciones({ token, administrativa = false, modo, organizaci
   }
 
   return <section className="tarjeta">
-    <h2>{administrativa ? "Revisión de organizaciones" : vista === "solicitar" ? "Registra tu organización" : "Revisa el estado de tu solicitud"}</h2>
+    <h2>{administrativa ? "Revisión de organizaciones" : vista === "solicitar" ? "Registra tu organización" : vista === "organizacion" ? "Mi organización" : "Seguimiento de solicitudes"}</h2>
     {administrativa && <details className="guia-administrativa" open={!org}><summary>¿Cómo se verifica una organización?</summary>
       <p>Este espacio es para verificar <strong>organizaciones</strong> y asignar sus representantes. No crea ni aprueba cuentas administrativas. Necesitas una cuenta administrativa habilitada para registrar revisiones y decisiones.</p>
       <ol><li><strong>Abre una solicitud</strong><span>Pega el código que te compartió quien registró la organización.</span></li><li><strong>Revisa los documentos</strong><span>Registra su referencia, resultado y a quién corresponden.</span></li><li><strong>Asigna al representante</strong><span>Vincula su usuario con las evidencias de identidad y representación aceptadas.</span></li><li><strong>Aprueba o rechaza</strong><span>Selecciona las evidencias y explica el motivo. La organización solo se verifica si cumple las reglas.</span></li></ol>
     </details>}
-    {!administrativa && !modo && <div className="acciones"><button type="button" className="secundario" aria-pressed={vista === "consultar"} onClick={() => elegirOpcion("consultar")}>Consultar una solicitud</button><button type="button" className="secundario" aria-pressed={vista === "solicitar"} onClick={() => elegirOpcion("solicitar")}>Registrar una organización</button></div>}
+    {!administrativa && !modo && <div className="acciones">{organizacionInicial && <button type="button" className="secundario" aria-pressed={vista === "organizacion"} onClick={() => elegirOpcion("organizacion")}>Mi organización</button>}<button type="button" className="secundario" aria-pressed={vista === "consultar"} onClick={() => elegirOpcion("consultar")}>Mis solicitudes</button><button type="button" className="secundario" aria-pressed={vista === "solicitar"} onClick={() => elegirOpcion("solicitar")}>Registrar una organización</button></div>}
     {error && <p role="alert" className="error">{error}</p>}
     {mensaje && <p role="status" className="aviso">{mensaje}</p>}
-    <form onSubmit={consultar} hidden={!administrativa && vista !== "consultar"}>
-      {!administrativa && <p>Usa el código que recibiste al enviar la solicitud. Para consultar después debes tener representación activa en esa organización o una cuenta administrativa; enviar la solicitud no asigna ese permiso.</p>}
-      <label>{administrativa ? "Consultar expediente por identificador" : "Código de la solicitud"}<input name="id" defaultValue={organizacionInicial?.id} required aria-describedby={!administrativa ? "ayuda-codigo-solicitud" : undefined} placeholder="Pega el identificador de la organización" pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
-      {!administrativa && <p id="ayuda-codigo-solicitud" className="ayuda-campo">El código de la solicitud es el mismo UUID de la organización. No ingreses aquí tu NIT.</p>}
-      <button disabled={ocupado}>{ocupado ? "Consultando…" : administrativa ? "Consultar expediente" : "Ver estado de mi solicitud"}</button>
-    </form>
+    {administrativa && <form onSubmit={consultar}>
+      <label>Consultar expediente por identificador<input name="id" required placeholder="Pega el identificador de la organización" pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
+      <button disabled={ocupado}>{ocupado ? "Consultando…" : "Consultar expediente"}</button>
+    </form>}
+    {!administrativa && vista === "consultar" && <MisSolicitudes token={token} alRegistrar={() => elegirOpcion("solicitar")} />}
     {!administrativa && <form onSubmit={solicitar} hidden={vista !== "solicitar"} className="organizacion-formulario">
-        <p>Cuéntanos a quién representas. Después de enviar la solicitud, recibirás un código para compartir con quien realizará la revisión.</p>
+        <p>Cuéntanos a quién representas. Al enviarla, podrás seguir el estado en Mis solicitudes.</p>
         <p className="ayuda-campo">Si la organización ya existe, no la registres de nuevo: usa «Entrar a mi organización». El tipo de participación describe a la organización, no te asigna un rol personal.</p>
         <fieldset><legend>1. Datos de la organización</legend>
         <label>Nombre de la organización<input name="nombre" required maxLength={255} placeholder="Nombre del establecimiento o entidad" autoComplete="organization" /></label>
@@ -122,7 +122,7 @@ export function Organizaciones({ token, administrativa = false, modo, organizaci
         <p className="ayuda-campo">Enviar esta solicitud no verifica la organización ni concede permisos. La revisión y la asignación de representantes se realizan por separado.</p>
         <button disabled={ocupado}>{ocupado ? "Enviando…" : "Enviar solicitud de registro"}</button>
       </form>}
-    {org && <div className="solo-lectura">
+    {org && (administrativa || vista !== "consultar") && <div className="solo-lectura">
       <h3>{org.nombre} · {org.estado}</h3>
       <dl className="organizacion-datos"><div><dt>Participación</dt><dd>{org.perfil === "DONANTE" ? "Donante" : "Organización receptora"}</dd></div><div><dt>Municipio</dt><dd>{org.municipio}</dd></div><div><dt>Identificación</dt><dd>{org.identificacionTipo} {org.identificacionValor}</dd></div><div><dt>Contacto</dt><dd>{org.contacto}</dd></div></dl>
       <Identificador etiqueta="Identificador de organización" valor={org.id} />
