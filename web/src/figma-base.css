@@ -220,3 +220,34 @@ body:has(.portada) .acceso { grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 
   .acceso-territorio { margin-top: 20px; }
   .acceso > .tarjeta { padding: 8px 0; }
 }
+
+/* Bandeja compacta: filtrar y paginar en el servidor, no cargar todo el catálogo. */
+.revision-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.app .revision-filtros button[aria-pressed="true"] { background: #173f32; color: white; border-color: #173f32; }
+.revision-busqueda { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.revision-busqueda label:first-child { flex: 1; min-width: min(220px, 100%); }
+.revision-busqueda label { margin: 0; }
+.revision-tabla-contenedor { overflow-x: auto; border: 1px solid #dfe5dd; border-radius: 12px; }
+.revision-tabla { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+.revision-tabla th { background: #f3f6f0; color: #466154; font-weight: 600; }
+.revision-tabla th, .revision-tabla td { padding: 13px 16px; border-bottom: 1px solid #e7ebe3; }
+.revision-tabla tr:last-child td { border-bottom: 0; }
+.revision-tabla tbody tr:hover, .revision-tabla tr[data-seleccionada="true"] { background: #f0f6ee; }
+.revision-tabla td:first-child { min-width: 180px; }
+.revision-tabla time { white-space: nowrap; }
+.revision-tabla button { padding: 7px 14px; }
+.revision-paginacion { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin: 16px 0; }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.perfil-desplegable { position: relative; }
+.app .perfil-disparador { display: flex; align-items: center; gap: 10px; background: transparent; color: #173f32; border: 1px solid transparent; text-align: left; padding: 6px 10px; border-radius: 12px; }
+.app .perfil-disparador:hover, .app .perfil-disparador[aria-expanded="true"] { background: #edf3e9; border-color: #dbe5d5; }
+.perfil-disparador strong { display: block; overflow-wrap: anywhere; max-width: 25ch; }
+.espacio .perfil-opciones { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; display: flex; flex-direction: column; align-items: stretch; width: 245px; max-width: calc(100vw - 32px); padding: 14px; border: 1px solid #dfe5dd; border-radius: 14px; background: white; box-shadow: 0 12px 32px #173f3226; }
+.espacio .perfil-opciones[hidden] { display: none; }
+.espacio .perfil-opciones button { text-align: left; width: 100%; }
+@media (max-width: 600px) { .revision-busqueda { align-items: stretch; } .revision-busqueda label, .revision-busqueda button { width: 100%; } .revision-tabla th, .revision-tabla td { padding: 10px; } .espacio .perfil-desplegable { width: auto; margin-left: auto; } }
+.app.espacio .perfil-disparador { background: transparent; color: #173f32; }
+.app.espacio .perfil-disparador:hover, .app.espacio .perfil-disparador[aria-expanded="true"] { background: #edf3e9; }
+.app.espacio .perfil-disparador .espacio-avatar { color: #173f32; }
+.app.espacio .perfil-disparador small { color: #505e54; }
+.revision-filtros button { font-size: .85rem; padding: 8px 12px; }
