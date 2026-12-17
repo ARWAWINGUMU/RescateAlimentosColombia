@@ -2,11 +2,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { consultarOrganizacion, pedir, type Esquemas, type Organizacion } from "./api";
 import { Identificador } from "./Identificador";
 
-export function Organizaciones({ token, administrativa = false }: { token: string; administrativa?: boolean }) {
+export function Organizaciones({ token, administrativa = false, modo }: { token: string; administrativa?: boolean; modo?: "solicitar" | "consultar" }) {
   const [org, mostrar] = useState<Organizacion>();
   const [error, fallar] = useState("");
   const [mensaje, informar] = useState("");
   const [ocupado, bloquear] = useState(false);
+  const [opcion, elegirOpcion] = useState<"solicitar" | "consultar">("consultar");
+  const [tipoIdentificacion, elegirTipo] = useState("");
+  const vista = modo ?? opcion;
   const controlador = useRef<AbortController>();
   useEffect(() => () => controlador.current?.abort(), []);
 
@@ -35,11 +38,11 @@ export function Organizaciones({ token, administrativa = false }: { token: strin
     const texto = (campo: string) => String(form.get(campo) ?? "").trim();
     const datos: Esquemas["Solicitud"] = {
       nombre: texto("nombre"), perfil: texto("perfil") as Esquemas["Solicitud"]["perfil"],
-      identificacionTipo: texto("tipo"), identificacionValor: texto("identificacion"),
+      identificacionTipo: texto("tipo") === "OTRO" ? texto("tipoOtro") : texto("tipo"), identificacionValor: texto("identificacion"),
       municipio: texto("municipio"), contacto: texto("contacto"),
     };
     void ejecutar(signal => pedir<Organizacion>("/iam/organizaciones", { method: "POST", token, datos, signal }),
-      "Solicitud registrada. Guarda el identificador para consultar el expediente. La solicitud no crea membresía ni habilita operaciones.");
+      "Recibimos tu solicitud. Copia y conserva el código de organización que aparece abajo para revisar su estado. El equipo debe verificarla y asignar sus representantes antes de que puedas operar.");
   }
 
   function evidencia(e: FormEvent<HTMLFormElement>) {
@@ -86,24 +89,31 @@ export function Organizaciones({ token, administrativa = false }: { token: strin
   }
 
   return <section className="tarjeta">
-    <h2>{administrativa ? "Revisión de organizaciones" : "Solicitudes de organización"}</h2>
+    <h2>{administrativa ? "Revisión de organizaciones" : vista === "solicitar" ? "Registra tu organización" : "Revisa el estado de tu solicitud"}</h2>
+    {!administrativa && !modo && <div className="acciones"><button type="button" className="secundario" aria-pressed={vista === "consultar"} onClick={() => elegirOpcion("consultar")}>Consultar una solicitud</button><button type="button" className="secundario" aria-pressed={vista === "solicitar"} onClick={() => elegirOpcion("solicitar")}>Registrar una organización</button></div>}
     {error && <p role="alert" className="error">{error}</p>}
     {mensaje && <p role="status" className="aviso">{mensaje}</p>}
-    <form onSubmit={consultar}>
-      <label>Consultar expediente por identificador<input name="id" required pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
-      <button disabled={ocupado}>Consultar expediente</button>
+    <form onSubmit={consultar} hidden={!administrativa && vista !== "consultar"}>
+      {!administrativa && <p>Usa el código que recibiste al enviar la solicitud. Aquí podrás ver si está pendiente, verificada o suspendida.</p>}
+      <label>{administrativa ? "Consultar expediente por identificador" : "Código de la solicitud"}<input name="id" required aria-describedby={!administrativa ? "ayuda-codigo-solicitud" : undefined} placeholder="Pega el identificador de la organización" pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
+      {!administrativa && <p id="ayuda-codigo-solicitud" className="ayuda-campo">El código de la solicitud es el mismo UUID de la organización. No ingreses aquí tu NIT.</p>}
+      <button disabled={ocupado}>{ocupado ? "Consultando…" : administrativa ? "Consultar expediente" : "Ver estado de mi solicitud"}</button>
     </form>
-    {!administrativa && <details><summary>Solicitar una organización nueva</summary>
-      <form onSubmit={solicitar}>
-        <label>Nombre de la organización<input name="nombre" required maxLength={255} /></label>
-        <label>Perfil<select name="perfil"><option value="DONANTE">Donante</option><option value="RECEPTORA">Receptora</option></select></label>
-        <label>Tipo de identificación<input name="tipo" required maxLength={255} placeholder="NIT" /></label>
-        <label>Número de identificación<input name="identificacion" required maxLength={255} /></label>
+    {!administrativa && <form onSubmit={solicitar} hidden={vista !== "solicitar"} className="organizacion-formulario">
+        <p>Cuéntanos a quién representas. Después de enviar la solicitud, recibirás un código para consultar la revisión.</p>
+        <fieldset><legend>1. Datos de la organización</legend>
+        <label>Nombre de la organización<input name="nombre" required maxLength={255} placeholder="Nombre del establecimiento o entidad" autoComplete="organization" /></label>
+        <label>¿Cómo participará?<select name="perfil"><option value="DONANTE">Donante — quiero compartir excedentes</option><option value="RECEPTORA">Receptora — quiero recibir alimentos</option></select></label>
+        <label>Tipo de identificación<select name="tipo" required value={tipoIdentificacion} onChange={evento => elegirTipo(evento.target.value)}><option value="" disabled>Selecciona el tipo de identificación</option><option value="NIT">NIT — Identificación tributaria</option><option value="CC">CC — Cédula de ciudadanía</option><option value="CE">CE — Cédula de extranjería</option><option value="OTRO">Otro tipo de identificación</option></select></label>
+        {tipoIdentificacion === "OTRO" && <label>Indica el tipo de identificación<input name="tipoOtro" required maxLength={255} /></label>}
+        <label>Número de identificación<input name="identificacion" required maxLength={255} placeholder="Número del documento seleccionado" /></label>
+        </fieldset><fieldset><legend>2. Ubicación y contacto</legend>
         <label>Municipio<select name="municipio"><option>Funza</option><option>Mosquera</option><option>Madrid</option></select></label>
-        <label>Contacto<input name="contacto" required maxLength={255} /></label>
-        <button disabled={ocupado}>Registrar solicitud</button>
-      </form>
-    </details>}
+        <label>Contacto<input name="contacto" required maxLength={255} placeholder="Correo o teléfono de contacto" /></label>
+        </fieldset>
+        <p className="ayuda-campo">Enviar esta solicitud no verifica la organización ni concede permisos. La revisión y la asignación de representantes se realizan por separado.</p>
+        <button disabled={ocupado}>{ocupado ? "Enviando…" : "Enviar solicitud de registro"}</button>
+      </form>}
     {org && <div className="solo-lectura">
       <h3>{org.nombre} · {org.estado}</h3><p>{org.perfil} · {org.municipio} · Versión {org.version}</p>
       <Identificador etiqueta="Identificador de organización" valor={org.id} />
