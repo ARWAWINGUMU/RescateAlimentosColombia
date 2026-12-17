@@ -23,7 +23,7 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, nombreUsu
   const etiquetas: Record<Vista, string> = {
     inicio: "Inicio", donaciones: perfil === "DONANTE" ? "Mis donaciones" : "Catálogo de alimentos",
     reservas: perfil === "DONANTE" ? "Recogidas" : "Mis reservas",
-    organizacion: perfil === "ADMINISTRADOR" ? "Revisión de organizaciones" : "Mi organización",
+    organizacion: perfil === "ADMINISTRADOR" ? "Revisión de organizaciones" : perfil ? "Mi organización" : "Mis organizaciones",
     cumplimiento: "Cumplimiento y trazabilidad", ayuda: "Ayuda y recursos",
   };
   const principales: Vista[] = perfil && perfil !== "ADMINISTRADOR" ? ["inicio", "donaciones", "reservas"] : ["inicio"];

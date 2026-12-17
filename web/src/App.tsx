@@ -21,6 +21,7 @@ export function App() {
   const [aviso, informar] = useState("");
   const [saliendo, bloquear] = useState(false);
   const [vista, navegar] = useState<Vista>("inicio");
+  const [seleccionAutomatica, permitirAutomatica] = useState(true);
 
   const [expediente, abrirExpediente] = useState<{ id: string; visita: number }>();
   useEffect(() => {
@@ -79,10 +80,11 @@ export function App() {
   if (!sesion) return <Acceso aviso={aviso} bloqueado={saliendo} alIngresar={(s, cuenta, administrativa) => {
     if (saliendo) return;
     autenticar(s); identificar(cuenta); seleccionar(undefined); mostrarOrg(undefined); informar("");
+    permitirAutomatica(true);
     if (administrativa && cuenta.administradorGlobal) { seleccionar({ token: s.accessToken, expiraEn: s.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }
   }} />;
 
-  const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); navegar("organizacion"); };
+  const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); permitirAutomatica(false); navegar("organizacion"); };
   return <EspacioTrabajo vista={vista} navegar={navegar} organizacion={org} perfil={contexto?.perfil} nombreUsuario={identidad?.nombre} acciones={<>
         <span className="muted">Sesión hasta {new Date(sesion.expiraEn).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</span>
         {contexto && <button className="secundario" onClick={cambiar}>Cambiar organización</button>}
@@ -91,7 +93,7 @@ export function App() {
     </>}>
       {vista === "inicio" && contexto && <InicioTrabajo organizacion={org} perfil={contexto.perfil} navegar={navegar} />}
       {vista === "ayuda" && <section className="tarjeta"><h1>Ayuda y recursos</h1><p>Selecciona tu organización usando su UUID. En «Mi organización» puedes consultar y copiar el identificador; el registro no verifica una organización automáticamente.</p><p>Usa el catálogo o tus donaciones para gestionar alimentos, las reservas para la recogida y recepción, y cumplimiento para consultar la trazabilidad. Los permisos de cada operación los comprueba el servidor.</p><button className="secundario" onClick={() => navegar("organizacion")}>Ir a mi organización</button></section>}
-      {!contexto ? <div hidden={vista !== "inicio" && vista !== "organizacion"} className="espacio-preparacion"><OrganizacionInicial key={sesion.accessToken} token={sesion.accessToken}
+      {!contexto ? <div hidden={vista !== "inicio" && vista !== "organizacion"} className="espacio-preparacion"><OrganizacionInicial key={sesion.accessToken} token={sesion.accessToken} seleccionarUnica={seleccionAutomatica}
         alElegir={organizacion => { mostrarOrg(organizacion); seleccionar(representar(sesion.accessToken, sesion.expiraEn, organizacion)); navegar("inicio"); }}
         alAdministrar={identidad?.administradorGlobal ? () => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); } : undefined} />
         </div> :

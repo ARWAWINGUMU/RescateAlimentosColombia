@@ -17,7 +17,7 @@ async function ingresar() {
   await usuario.type(screen.getByLabelText("Correo electrónico"), "fixture@example.org");
   await usuario.type(screen.getByLabelText("Contraseña"), "sintetica");
   await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
-  await screen.findByRole("button", { name: "Continuar" });
+  await screen.findByRole("heading", { name: "Mis organizaciones" });
   return usuario;
 }
 
@@ -27,6 +27,7 @@ function red() {
       accessToken: "fixture-token-no-real", tokenType: "bearer", expiraEn: new Date(Date.now() + 1_800_000).toISOString(),
     }), { status: 201 });
     if (ruta === "/api/iam/sesiones/actual" && opciones?.method !== "DELETE") return Response.json({ usuarioId: "24b31081-e6d5-4b27-8dd2-81265ab86aa1", nombre: "Fixture", administradorGlobal: false });
+    if (ruta === "/api/iam/organizaciones/propias") return Response.json({ organizaciones: [org, { ...org, id: "6fe2f96a-21fe-4f5b-9117-f3ed879700c5", nombre: "Otra organización fixture" }] });
     if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
     if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
     if (ruta.startsWith("/api/lotes/propios?")) return new Response(JSON.stringify({ lotes: [], total: 0 }));
@@ -45,8 +46,7 @@ function red() {
 
 it("al prevalidar un lote desde el formulario de publicar, se consulta CUM y se muestra el resultado sin publicar", async () => {
   const fetch = red(); render(<App />); const usuario = await ingresar();
-  await usuario.type(screen.getByLabelText("Código de tu organización"), org.id);
-  await usuario.click(screen.getByRole("button", { name: "Continuar" }));
+  await usuario.click(await screen.findByRole("button", { name: "Entrar a " + org.nombre }));
   await usuario.click(await screen.findByRole("button", { name: "Mis donaciones" }));
   const alimento = await screen.findByLabelText("Alimento");
   const lote = within(alimento.closest("fieldset")!);

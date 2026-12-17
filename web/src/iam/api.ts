@@ -4,6 +4,7 @@ export type Esquemas = components["schemas"];
 export type Sesion = Esquemas["SesionPublica"];
 export type Organizacion = Esquemas["OrganizacionRespuesta"];
 export type IdentidadSesion = Esquemas["IdentidadSesionPublica"];
+export type OrganizacionPropia = Esquemas["OrganizacionPropiaRespuesta"];
 
 export class ErrorApi extends Error {
     constructor(public estado: number, mensaje: string, public requestId?: string, public codigo?: string) {
@@ -98,3 +99,9 @@ export const cerrar = (token: string) =>
 
 export const consultarOrganizacion = (id: string, token: string, signal?: AbortSignal) =>
   pedir<Organizacion>("/iam/organizaciones/" + encodeURIComponent(id), { token, signal });
+
+export async function listarMisOrganizaciones(token: string, signal?: AbortSignal) {
+  const lista = await pedir<Esquemas["OrganizacionesPropiasRespuesta"]>("/iam/organizaciones/propias", { token, signal });
+  if (!lista || !Array.isArray(lista.organizaciones)) throw new ErrorApi(0, "No se pudo verificar la lista de tus organizaciones.");
+  return lista;
+}
