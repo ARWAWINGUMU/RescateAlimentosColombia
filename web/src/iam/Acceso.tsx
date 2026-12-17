@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { iniciar, registrar, type Sesion } from "./api";
 import { Identificador } from "./Identificador";
+import { Cosecha } from "./Cosecha";
 
 export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (sesion: Sesion) => void; aviso?: string; bloqueado?: boolean }) {
   const [registro, cambiar] = useState(false);
@@ -40,12 +41,20 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
   }
 
   return <main className="portada">
-    <div className="marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
+    <header className="acceso-cabecera"><div className="marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
+      <span className="acceso-piloto">Una red local, un propósito compartido</span>
+    </header>
     <div className="acceso">
-      <section><span className="etiqueta">Cada alimento cuenta</span>
+      <section className="acceso-presentacion"><span className="etiqueta">Cada alimento cuenta</span>
         <h1>Lo que sobra<br />puede transformar.</h1>
         <p>Conectamos donantes y organizaciones receptoras para aprovechar los alimentos y acompañar cada entrega.</p>
-        <p className="muted">Piloto · Funza, Mosquera y Madrid</p>
+        <ol className="acceso-pasos">
+          <li><span>01</span><div><strong>Publica lo que puedes compartir</strong><small>Alimentos, cantidades y condiciones de recogida.</small></div></li>
+          <li><span>02</span><div><strong>Conecta con organizaciones receptoras</strong><small>Reservas parciales según la disponibilidad.</small></div></li>
+          <li><span>03</span><div><strong>Acompaña cada entrega</strong><small>Recogida, recepción y trazabilidad por lote.</small></div></li>
+        </ol>
+        <div className="acceso-territorio"><span>PILOTO LOCAL</span><p>Funza · Mosquera · Madrid</p></div>
+        <Cosecha />
       </section>
       <section className="tarjeta" aria-label="Acceso">
         <h2>{registro ? "Crea tu cuenta" : "Bienvenido de nuevo"}</h2>
@@ -62,7 +71,7 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
             {registro ? "Ya tengo cuenta" : "Registrarme"}
           </button>
         </form>
-        <p className="muted">El registro no asigna permisos administrativos ni habilita una organización automáticamente.</p>
+        <p className="acceso-seguridad">El registro no asigna permisos administrativos ni habilita una organización automáticamente.</p>
       </section>
     </div>
   </main>;

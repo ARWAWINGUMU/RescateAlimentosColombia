@@ -42,3 +42,42 @@ button.secundario { background: white; }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
 }
+
+/* Acceso: composición propia del prototipo, no una capa sobre las franjas anteriores. */
+body:has(.portada)::before, body:has(.portada)::after { display: none; }
+body:has(.portada) #root { display: block; }
+body:has(.portada) .portada { max-width: 1240px; padding: 32px clamp(20px, 4vw, 56px) 40px; }
+.acceso-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.acceso-piloto { color: #505e54; font-size: .85rem; }
+body:has(.portada) .acceso { grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; margin-top: 48px; }
+.acceso-presentacion { position: relative; isolation: isolate; overflow: hidden; min-height: 600px; padding: 40px 36px 150px; background: var(--accion); color: white; border-radius: 24px; }
+.acceso-presentacion .etiqueta { display: inline-block; padding: 7px 12px; border: 1px solid #789064; border-radius: 30px; color: #dceaac; font-size: .65rem; letter-spacing: 1.5px; }
+.acceso-presentacion h1 { font-family: inherit; font-size: clamp(2.3rem, 4vw, 3.6rem); line-height: 1.08; letter-spacing: -1.7px; margin-block: 24px 18px; }
+.acceso-presentacion > p { color: #dde8df; font-size: .95rem; max-width: 38ch; }
+.acceso-pasos { position: relative; z-index: 1; display: grid; gap: 22px; padding: 0; margin: 32px 0; list-style: none; }
+.acceso-pasos li { display: flex; align-items: flex-start; gap: 14px; }
+.acceso-pasos li > span { display: grid; place-items: center; flex: 0 0 32px; height: 32px; background: #dceaac; color: #153d2d; border-radius: 10px; font-size: .75rem; font-weight: 700; }
+.acceso-pasos strong { display: block; font-size: .9rem; }
+.acceso-pasos small { display: block; margin-top: 3px; color: #dde8df; font-size: .8rem; }
+.acceso-territorio { position: relative; z-index: 1; }
+.acceso-territorio > span { font-size: .6rem; letter-spacing: 2px; color: #dceaac; }
+.acceso-territorio p { margin-top: 6px; font-size: .85rem; }
+.acceso-ilustracion { position: absolute; pointer-events: none; right: 0; bottom: 0; width: 85%; max-height: 220px; z-index: -1; }
+.acceso > .tarjeta { border: 0; background: transparent; box-shadow: none; padding: 20px 0; }
+.acceso > .tarjeta h2 { font-family: inherit; font-size: 2rem; letter-spacing: -1px; }
+.acceso > .tarjeta form { margin-top: 28px; }
+.acceso > .tarjeta label { font-size: .875rem; margin-block: 20px; }
+.acceso > .tarjeta input { min-height: 50px; border-color: #aeb9ae; border-radius: 10px; }
+.acceso > .tarjeta form button { display: block; width: 100%; margin: 12px 0 0; min-height: 48px; }
+.acceso > .tarjeta form button.secundario { border-color: #cdd7cd; background: white; }
+.acceso-seguridad { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--linea); font-size: .8rem; color: #505e54; }
+@media (max-width: 760px) {
+  .acceso-piloto { display: none; }
+  body:has(.portada) .portada { padding-top: 24px; }
+  body:has(.portada) .acceso { grid-template-columns: 1fr; margin-top: 28px; }
+  .acceso-presentacion { min-height: 0; padding: 28px 24px; }
+  .acceso-presentacion h1 { font-size: 2.5rem; }
+  .acceso-pasos, .acceso-ilustracion { display: none; }
+  .acceso-territorio { margin-top: 20px; }
+  .acceso > .tarjeta { padding: 8px 0; }
+}

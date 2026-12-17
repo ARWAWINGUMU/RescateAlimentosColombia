@@ -327,3 +327,10 @@
 - Observación del navegador: el patrón anterior `[0-9a-fA-F-]{36}` no compila con la bandera HTML `v`. Se sustituye en los formularios IAM por la estructura UUID 8-4-4-4-12, manteniendo la validación del servidor y los mismos endpoints.
 - Pendiente de etapas posteriores: distribución detallada de cada contexto y UUID de usuario en perfil autenticado; el contrato de sesión actual no devuelve ese identificador y no se modifica el backend para inventarlo.
 - Cierre de esta iteración: 40 pruebas web aprobadas en 11 archivos y `npm run build` correcto (TypeScript + Vite). La vista previa local se recompiló. La apertura de una pestaña adicional falló en la herramienta de navegador: no se declara una revisión visual completada ni una prueba de punta a punta nueva.
+
+### Seguimiento — La primera adaptación no cambiaba suficientemente el acceso
+
+- Retroalimentación literal: «no veo los cambios, todo está visualmente igual».
+- Corrección: se reemplaza la composición fotográfica del acceso por un panel verde, recorrido de tres pasos y formulario lateral; ilustración SVG `HarvestArt` del ZIP adaptada como `Cosecha`, sin Tailwind ni dependencias nuevas. En móvil el panel se compacta y el formulario queda debajo. Fuentes locales y logo del equipo conservados.
+- La primera iteración era una base visual, no una réplica terminada; el fallo fue presentar un avance demasiado sutil para la pantalla que el usuario estaba observando.
+- Validación posterior: 40 pruebas aprobadas y compilación correcta; navegador recargado y contenido nuevo confirmado en la vista de acceso. HTTP 200 en web y salud de API a través del proxy. Servidores iniciados en segundo plano, sin borrar PostgreSQL ni exponer configuración privada.
