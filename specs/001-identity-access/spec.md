@@ -96,3 +96,18 @@ entradas administrativas a cuentas con `administradorGlobal=false`. Si falla la
 lectura o el formato es inválido, no se presupone permiso. Si una cuenta normal
 elige el acceso administrativo antes de autenticarse, se rechaza esa entrada y
 se revoca la sesión recién creada; no se abre el panel administrativo.
+
+## Incremento UX — Mis organizaciones
+
+RF-IAM-03: `GET /iam/organizaciones/propias` lista exclusivamente las
+organizaciones con membresía activa del usuario autenticado y rol coincidente
+con el perfil de esa organización, incluidas sus condiciones actuales de estado.
+La administración global no amplía esta lista a organizaciones ajenas. Devuelve
+solo id, nombre, perfil y estado, con `Cache-Control: no-store`.
+
+La web muestra tarjetas por nombre, participación y estado; antes de entrar
+reconsulta el detalle autorizado. Solo en la primera selección de una sesión
+puede entrar automáticamente si existe una sola organización. «Cambiar
+organización» siempre permite elegir, aunque quede una sola. Sin organizaciones
+asignadas se ofrece registrar una, sin confundir solicitud con representación.
+Un error de listado no se interpreta como una lista vacía ni concede permisos.

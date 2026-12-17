@@ -352,3 +352,19 @@ Característica: Identidad y acceso de organizaciones
     Dado una sesion que fue revocada
     Cuando consulta GET /iam/sesiones/actual con ese token
     Entonces recibe 401 y no se presuponen permisos en la interfaz
+
+  @RF-IAM-03 @ESC-IAM-50
+  Escenario: Listar solamente las organizaciones que el usuario representa
+    Dado un usuario con dos membresias activas de rol compatible
+    Y existen organizaciones ajenas y membresias inactivas o de rol incompatible
+    Cuando consulta sus organizaciones con una sesion vigente
+    Entonces recibe solo las dos organizaciones propias con nombre, perfil y estado
+    Y ser administrador global no agrega organizaciones sin membresia a esa lista
+
+  @RF-IAM-03 @ESC-IAM-51
+  Escenario: Elegir una organizacion sin escribir su identificador
+    Dado una lista de organizaciones propias consultada al servidor
+    Cuando el usuario elige una tarjeta o hay una sola al iniciar sesion
+    Entonces se revalida el detalle de la organizacion antes de abrir su espacio
+    Y Cambiar organizacion permite volver al selector sin forzar una entrada automatica
+    Y una lista vacia ofrece registrar sin conceder representacion

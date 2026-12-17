@@ -88,6 +88,11 @@ class ServicioOrganizaciones:
             self._visible(actor, org)
         return org
 
+    def listar_propias(self, usuario_id):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            return self.repositorio.listar_propias(uow, actor.id)
+
     def asignar_representante(
         self, usuario_id, id, version, representado_id, motivo, evidencia_ids
     ):

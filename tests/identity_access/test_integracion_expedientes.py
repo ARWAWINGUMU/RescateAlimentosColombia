@@ -26,6 +26,24 @@ from rescate.shared.uow import UnidadDeTrabajoSql
 pytestmark = pytest.mark.integracion
 
 
+def test_rf_iam_03_esc_iam_50_listado_sql_no_amplia_ni_conserva_membresia_inactiva(expediente_sql):
+    servicio, motor, admin, persona, org = expediente_sql
+    assert [o.id for o in servicio.listar_propias(persona)] == [org.id]
+    assert servicio.listar_propias(admin) == []
+    with motor.begin() as conexion:
+        conexion.execute(
+            text("UPDATE iam.membresias SET rol='DONANTE' WHERE organizacion_id=:id"),
+            {"id": org.id},
+        )
+    assert servicio.listar_propias(persona) == []
+    with motor.begin() as conexion:
+        conexion.execute(
+            text("UPDATE iam.membresias SET rol=:rol, activa=false WHERE organizacion_id=:id"),
+            {"id": org.id, "rol": org.perfil.value},
+        )
+    assert servicio.listar_propias(persona) == []
+
+
 @pytest.fixture
 def expediente_sql(url_bd, request):
     motor = create_engine(url_bd)

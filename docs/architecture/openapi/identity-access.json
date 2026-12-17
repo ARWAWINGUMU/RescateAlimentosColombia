@@ -1189,6 +1189,92 @@
           }
         }
       }
+    },
+    "/iam/organizaciones/propias": {
+      "get": {
+        "tags": [
+          "IAM"
+        ],
+        "summary": "Listar Propias",
+        "operationId": "listarMisOrganizaciones",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizacionesPropiasRespuesta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2206,6 +2292,58 @@
           "administradorGlobal"
         ],
         "title": "IdentidadSesionPublica"
+      },
+      "OrganizacionPropiaRespuesta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/PerfilOrganizacion"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "Pendiente",
+              "Verificada",
+              "Rechazada",
+              "Suspendida"
+            ],
+            "title": "Estado"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "perfil",
+          "estado"
+        ],
+        "title": "OrganizacionPropiaRespuesta"
+      },
+      "OrganizacionesPropiasRespuesta": {
+        "properties": {
+          "organizaciones": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizacionPropiaRespuesta"
+            },
+            "type": "array",
+            "title": "Organizaciones"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organizaciones"
+        ],
+        "title": "OrganizacionesPropiasRespuesta"
       }
     },
     "securitySchemes": {

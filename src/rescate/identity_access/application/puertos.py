@@ -1,7 +1,11 @@
 from typing import Protocol
 
 from rescate.identity_access.domain.identidad import Sesion, Usuario
-from rescate.identity_access.domain.organizaciones import DecisionVerificacion, Organizacion
+from rescate.identity_access.domain.organizaciones import (
+    DecisionVerificacion,
+    Organizacion,
+    ResumenOrganizacion,
+)
 from rescate.shared.contratos.unidad_de_trabajo import UnidadDeTrabajo
 
 
@@ -21,6 +25,9 @@ class Seguridad(Protocol):
 
 
 class RepositorioOrganizaciones(Protocol):
+    def listar_propias(
+        self, uow: UnidadDeTrabajo, usuario_id: str
+    ) -> list[ResumenOrganizacion]: ...
     def registrar_alta(self, uow: UnidadDeTrabajo, datos: dict) -> None: ...
     def crear(self, uow: UnidadDeTrabajo, org: Organizacion) -> None: ...
     def obtener(self, uow: UnidadDeTrabajo, id: str) -> Organizacion | None: ...

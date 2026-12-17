@@ -8,6 +8,7 @@ from rescate.identity_access.domain.organizaciones import (
     Membresia,
     Organizacion,
     PerfilOrganizacion,
+    ResumenOrganizacion,
 )
 from rescate.shared.errores import Conflicto
 
@@ -28,6 +29,24 @@ def _parametros(org):
 
 
 class RepositorioOrganizacionesSql:
+    def listar_propias(self, uow, usuario_id):
+        filas = uow.conexion.execute(
+            text(
+                "SELECT o.id, o.nombre, o.perfil, o.estado FROM iam.organizaciones o "
+                "WHERE EXISTS (SELECT 1 FROM iam.membresias m "
+                "WHERE m.organizacion_id = o.id AND m.usuario_id = :usuario "
+                "AND m.activa = true AND m.rol = o.perfil) "
+                "ORDER BY lower(o.nombre), o.id"
+            ),
+            {"usuario": usuario_id},
+        ).mappings()
+        return [
+            ResumenOrganizacion(
+                str(f["id"]), f["nombre"], PerfilOrganizacion(f["perfil"]), f["estado"]
+            )
+            for f in filas
+        ]
+
     def registrar_alta(self, uow, datos):
         uow.conexion.execute(
             text(

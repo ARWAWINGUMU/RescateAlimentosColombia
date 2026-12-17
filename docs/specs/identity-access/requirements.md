@@ -97,3 +97,11 @@ ESC-IAM-48/49 concretan la lectura y el rechazo de sesión revocada. La SPA debe
 usar ese permiso para mostrar entradas administrativas, no un correo ni una
 elección de vista. No se modifican bootstrap, membresías o decisiones; la API
 conserva la autorización vigente de cada operación.
+
+## Mis organizaciones (RF-IAM-03)
+
+ESC-IAM-50/51 añaden la lectura autenticada de organizaciones con membresía
+activa y rol compatible, en `GET /iam/organizaciones/propias`. Devuelve solo id,
+nombre, perfil y estado. Administración global no amplía la lista propia. La
+selección reconsulta el detalle; sin permisos vigentes no abre el contexto.
+La lista no crea representación ni equivale a una bandeja administrativa.

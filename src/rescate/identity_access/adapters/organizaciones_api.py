@@ -2,7 +2,7 @@ from datetime import date
 from typing import Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
@@ -100,6 +100,17 @@ class DecisionRespuesta(Estricto):
     decisionId: UUID
 
 
+class OrganizacionPropiaRespuesta(Estricto):
+    id: UUID
+    nombre: str
+    perfil: PerfilOrganizacion
+    estado: Literal["Pendiente", "Verificada", "Rechazada", "Suspendida"]
+
+
+class OrganizacionesPropiasRespuesta(Estricto):
+    organizaciones: list[OrganizacionPropiaRespuesta]
+
+
 def _respuesta(org):
     return OrganizacionRespuesta(
         id=org.id,
@@ -156,6 +167,23 @@ def crear_router(servicio, identidad):
                     datos.contacto,
                 ),
             )
+        )
+
+    @router.get(
+        "/organizaciones/propias",
+        response_model=OrganizacionesPropiasRespuesta,
+        operation_id="listarMisOrganizaciones",
+    )
+    def listar_propias(respuesta: Response, actor=Depends(usuario)):
+        propias = servicio.listar_propias(actor.id)
+        respuesta.headers["Cache-Control"] = "no-store"
+        return OrganizacionesPropiasRespuesta(
+            organizaciones=[
+                OrganizacionPropiaRespuesta(
+                    id=o.id, nombre=o.nombre, perfil=o.perfil, estado=o.estado
+                )
+                for o in propias
+            ]
         )
 
     @router.get(

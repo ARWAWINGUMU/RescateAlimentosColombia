@@ -1,3 +1,4 @@
+from rescate.identity_access.domain.organizaciones import ResumenOrganizacion
 from rescate.shared.errores import Conflicto
 
 
@@ -7,6 +8,17 @@ class RepositorioOrganizacionesMemoria:
         self.decisiones = {}
         self.movimientos = []
         self.altas = []
+
+    def listar_propias(self, uow, usuario_id):
+        propias = [
+            ResumenOrganizacion(o.id, o.nombre, o.perfil, o.estado)
+            for o in self.organizaciones.values()
+            if any(
+                m.usuario_id == usuario_id and m.activa and m.rol == o.perfil.value
+                for m in o.membresias
+            )
+        ]
+        return sorted(propias, key=lambda o: (o.nombre.lower(), o.id))
 
     def registrar_alta(self, uow, datos):
         self.altas.append(datos)
