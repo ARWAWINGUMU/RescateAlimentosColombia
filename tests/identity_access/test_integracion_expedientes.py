@@ -19,11 +19,31 @@ from rescate.identity_access.domain.organizaciones import (
     PerfilOrganizacion,
 )
 from rescate.shared.contratos.autorizacion import Accion, Actor, Motivo, Perfil, Resultado
-from rescate.shared.errores import Conflicto, NoAutorizado
+from rescate.shared.errores import Conflicto, NoAutorizado, NoEncontrado
 from rescate.shared.migraciones import aplicar
 from rescate.shared.uow import UnidadDeTrabajoSql
 
 pytestmark = pytest.mark.integracion
+
+
+def test_rf_iam_04_esc_iam_52_seguimiento_sql_del_autor_sin_membresia(expediente_sql):
+    servicio, motor, admin, persona, org = expediente_sql
+    with motor.begin() as conexion:
+        conexion.execute(
+            text("DELETE FROM iam.membresias WHERE organizacion_id=:id"), {"id": org.id}
+        )
+    assert [s.id for s in servicio.listar_solicitudes_propias(persona)] == [org.id]
+    assert servicio.listar_solicitudes_propias(admin) == []
+    assert servicio.listar_propias(persona) == []
+    with pytest.raises(NoEncontrado):
+        servicio.consultar(persona, org.id)
+    assert servicio.consultar_solicitud_propia(persona, org.id)[1] is None
+    servicio.decidir(admin, org.id, org.version, False, "Completa el contacto", ())
+    actual, motivo = servicio.consultar_solicitud_propia(persona, org.id)
+    assert actual.estado == "Rechazada"
+    assert motivo == "Completa el contacto"
+    with pytest.raises(NoEncontrado):
+        servicio.consultar_solicitud_propia(admin, org.id)
 
 
 def test_rf_iam_03_esc_iam_50_listado_sql_no_amplia_ni_conserva_membresia_inactiva(expediente_sql):

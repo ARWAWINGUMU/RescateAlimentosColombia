@@ -9,6 +9,19 @@ class RepositorioOrganizacionesMemoria:
         self.movimientos = []
         self.altas = []
 
+    def listar_solicitudes_propias(self, uow, usuario_id):
+        propias = [
+            ResumenOrganizacion(o.id, o.nombre, o.perfil, o.estado)
+            for o in self.organizaciones.values()
+            if o.solicitante_id == usuario_id
+        ]
+        return sorted(propias, key=lambda o: (o.nombre.lower(), o.id))
+
+    def ultimo_motivo(self, uow, organizacion_id):
+        decisiones = [d for d in self.decisiones.values() if d.organizacion_id == organizacion_id]
+        ultima = max(decisiones, key=lambda d: (d.ocurrida_en, d.id), default=None)
+        return ultima.motivo if ultima else None
+
     def listar_propias(self, uow, usuario_id):
         propias = [
             ResumenOrganizacion(o.id, o.nombre, o.perfil, o.estado)

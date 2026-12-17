@@ -29,6 +29,30 @@ def _parametros(org):
 
 
 class RepositorioOrganizacionesSql:
+    def listar_solicitudes_propias(self, uow, usuario_id):
+        filas = uow.conexion.execute(
+            text(
+                "SELECT id, nombre, perfil, estado FROM iam.organizaciones "
+                "WHERE solicitante_id = :usuario ORDER BY lower(nombre), id"
+            ),
+            {"usuario": usuario_id},
+        ).mappings()
+        return [
+            ResumenOrganizacion(
+                str(f["id"]), f["nombre"], PerfilOrganizacion(f["perfil"]), f["estado"]
+            )
+            for f in filas
+        ]
+
+    def ultimo_motivo(self, uow, organizacion_id):
+        return uow.conexion.execute(
+            text(
+                "SELECT motivo FROM iam.decisiones WHERE organizacion_id = :id "
+                "ORDER BY ocurrida_en DESC, id DESC LIMIT 1"
+            ),
+            {"id": organizacion_id},
+        ).scalar_one_or_none()
+
     def listar_propias(self, uow, usuario_id):
         filas = uow.conexion.execute(
             text(

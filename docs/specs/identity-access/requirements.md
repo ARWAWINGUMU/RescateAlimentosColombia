@@ -85,6 +85,8 @@ Contrato IAM–RES (propuesta E2 actualizada por acuerdo E3 2026-12-14): RF-IAM-
 
 Actualización de revisión (2026-12-08): RF-IAM-04/ESC-IAM-42 conserva solicitanteId y trata al solicitante como interesado aunque no tenga membresía; no puede revisar evidencia ni decidir su expediente. RF-IAM-03/ESC-IAM-43 deniega PUBLICAR/RESERVAR a administrador global sin organización antes de consultar una columna UUID. RF-IAM-01/02 limitan la contraseña HTTP a 1024 caracteres antes del hash; es un límite de entrada, no política de fortaleza ni requisito legal.
 
+Incremento UX (2026-12-17): RF-IAM-04/ESC-IAM-52 permite al solicitante autenticado listar sus solicitudes y abrir su estado, datos presentados y último motivo de decisión, sin membresía. RF-IAM-03/ESC-IAM-53 restringe estas lecturas por solicitanteId: una solicitud ajena y una inexistente responden 404, sin ampliación por administración global. Las respuestas no se almacenan en caché ni incluyen evidencias o datos internos de revisores. No se conceden representación, autorización operativa ni potestad de decisión; la consulta operativa anterior conserva sus permisos.
+
 - Diseño completo de política documental, altas de membresía, cambios sensibles, snapshots y límites de serialización: [seguimiento del dominio](./domain.md).
 - BDD en [scenarios.feature](./scenarios.feature), trazabilidad en [traceability.csv](./traceability.csv).
 - Las etiquetas RN se usan solo cuando la regla global aplica. NFR y autenticación no reciben una RN inventada para satisfacer un formato.

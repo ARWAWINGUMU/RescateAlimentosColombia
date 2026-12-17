@@ -111,6 +111,22 @@ class OrganizacionesPropiasRespuesta(Estricto):
     organizaciones: list[OrganizacionPropiaRespuesta]
 
 
+class SolicitudPropiaResumen(OrganizacionPropiaRespuesta):
+    pass
+
+
+class SolicitudesPropiasRespuesta(Estricto):
+    solicitudes: list[SolicitudPropiaResumen]
+
+
+class SolicitudPropiaDetalle(SolicitudPropiaResumen):
+    identificacionTipo: str
+    identificacionValor: str
+    municipio: str
+    contacto: str
+    motivoDecision: str | None
+
+
 def _respuesta(org):
     return OrganizacionRespuesta(
         id=org.id,
@@ -147,6 +163,41 @@ def crear_router(servicio, identidad):
         if credencial is None:
             raise NoAutenticado("sesion_invalida", "Sesión inválida")
         return identidad.autenticar(credencial.credentials)
+
+    @router.get(
+        "/solicitudes/propias",
+        response_model=SolicitudesPropiasRespuesta,
+        operation_id="listarMisSolicitudes",
+    )
+    def listar_solicitudes(respuesta: Response, actor=Depends(usuario)):
+        propias = servicio.listar_solicitudes_propias(actor.id)
+        respuesta.headers["Cache-Control"] = "no-store"
+        return SolicitudesPropiasRespuesta(
+            solicitudes=[
+                SolicitudPropiaResumen(id=o.id, nombre=o.nombre, perfil=o.perfil, estado=o.estado)
+                for o in propias
+            ]
+        )
+
+    @router.get(
+        "/solicitudes/propias/{id}",
+        response_model=SolicitudPropiaDetalle,
+        operation_id="consultarMiSolicitud",
+    )
+    def consultar_solicitud(id: UUID, respuesta: Response, actor=Depends(usuario)):
+        org, motivo = servicio.consultar_solicitud_propia(actor.id, str(id))
+        respuesta.headers["Cache-Control"] = "no-store"
+        return SolicitudPropiaDetalle(
+            id=org.id,
+            nombre=org.nombre,
+            perfil=org.perfil,
+            estado=org.estado,
+            identificacionTipo=org.datos.identificacion_tipo,
+            identificacionValor=org.datos.identificacion_valor,
+            municipio=org.datos.municipio,
+            contacto=org.datos.contacto,
+            motivoDecision=motivo,
+        )
 
     @router.post(
         "/organizaciones",

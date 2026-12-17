@@ -368,3 +368,18 @@ Característica: Identidad y acceso de organizaciones
     Entonces se revalida el detalle de la organizacion antes de abrir su espacio
     Y Cambiar organizacion permite volver al selector sin forzar una entrada automatica
     Y una lista vacia ofrece registrar sin conceder representacion
+
+  @RF-IAM-04 @ESC-IAM-52
+  Escenario: Seguir una solicitud propia sin escribir su codigo
+    Dado una solicitud creada por un usuario sin membresia en la organizacion
+    Cuando abre Mis solicitudes con una sesion vigente
+    Entonces ve una tarjeta con nombre, participacion y estado actual
+    Y al elegir la tarjeta consulta sus datos y el motivo de la ultima decision
+    Y no se le concede representacion ni acceso operativo
+
+  @RF-IAM-03 @ESC-IAM-53
+  Escenario: No revelar solicitudes de otra cuenta
+    Dado una solicitud cuyo autor es otro usuario
+    Cuando una cuenta ordinaria o administradora usa las rutas de solicitudes propias
+    Entonces no aparece en su listado y el detalle devuelve 404
+    Y la consulta administrativa existente conserva sus reglas separadas

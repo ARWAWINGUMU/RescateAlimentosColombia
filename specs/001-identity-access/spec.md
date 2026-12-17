@@ -111,3 +111,19 @@ puede entrar automáticamente si existe una sola organización. «Cambiar
 organización» siempre permite elegir, aunque quede una sola. Sin organizaciones
 asignadas se ofrece registrar una, sin confundir solicitud con representación.
 Un error de listado no se interpreta como una lista vacía ni concede permisos.
+
+## Incremento UX — seguimiento de solicitudes propias
+
+RF-IAM-01/03/04: el autor autenticado puede listar sus solicitudes en
+`GET /iam/solicitudes/propias` y abrir una por tarjeta en
+`GET /iam/solicitudes/propias/{id}`. Se filtra por `solicitante_id`, no por
+membresía ni por un usuario declarado en la petición. La lista muestra id,
+nombre, participación y estado. El detalle muestra sus datos de solicitud y
+el motivo de la última decisión, si existe; no expone miembros, credenciales,
+identidad de revisores ni referencias documentales de terceros.
+
+Ambas lecturas son sin caché. Otra cuenta, incluso administradora, no accede a
+solicitudes ajenas mediante estas rutas propias. La revisión administrativa
+mantiene sus rutas y permisos existentes. Seguir la solicitud no concede
+representación ni permite operar por la organización. Tras enviar una nueva
+solicitud, la UI abre sus tarjetas sin pedir un código.

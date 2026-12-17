@@ -25,6 +25,10 @@ class Seguridad(Protocol):
 
 
 class RepositorioOrganizaciones(Protocol):
+    def listar_solicitudes_propias(
+        self, uow: UnidadDeTrabajo, usuario_id: str
+    ) -> list[ResumenOrganizacion]: ...
+    def ultimo_motivo(self, uow: UnidadDeTrabajo, organizacion_id: str) -> str | None: ...
     def listar_propias(
         self, uow: UnidadDeTrabajo, usuario_id: str
     ) -> list[ResumenOrganizacion]: ...

@@ -93,6 +93,20 @@ class ServicioOrganizaciones:
             actor = self._actor(uow, usuario_id)
             return self.repositorio.listar_propias(uow, actor.id)
 
+    def listar_solicitudes_propias(self, usuario_id):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            return self.repositorio.listar_solicitudes_propias(uow, actor.id)
+
+    def consultar_solicitud_propia(self, usuario_id, id):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            org = self.repositorio.obtener(uow, id)
+            if org is None or org.solicitante_id != actor.id:
+                raise NoEncontrado("solicitud_no_encontrada")
+            motivo = self.repositorio.ultimo_motivo(uow, org.id)
+        return org, motivo
+
     def asignar_representante(
         self, usuario_id, id, version, representado_id, motivo, evidencia_ids
     ):
