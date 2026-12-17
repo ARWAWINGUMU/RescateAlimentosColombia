@@ -406,3 +406,26 @@ Característica: Identidad y acceso de organizaciones
     Entonces la interfaz abre el espacio correspondiente sin pedir escoger un tipo de acceso
     Y las acciones de cambiar organización y cerrar sesión se abren desde el perfil
     Y el menú se cierra al elegir una acción, pulsar Escape o hacer clic fuera
+  @RF-IAM-03 @RN-08 @ESC-IAM-57
+  Escenario: Presentar solo operaciones del rol y estado activos
+    Dado un usuario autenticado con organización activa
+    Cuando la organización está Pendiente o Rechazada
+    Entonces no se montan publicaciones ni reservas nuevas
+    Y si está Suspendida conserva únicamente el acceso a cierres autorizados y trazabilidad
+    Y cambiar organización solo se ofrece cuando tiene varias asignadas
+
+  @RF-IAM-04 @RN-08 @ESC-IAM-58
+  Escenario: Verificar una solicitud sin simular documentos adjuntos
+    Dado un administrador y una solicitud que no captura archivos
+    Cuando abre su expediente administrativo
+    Entonces ve los datos enviados separados de las validaciones externas registradas
+    Y una nota no sustituye las evidencias obligatorias para aprobar
+    Y el conflicto de interés se obtiene del dominio y bloquea validar, asignar y decidir
+    Y las escrituras conservan sus contratos, versiones y reglas existentes
+
+  @RF-IAM-01 @ESC-IAM-59
+  Escenario: Guiar una cuenta sin organización asignada
+    Dado un usuario autenticado sin membresías activas
+    Cuando se completa el listado de organizaciones propias
+    Entonces aterriza en Mis solicitudes y puede registrar organización sin adjuntar archivos
+    Y una elección manual de registro no se sustituye al terminar la carga automática

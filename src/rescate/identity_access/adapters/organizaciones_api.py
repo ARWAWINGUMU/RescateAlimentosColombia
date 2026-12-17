@@ -165,6 +165,14 @@ class BandejaRevisionRespuesta(Estricto):
     total: int
 
 
+class ExpedienteRevisionRespuesta(Estricto):
+    organizacion: OrganizacionRespuesta
+    solicitanteId: UUID | None
+    solicitanteNombre: str | None
+    conflictoInteres: bool
+    representanteAsignado: bool
+
+
 def crear_router(servicio, identidad):
     router = APIRouter(prefix="/iam", tags=["IAM"], responses=RESPUESTAS_ERROR)
 
@@ -172,6 +180,22 @@ def crear_router(servicio, identidad):
         if credencial is None:
             raise NoAutenticado("sesion_invalida", "Sesión inválida")
         return identidad.autenticar(credencial.credentials)
+
+    @router.get(
+        "/revision/solicitudes/{id}",
+        response_model=ExpedienteRevisionRespuesta,
+        operation_id="consultarExpedienteRevision",
+    )
+    def consultar_revision(id: UUID, respuesta: Response, actor=Depends(usuario)):
+        org, conflicto, nombre = servicio.consultar_revision(actor.id, str(id))
+        respuesta.headers["Cache-Control"] = "no-store"
+        return ExpedienteRevisionRespuesta(
+            organizacion=_respuesta(org),
+            solicitanteId=org.solicitante_id,
+            solicitanteNombre=nombre,
+            conflictoInteres=conflicto,
+            representanteAsignado=any(m.activa for m in org.membresias),
+        )
 
     @router.get(
         "/solicitudes/propias",

@@ -382,6 +382,12 @@ def test_rf_iam_04_esc_iam_54_bandeja_sql_solo_administrador(expediente_sql):
     assert filtrada[0].fecha_solicitud is not None
     assert servicio.listar_revision(admin, busqueda="%' OR true --")[1] == 0
     assert servicio.listar_revision(admin, busqueda=org.nombre, estado="Verificada")[1] == 0
+    detalle, conflicto, nombre = servicio.consultar_revision(admin, org.id)
+    assert detalle.id == org.id
+    assert conflicto is False
+    assert nombre is not None
+    with pytest.raises(NoAutorizado, match="administrador_requerido"):
+        servicio.consultar_revision(persona, org.id)
     with pytest.raises(NoAutorizado, match="administrador_requerido"):
         servicio.listar_revision(persona)
 

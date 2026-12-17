@@ -88,6 +88,17 @@ class ServicioOrganizaciones:
             self._visible(actor, org)
         return org
 
+    def consultar_revision(self, usuario_id, id):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            if not actor.administrador_global:
+                raise NoAutorizado("administrador_requerido")
+            org = self._org(uow, id)
+            solicitante = (
+                self.identidades.por_id(uow, org.solicitante_id) if org.solicitante_id else None
+            )
+            return org, org.tiene_conflicto(actor.id), solicitante.nombre if solicitante else None
+
     def listar_propias(self, usuario_id):
         with self.fabrica() as uow:
             actor = self._actor(uow, usuario_id)

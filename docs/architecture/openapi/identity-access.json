@@ -1606,6 +1606,104 @@
           }
         }
       }
+    },
+    "/iam/revision/solicitudes/{id}": {
+      "get": {
+        "tags": [
+          "IAM"
+        ],
+        "summary": "Consultar Revision",
+        "operationId": "consultarExpedienteRevision",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpedienteRevisionRespuesta"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRespuesta"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2864,6 +2962,54 @@
           "total"
         ],
         "title": "BandejaRevisionRespuesta"
+      },
+      "ExpedienteRevisionRespuesta": {
+        "properties": {
+          "organizacion": {
+            "$ref": "#/components/schemas/OrganizacionRespuesta"
+          },
+          "solicitanteId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solicitanteid"
+          },
+          "solicitanteNombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solicitantenombre"
+          },
+          "conflictoInteres": {
+            "type": "boolean",
+            "title": "Conflictointeres"
+          },
+          "representanteAsignado": {
+            "type": "boolean",
+            "title": "Representanteasignado"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organizacion",
+          "solicitanteId",
+          "solicitanteNombre",
+          "conflictoInteres",
+          "representanteAsignado"
+        ],
+        "title": "ExpedienteRevisionRespuesta"
       }
     },
     "securitySchemes": {

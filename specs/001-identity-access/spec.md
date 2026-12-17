@@ -135,3 +135,9 @@ La identidad administrativa confirmada por el servidor abre revisión al ingresa
 ### Incremento UX: revisión a escala y acceso único
 
 La bandeja permite búsqueda literal por nombre, filtro de estado y orden por fecha de solicitud (más recientes o más antiguas), aplicados en el servidor antes de paginar a 50 resultados, con total de coincidencias. La fecha se obtiene del movimiento SolicitudCreada; si no existe, se muestra sin fecha y se ordena al final, sin inventarla. El acceso HTTP mantiene administración global activa. El login deja de pedir modalidad: usa identidad confirmada por IAM. Acciones de sesión se agrupan en un desplegable de perfil, accesible por teclado, con cierre por Escape y clic fuera. RF-IAM-04/ESC-IAM-55 y RF-IAM-02/ESC-IAM-56.
+
+### Incremento producto: divulgación progresiva por rol
+
+Rediseño de navegación superior (máximo cuatro destinos), estados semánticos y menú de cuenta. Sin membresía se abre Mis solicitudes; una sola organización se revalida y selecciona; varias requieren elegir. Cambiar organización se ofrece solo si hay varias. Pendiente/Rechazada no montan nuevas operaciones; Suspendida conserva cierres por las reglas actuales, sin nuevas publicaciones ni reservas.
+
+La solicitud sigue sin adjuntos. El expediente administrativo separa datos enviados de verificaciones externas: no se simulan documentos aportados. Se añade únicamente una proyección autenticada de lectura para administración (organización, solicitanteId/nombre, conflictoInteres calculado por dominio y existencia de representante activo). Se conserva íntegra la escritura existente de evidencias, representantes, decisiones y suspensiones. La nota no sustituye evidencias exigidas; aprobar se bloquea si faltan y las acciones de revisión propia se bloquean con conflicto. Formularios avanzados aparecen bajo demanda. No se altera ningún criterio de autorización o verificación del servidor.
