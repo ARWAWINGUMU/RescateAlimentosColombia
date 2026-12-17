@@ -589,3 +589,12 @@ Seguimiento RH-IAM-07 (2026-12-14): cuatro mutantes semánticos detectados sin r
 - **Corrección:** indicaciones de guardar y compartir el UUID con quien realiza la revisión, permiso de consulta explicado y mensajes accionables para falta de acceso. Se preserva la política, no se amplían permisos para ocultar la limitación.
 - **Error adicional de inspección:** una consulta local de solo lectura supuso la columna `correo`; la migración usa `correo_normalizado`. Se leyó el esquema y se repitió correctamente. No se consultaron credenciales ni se modificaron cuentas.
 - **Lección:** la UI debe explicar la capacidad realmente disponible, no convertir una intención de experiencia en una promesa de autorización.
+
+### RH-IAM-11 — Exponer la revisión administrativa a una cuenta normal
+
+- **Fecha / responsable / herramienta:** 2026-12-16 / Yeiner / Codex; modelo específico no verificado.
+- **Error:** la IA mejoró la diferenciación visual usando una elección de vista, pero dejó accesos administrativos visibles para cuentas normales. Aunque el backend rechazaba operaciones sin permiso, esa navegación era engañosa.
+- **Detección:** reporte directo del usuario tras probar la interfaz.
+- **Corrección:** lectura mínima autenticada del permiso propio y ocultación de opciones por la respuesta del servidor; ninguna inferencia por correo, cabeceras fake o almacenamiento. El acceso administrativo solicitado antes de login se rechaza sin permiso y se cierra la sesión recién creada. No se amplía autoridad ni se modifica bootstrap.
+- **Evidencia:** reproducción 405 antes de implementar la lectura; 56 pruebas web y 94 IAM aprobadas después, más lectura HTTP real de donante y administrador con cierre de sesiones.
+- **Límite:** visibilidad consultada al ingresar; cada operación administrativa sigue revalidándose en el servidor, incluso si se revocó el rol después. El cambio de contrato es aditivo y se mantiene separado para revisión del equipo.

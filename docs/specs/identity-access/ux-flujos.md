@@ -2,13 +2,13 @@
 
 ## Acuerdos preservados
 
-No cambia el backend, los requisitos, los permisos ni el registro por UUID. La interfaz usa React 18 y los componentes reales; no incorpora el estado demo del ZIP de Figma. Una cuenta puede tener varias representaciones, pero cada operación se autoriza para la organización activa. Administrar una organización no equivale a convertirse en administrador global.
+Se conservan permisos y registro por UUID. La corrección de visibilidad administrativa añade una lectura autenticada del usuario actual en el backend, sin cambiar las reglas de registro, bootstrap, membresía o decisiones. La interfaz usa React 18 y los componentes reales; no incorpora el estado demo del ZIP de Figma. Una cuenta puede tener varias representaciones, pero cada operación se autoriza para la organización activa. Administrar una organización no equivale a convertirse en administrador global.
 
 ## Qué hace cada acción
 
 | Acción visible | Resultado o contrato real | Control comprobado |
 |---|---|---|
-| Ingresar / Ingresar a revisión | `POST /iam/sesiones` con correo y contraseña | La elección administrativa no añade rol al cuerpo ni otorga permiso |
+| Ingresar / Ingresar a revisión | `POST /iam/sesiones` y `GET /iam/sesiones/actual` | Permiso real consultado; las cuentas normales no ven entradas administrativas; sin permiso no se abre revisión |
 | Crear cuenta | `POST /iam/usuarios` | Muestra UUID público; no crea membresía ni administración |
 | Entrar a mi organización | `GET /iam/organizaciones/{id}` | Consulta autorizada; errores no revelan recursos ajenos |
 | Registrar mi organización | `POST /iam/organizaciones` | Perfil organizacional explícito; NIT/CC/CE/Otro sin nuevos permisos |
@@ -43,4 +43,4 @@ Las acciones incompatibles con el estado aparecen deshabilitadas junto a una exp
 
 ## Lo que requiere otro alcance
 
-Listado de organizaciones por usuario, identificación automática de administración al ingresar y bandeja administrativa requieren un contrato de lectura adicional acordado por el equipo. No se simulan en frontend ni se sustituyen con datos de otras cuentas. La ausencia de esos listados no autoriza acceso por conocer un identificador.
+Listado de organizaciones por usuario y bandeja administrativa siguen fuera del contrato actual. La identificación del permiso administrativo propio se incorpora de forma aditiva en este incremento, para revisión conjunta de API y SPA. No se simulan listados en frontend ni se sustituyen con datos de otras cuentas. La ausencia de esos listados no autoriza acceso por conocer un identificador.

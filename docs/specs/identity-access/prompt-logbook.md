@@ -370,3 +370,14 @@
 - Revisión visual: sesión y organización controladas en pestaña aparte para inspeccionar la guía administrativa; no se crea un administrador, ni se aprueba una organización real como parte de esa captura. Matriz de acciones y límites en `ux-flujos.md`.
 - Refinamiento tras inspeccionar la captura: se evita una página con los tres formularios administrativos completos; pasos Documentos/Representante/Decisión conservan sus datos y solo muestran uno. La guía se contrae al abrir el expediente. El foco y el desplazamiento acompañan la navegación; Ver expediente mantiene su foco específico.
 - El Inicio de una organización no verificada conduce a revisar su estado, no invita a una publicación o reserva nueva. No se bloquea globalmente el cierre de entregas tras suspensión: esa decisión sigue en el servidor.
+
+## PL-IAM-41 — No mostrar administración por una elección de vista
+
+- Fecha / autor / herramienta: 2026-12-16 (sesión de trabajo; ejecución UTC del día siguiente) / Yeiner / Codex (modelo específico no verificado).
+- Reporte del usuario: «desde una cuenta normal puedo dar al Acceso para administradores de la plataforma».
+- Diagnóstico: las operaciones ya requerían autorización, pero la UI ofrecía abrir la vista sin conocer el permiso global. El contrato de inicio solo devolvía el token y su expiración. No era suficiente esconder una opción según el correo o un estado inventado en el navegador.
+- Especificación incremental: RF-IAM-02/03, ESC-IAM-48/49 y RTM propia actualizados. Nueva lectura autenticada `GET /iam/sesiones/actual`, sin escrituras ni cambios de reglas, que obtiene usuario actual y permiso de `ServicioIdentidad.autenticar`. OpenAPI y tipos IAM regenerados para el incremento, conservando los demás contratos.
+- Prueba previa: GET devolvía 405 (método aún no implementado); la prueba exigía 401 sin sesión y lectura autorizada con sesión. Tras implementar, verifica también cambio vigente de permiso, cabecera de perfil falsa, correo «admin» sin rol y sesión revocada.
+- UI: consulta el permiso antes de aceptar el ingreso, no muestra las entradas de cabecera/formulario a una cuenta normal y rechaza el acceso administrativo previo al login si el servidor no lo confirma. Ante lectura inválida o permiso denegado se revoca la sesión recién creada; no se abre el panel. La autorización de cada operación sigue en el servidor.
+- Validación: 56 pruebas web, 94 IAM aprobadas (21 de integración deseleccionadas), compilación, Ruff y guard hexagonal sin violaciones. Auditor RTM: 0 errores, 23 avisos de consolidación; no se edita la matriz consolidada ajena.
+- HTTP real: con las cuentas demo existentes, la consulta informa donante=false y admin=true; ambas sesiones de prueba se cerraron. No se mostraron credenciales ni tokens. API local reiniciada conservando BD y claves; desplegar API y SPA juntas.
