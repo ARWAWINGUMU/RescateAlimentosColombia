@@ -11,6 +11,79 @@
   color: var(--tinta);
   background: var(--canvas);
 }
+
+/* Espacio de trabajo: estructura del exportado Figma, conectada a los módulos reales. */
+body:has(.espacio)::before, body:has(.espacio)::after { display: none; }
+.app.espacio { display: grid; grid-template-columns: 248px minmax(0, 1fr); max-width: none; padding: 0; margin: 0; min-height: 100vh; }
+.espacio [hidden] { display: none !important; }
+.espacio :is(h1, h2, h3, .marca) { font-family: inherit; }
+.espacio-lateral { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; background: white; border-right: 1px solid var(--linea); padding: 24px 16px; }
+.espacio-lateral .marca { font-size: 16px; min-height: 44px; padding-left: 54px; padding-top: 5px; letter-spacing: -.4px; }
+.espacio-lateral .marca small { font-size: 12px; letter-spacing: 0; font-weight: 400; }
+.espacio-lateral nav { display: grid; gap: 5px; margin-top: 32px; }
+.espacio-lateral nav + nav { border-top: 1px solid var(--linea); margin-top: 24px; padding-top: 12px; }
+.espacio-lateral nav p { margin: 8px 12px; color: #505e54; font-size: .85rem; font-weight: 600; }
+.app.espacio .espacio-lateral button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; border-radius: 9px; padding: 12px; background: transparent; color: #505e54; font-weight: 500; font-size: .9rem; }
+.app.espacio .espacio-lateral button:hover, .app.espacio .espacio-lateral button[aria-current=page] { background: var(--suave); color: var(--accion); }
+.espacio-lateral button[aria-current=page] span { font-weight: 700; }
+.espacio-lateral button svg { flex-shrink: 0; }
+.espacio-lateral button i { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: #266046; }
+.espacio-piloto { display: grid; gap: 5px; margin-top: auto; padding: 16px 12px; border: 1px solid var(--linea); background: #fafaf6; border-radius: 12px; font-size: .85rem; }
+.espacio-piloto small { color: #505e54; }
+.espacio-principal { min-width: 0; }
+.espacio-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 14px 36px; background: white; border-bottom: 1px solid var(--linea); }
+.espacio-ruta { display: flex; align-items: center; gap: 14px; font-size: .85rem; color: #505e54; }
+.espacio-ruta strong { color: var(--tinta); }
+.espacio-cuenta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.espacio-cuenta > div > strong { display: block; max-width: 25ch; overflow-wrap: anywhere; font-size: .9rem; }
+.espacio-cuenta small { display: block; color: #505e54; }
+.espacio-avatar { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--suave); font-size: .85rem; font-weight: 700; }
+.espacio-estado { padding: 4px 10px; border: 1px solid #cdd7cd; border-radius: 24px; font-size: .75rem; font-weight: 600; }
+.espacio-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 210px; }
+.espacio-controles .muted { font-size: .7rem; width: 100%; }
+.app.espacio .espacio-controles button { font-size: .75rem; padding: 6px 9px; min-height: 36px; }
+.app.espacio .espacio-contenido { max-width: 1440px; margin: 0 auto; padding: 34px 36px 48px; }
+.espacio-inicio > h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -1.4px; line-height: 1.2; }
+.espacio-inicio > .muted { font-size: .95rem; max-width: none; margin: 0 0 28px; }
+.espacio-destacado { position: relative; isolation: isolate; overflow: hidden; border-radius: 18px; padding: 28px; background: var(--accion); color: white; }
+.espacio-destacado > div { position: relative; z-index: 1; max-width: 72%; }
+.espacio-destacado > div > span { color: #dceaac; font-size: .85rem; font-weight: 600; }
+.espacio-destacado h2 { margin-block: 10px; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.2; letter-spacing: -.8px; }
+.espacio-destacado p { color: #e0e9db; font-size: .95rem; }
+.app.espacio .espacio-destacado button { margin-top: 8px; background: #dceaac; border-color: #dceaac; color: #153d2d; }
+.espacio-destacado .acceso-ilustracion { width: 46%; height: 100%; max-height: none; z-index: 0; }
+.espacio-atajos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-block: 24px; }
+.app.espacio .espacio-atajos button { display: grid; grid-template-columns: 42px 1fr; gap: 4px 12px; text-align: left; padding: 20px; border: 1px solid var(--linea); background: white; border-radius: 16px; color: var(--tinta); }
+.espacio-atajos svg { grid-row: span 2; padding: 10px; box-sizing: content-box; border-radius: 10px; background: var(--suave); color: var(--accion); }
+.espacio-atajos span { font-size: .8rem; font-weight: 400; color: #505e54; }
+.espacio-titulo h2 { margin-bottom: 4px; }
+.espacio-titulo p { margin-top: 0; }
+.espacio-preparacion { margin-top: 28px; }
+.espacio .rejilla { align-items: start; }
+@media (max-width: 1100px) {
+  .espacio-ruta { display: none; }
+  .espacio-cabecera { justify-content: flex-end; }
+}
+@media (max-width: 940px) {
+  .espacio-atajos { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .app.espacio { grid-template-columns: minmax(0, 1fr); }
+  .espacio-lateral { position: static; height: auto; padding: 16px; border-right: 0; border-bottom: 1px solid var(--linea); }
+  .espacio-lateral .marca { margin-bottom: 12px; }
+  .espacio-lateral nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+  .espacio-lateral nav p, .espacio-piloto { display: none; }
+  .espacio-lateral nav + nav { border: 0; margin: 6px 0 0; padding: 0; }
+  .app.espacio .espacio-lateral button { width: auto; font-size: .8rem; padding: 8px; }
+  .espacio-cabecera { padding: 12px 16px; }
+  .espacio-cuenta { flex-wrap: wrap; width: 100%; }
+  .espacio-controles { max-width: none; width: 100%; }
+  .espacio-controles .muted { width: auto; }
+  .app.espacio .espacio-contenido { padding: 24px 16px; }
+  .espacio-destacado { padding: 24px; }
+  .espacio-destacado > div { max-width: none; }
+  .espacio-destacado .acceso-ilustracion { display: none; }
+}
 .app { max-width: 1240px; padding: 28px clamp(16px, 4vw, 48px); }
 .cabecera { padding-block: 8px 24px; border-color: var(--linea); }
 .app main { padding-block: 24px; }
