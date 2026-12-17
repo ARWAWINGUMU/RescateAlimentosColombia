@@ -3,6 +3,7 @@ import type {components} from "./contrato";
 import {prevalidar, type Solicitud as SolicitudCum, type Prevalidacion as ResultadoCum} from "../cumplimiento/api";
 import {ResultadoPrevalidacion} from "../cumplimiento/Prevalidacion";
 import "./donaciones.css";
+import {categorias} from "./categorias";
 import {EstadoBadge} from "../iam/EstadoBadge";
 
 type S = components["schemas"];
@@ -18,14 +19,7 @@ type Props = {
 
 const municipios = ["Funza","Mosquera","Madrid"] as const;
 const unidades = ["unidad","kg","litro","paquete"] as const;
-const categorias: Record<string,string> = {
-  "CAT-01":"Panadería seca (sin rellenos refrigerados)",
-  "CAT-02":"Granos, cereales, harinas y pastas secas",
-  "CAT-03":"Enlatados y conservas cerradas",
-  "CAT-04":"Frutas y hortalizas frescas a temperatura ambiente",
-  "CAT-05":"Snacks y confitería empacados",
-  "CAT-06":"Bebidas y lácteos UHT cerrados",
-};
+
 const tiposFecha = [
   {valor:"vencimiento", texto:"Fecha de vencimiento"},
   {valor:"duracionMinima", texto:"Duración mínima"},
