@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Organizacion } from "./api";
 import { Cosecha } from "./Cosecha";
 
@@ -20,6 +20,16 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, nombreUsu
   perfil?: string; nombreUsuario?: string; acciones: ReactNode; children: ReactNode;
 }) {
   const nombreCuenta = nombreUsuario?.trim() || "Tu cuenta";
+  const [menuAbierto, abrirMenu] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const disparador = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menuAbierto) return;
+    const fuera = (e: PointerEvent) => { if (e.target instanceof Node && !menu.current?.contains(e.target)) abrirMenu(false); };
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") { abrirMenu(false); disparador.current?.focus(); } };
+    document.addEventListener("pointerdown", fuera); document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", fuera); document.removeEventListener("keydown", escape); };
+  }, [menuAbierto]);
   const etiquetas: Record<Vista, string> = {
     inicio: "Inicio", donaciones: perfil === "DONANTE" ? "Mis donaciones" : "Catálogo de alimentos",
     reservas: perfil === "DONANTE" ? "Recogidas" : "Mis reservas",
@@ -40,10 +50,10 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, nombreUsu
     <div className="espacio-principal">
       <header className="espacio-cabecera">
         <div className="espacio-ruta">Espacio de trabajo <span aria-hidden="true">›</span> <strong>{etiquetas[vista]}</strong></div>
-        <div className="espacio-cuenta"><span className="espacio-avatar" aria-hidden="true">{nombreCuenta.split(/\s+/).slice(0, 2).map(p => p[0]).join("").toLocaleUpperCase("es-CO")}</span>
+        <div className="espacio-cuenta perfil-desplegable" ref={menu}><button ref={disparador} type="button" className="perfil-disparador" aria-label={`Menú de cuenta de ${nombreCuenta}`} aria-expanded={menuAbierto} aria-controls="opciones-cuenta" onClick={() => abrirMenu(a => !a)}><span className="espacio-avatar" aria-hidden="true">{nombreCuenta.split(/\s+/).slice(0, 2).map(p => p[0]).join("").toLocaleUpperCase("es-CO")}</span>
           <div><strong>{nombreCuenta}</strong>{organizacion && <small>{organizacion.nombre}</small>}<small>{perfil === "DONANTE" ? "Donante" : perfil === "RECEPTORA" ? "Organización receptora" : perfil === "ADMINISTRADOR" ? "Acceso de revisión" : "Selecciona una organización"}</small></div>
-          {organizacion && <span className="espacio-estado">{organizacion.estado}</span>}
-          <div className="espacio-controles">{acciones}</div>
+          <span aria-hidden="true">⌄</span></button>
+          <div id="opciones-cuenta" className="espacio-controles perfil-opciones" hidden={!menuAbierto} onClick={e => { if (e.target instanceof Element && e.target.closest("button")) abrirMenu(false); }}>{organizacion && <span className="espacio-estado">{organizacion.estado}</span>}{acciones}</div>
         </div>
       </header>
       <main id="contenido-principal" className="espacio-contenido" tabIndex={-1}>{children}</main>

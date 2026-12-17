@@ -63,6 +63,7 @@ it("consulta y filtra Mis reservas con la identidad de la organización elegida"
     expect.objectContaining({ cache: "no-store", headers: {
       Authorization: "Bearer fixture-token-no-real", "X-Organizacion-Id": org.id
     }}));
+  await usuario.click(screen.getByRole("button", { name: /Menú de cuenta de/ }));
   await usuario.click(screen.getByRole("button", { name: "Cambiar organización" }));
   expect(screen.queryByText("Mis reservas")).toBeNull();
 });
@@ -98,6 +99,7 @@ it("abre el expediente elegido, permite repetir la consulta y lo limpia al cambi
       headers: { Authorization: "Bearer fixture-token-no-real", "X-Organizacion-Id": org.id },
     }));
   }
+  await usuario.click(screen.getByRole("button", { name: /Menú de cuenta de/ }));
   await usuario.click(screen.getByRole("button", { name: "Cambiar organización" }));
   expect(screen.queryByText(/Cadena de auditoría íntegra/)).toBeNull();
   await usuario.click(await screen.findByRole("button", { name: "Entrar a " + org.nombre }));

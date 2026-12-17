@@ -3,13 +3,12 @@ import { cerrar, consultarSesion, iniciar, registrar, type IdentidadSesion, type
 import { Identificador } from "./Identificador";
 import { Cosecha } from "./Cosecha";
 
-export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (sesion: Sesion, identidad: IdentidadSesion, administrativa: boolean) => void; aviso?: string; bloqueado?: boolean }) {
+export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (sesion: Sesion, identidad: IdentidadSesion) => void; aviso?: string; bloqueado?: boolean }) {
   const [registro, cambiar] = useState(false);
   const [ocupado, bloquear] = useState(false);
   const [error, fallar] = useState("");
   const [mensaje, informar] = useState("");
   const [usuarioCreado, guardarUsuario] = useState("");
-  const [administrativa, elegirAcceso] = useState(false);
   const peticion = useRef<AbortController>();
   useEffect(() => () => peticion.current?.abort(), []);
 
@@ -35,13 +34,8 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
         let identidad: IdentidadSesion;
         try { identidad = await consultarSesion(sesion.accessToken, controlador.signal); }
         catch (error) { await cerrar(sesion.accessToken).catch(() => undefined); throw error; }
-        if (administrativa && !identidad.administradorGlobal) {
-          await cerrar(sesion.accessToken).catch(() => undefined);
-          if (!controlador.signal.aborted) fallar("Tu cuenta no tiene permisos administrativos. Usa «Volver al acceso de organizaciones» para ingresar como usuario.");
-          return;
-        }
         if (!controlador.signal.aborted) {
-          alIngresar(sesion, identidad, administrativa);
+          alIngresar(sesion, identidad);
         }
       }
     } catch (e) {
@@ -68,8 +62,8 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
         <Cosecha />
       </section>
       <section className="tarjeta" aria-label="Acceso">
-        <h2>{registro ? "Crea tu cuenta" : administrativa ? "Revisión administrativa" : "Bienvenido de nuevo"}</h2>
-        <p className="muted">{registro ? "Comienza con tus datos personales." : administrativa ? "Ingresa con una cuenta administrativa habilitada para revisar organizaciones, sus documentos y representantes." : "Ingresa para continuar con tu organización."}</p>
+        <h2>{registro ? "Crea tu cuenta" : "Bienvenido de nuevo"}</h2>
+        <p className="muted">{registro ? "Comienza con tus datos personales." : "Ingresa para continuar a tu espacio de trabajo."}</p>
         {(aviso || mensaje) && <p className="aviso" role="status">{mensaje || aviso}</p>}
         {usuarioCreado && <Identificador etiqueta="Identificador de usuario" valor={usuarioCreado} />}
         {error && <p className="error" role="alert">{error}</p>}
@@ -77,14 +71,11 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
           {registro && <label>Nombre<input name="nombre" required maxLength={255} autoComplete="name" /></label>}
           <label>Correo electrónico<input name="correo" type="email" required maxLength={255} autoComplete="username" /></label>
           <label>Contraseña<input name="contrasena" type="password" required maxLength={1024} autoComplete={registro ? "new-password" : "current-password"} /></label>
-          <button disabled={ocupado || bloqueado}>{ocupado || bloqueado ? "Un momento…" : registro ? "Crear cuenta" : administrativa ? "Ingresar a revisión" : "Ingresar"}</button>
-          {!administrativa && <button disabled={ocupado || bloqueado} type="button" className="secundario" onClick={() => { cambiar(!registro); fallar(""); informar(""); }}>
+          <button disabled={ocupado || bloqueado}>{ocupado || bloqueado ? "Un momento…" : registro ? "Crear cuenta" : "Ingresar"}</button>
+          {<button disabled={ocupado || bloqueado} type="button" className="secundario" onClick={() => { cambiar(!registro); fallar(""); informar(""); }}>
             {registro ? "Ya tengo cuenta" : "Registrarme"}
           </button>}
         </form>
-        {!registro && <button disabled={ocupado || bloqueado} type="button" className="secundario acceso-alternativo" onClick={() => { elegirAcceso(!administrativa); fallar(""); informar(""); }}>
-          {administrativa ? "Volver al acceso de organizaciones" : "Acceso para revisión administrativa"}
-        </button>}
         <p className="acceso-seguridad">El registro no asigna permisos administrativos ni habilita una organización automáticamente.</p>
       </section>
     </div>
