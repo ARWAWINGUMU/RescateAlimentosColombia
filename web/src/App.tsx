@@ -23,6 +23,12 @@ export function App() {
 
   const [expediente, abrirExpediente] = useState<{ id: string; visita: number }>();
   useEffect(() => {
+    if (!sesion) return;
+    const contenido = document.getElementById("contenido-principal");
+    contenido?.focus({ preventScroll: true });
+    contenido?.scrollIntoView?.({ block: "start" });
+  }, [vista, sesion]);
+  useEffect(() => {
     if (!expediente) return;
     const titulo = document.getElementById("cum-expediente");
     if (titulo) {
@@ -69,15 +75,17 @@ export function App() {
     finally { bloquear(false); }
   }
 
-  if (!sesion) return <Acceso aviso={aviso} bloqueado={saliendo} alIngresar={s => {
+  if (!sesion) return <Acceso aviso={aviso} bloqueado={saliendo} alIngresar={(s, administrativa) => {
     if (saliendo) return;
     autenticar(s); seleccionar(undefined); mostrarOrg(undefined); informar("");
+    if (administrativa) { seleccionar({ token: s.accessToken, expiraEn: s.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }
   }} />;
 
   const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); navegar("organizacion"); };
   return <EspacioTrabajo vista={vista} navegar={navegar} organizacion={org} perfil={contexto?.perfil} acciones={<>
         <span className="muted">Sesión hasta {new Date(sesion.expiraEn).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</span>
         {contexto && <button className="secundario" onClick={cambiar}>Cambiar organización</button>}
+        {!contexto && <button className="secundario" onClick={() => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }}>Revisión administrativa</button>}
         <button className="secundario" onClick={salir} disabled={saliendo}>Cerrar sesión</button>
     </>}>
       {vista === "inicio" && contexto && <InicioTrabajo organizacion={org} perfil={contexto.perfil} navegar={navegar} />}
@@ -89,17 +97,20 @@ export function App() {
       <ProveedorSesion sesion={contexto} key={contexto.organizacion + ":" + contexto.perfil}>
         <div hidden={vista !== "organizacion"}>
         <div className="contexto"><strong>{org?.nombre ?? "Revisión administrativa"}</strong>
-          <div>{contexto.perfil} {org && "· " + org.estado}</div>
+          <div>{contexto.perfil === "ADMINISTRADOR" ? "Área de revisión" : contexto.perfil === "DONANTE" ? "Donante" : "Organización receptora"} {org && "· " + org.estado}</div>
           {org && <Identificador etiqueta="Identificador de organización" valor={org.id} />}
         </div>
-        <Organizaciones token={contexto.token} administrativa={contexto.perfil === "ADMINISTRADOR"} />
+        {org && <p className="ayuda-campo">Ahora trabajas con <strong>{org.nombre}</strong>. Cambiar de organización no crea una nueva ni concede permisos: cada operación requiere una representación activa. Si tu cuenta representa varias, elige una a la vez.</p>}
+        <Organizaciones token={contexto.token} administrativa={contexto.perfil === "ADMINISTRADOR"} organizacionInicial={org} />
         </div>
         {contexto.perfil !== "ADMINISTRADOR" && <>
           <div id="donaciones" hidden={vista !== "donaciones"}>
+          <p className="guia-contexto">{contexto.perfil === "DONANTE" ? "Publica uno o varios lotes y consulta su resultado más abajo en «Mis lotes». La prevalidación es una ayuda opcional: no publica ni aprueba el alimento." : "Busca un lote y pulsa «Reservar». Elegir un lote abre Mis reservas; la reserva solo se crea cuando confirmas la cantidad."}</p>
           <Donaciones sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
             alSeleccionarLote={contexto.perfil === "RECEPTORA" ? seleccionado => { elegirLote(seleccionado); navegar("reservas"); } : undefined} revisionCatalogo={revisionCatalogo} />
           </div>
           <div id="reservas" hidden={vista !== "reservas"}>
+          <p className="guia-contexto">{contexto.perfil === "DONANTE" ? "Al recoger los alimentos, pide a la receptora el identificador de su reserva y el código de recogida. Registra la cantidad realmente entregada; no es el código de organización." : "Aquí acompañas cada reserva: guarda el código de recogida, compártelo al retirar y confirma después lo recibido, las novedades y el costo de transporte, incluso si fue cero."}</p>
           <Reservas sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
             aviso={contexto.perfil === "RECEPTORA" ? avisoRecepcion : undefined}
             alVerExpediente={contexto.perfil === "RECEPTORA"
@@ -109,7 +120,7 @@ export function App() {
           </div>
         </>}
       </ProveedorSesion>}
-      {contexto && <div id="cumplimiento" hidden={vista !== "cumplimiento"}><Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil + ":" + (expediente?.visita ?? 0)}
+      {contexto && <div id="cumplimiento" hidden={vista !== "cumplimiento"}><p className="guia-contexto">Consulta la trazabilidad con el identificador de una donación, lote o reserva. {contexto.perfil === "RECEPTORA" ? "También puedes abrirla desde «Ver expediente» en tus reservas, sin volver a copiar el código." : "La prevalidación orienta la revisión del lote: no reemplaza la declaración del donante ni certifica la inocuidad."}</p><Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil + ":" + (expediente?.visita ?? 0)}
         expediente={expediente?.id} sesion={contexto} /></div>}
   </EspacioTrabajo>;
 }

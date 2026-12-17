@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { consultarOrganizacion, pedir, type Esquemas, type Organizacion } from "./api";
 import { Identificador } from "./Identificador";
 
-export function Organizaciones({ token, administrativa = false, modo }: { token: string; administrativa?: boolean; modo?: "solicitar" | "consultar" }) {
-  const [org, mostrar] = useState<Organizacion>();
+export function Organizaciones({ token, administrativa = false, modo, organizacionInicial }: { token: string; administrativa?: boolean; modo?: "solicitar" | "consultar"; organizacionInicial?: Organizacion }) {
+  const [org, mostrar] = useState<Organizacion | undefined>(organizacionInicial);
   const [error, fallar] = useState("");
   const [mensaje, informar] = useState("");
   const [ocupado, bloquear] = useState(false);
   const [opcion, elegirOpcion] = useState<"solicitar" | "consultar">("consultar");
   const [tipoIdentificacion, elegirTipo] = useState("");
+  const [pasoRevision, elegirPaso] = useState<"documentos" | "representante" | "decision">("documentos");
   const vista = modo ?? opcion;
   const controlador = useRef<AbortController>();
   useEffect(() => () => controlador.current?.abort(), []);
@@ -19,16 +20,18 @@ export function Organizaciones({ token, administrativa = false, modo }: { token:
     bloquear(true); fallar(""); informar("");
     try {
       const resultado = await accion(intento.signal);
-      if (!intento.signal.aborted) { mostrar(resultado); informar(mensaje); }
+      if (!intento.signal.aborted) { mostrar(resultado); informar(mensaje); return true; }
     } catch (e) {
       if (!intento.signal.aborted) fallar(e instanceof Error ? e.message : "No se pudo completar.");
     } finally { if (!intento.signal.aborted) bloquear(false); }
+    return false;
   }
 
   function consultar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const id = String(new FormData(e.currentTarget).get("id") ?? "").trim();
     mostrar(undefined);
+    elegirPaso("documentos");
     void ejecutar(signal => consultarOrganizacion(id, token, signal), "Expediente actualizado.");
   }
 
@@ -42,7 +45,7 @@ export function Organizaciones({ token, administrativa = false, modo }: { token:
       municipio: texto("municipio"), contacto: texto("contacto"),
     };
     void ejecutar(signal => pedir<Organizacion>("/iam/organizaciones", { method: "POST", token, datos, signal }),
-      "Recibimos tu solicitud. Copia y conserva el código de organización que aparece abajo para revisar su estado. El equipo debe verificarla y asignar sus representantes antes de que puedas operar.");
+      "Recibimos tu solicitud. Copia el código de organización y compártelo con quien realiza la revisión. Crear la solicitud no te asigna representación: hasta que la habiliten, la consulta posterior puede no estar disponible para tu cuenta.");
   }
 
   function evidencia(e: FormEvent<HTMLFormElement>) {
@@ -85,25 +88,30 @@ export function Organizaciones({ token, administrativa = false, modo }: { token:
       evidenciaIds: form.getAll("evidencia").map(String),
     };
     if (datos.evidenciaIds.length !== 2) { fallar("Selecciona una evidencia de identidad y una de representación."); return; }
-    void ejecutar(signal => pedir<Organizacion>(`/iam/organizaciones/${org.id}/representantes`, { method: "POST", token, datos, signal }), "Representante asignado. El usuario puede seleccionar la organización con su identificador.");
+    void ejecutar(signal => pedir<Organizacion>(`/iam/organizaciones/${org.id}/representantes`, { method: "POST", token, datos, signal }), "Representante asignado. El usuario puede seleccionar la organización con su identificador.").then(correcto => { if (correcto) elegirPaso("decision"); });
   }
 
   return <section className="tarjeta">
     <h2>{administrativa ? "Revisión de organizaciones" : vista === "solicitar" ? "Registra tu organización" : "Revisa el estado de tu solicitud"}</h2>
+    {administrativa && <details className="guia-administrativa" open={!org}><summary>¿Cómo se verifica una organización?</summary>
+      <p>Este espacio es para verificar <strong>organizaciones</strong> y asignar sus representantes. No crea ni aprueba cuentas administrativas. Necesitas una cuenta administrativa habilitada para registrar revisiones y decisiones.</p>
+      <ol><li><strong>Abre una solicitud</strong><span>Pega el código que te compartió quien registró la organización.</span></li><li><strong>Revisa los documentos</strong><span>Registra su referencia, resultado y a quién corresponden.</span></li><li><strong>Asigna al representante</strong><span>Vincula su usuario con las evidencias de identidad y representación aceptadas.</span></li><li><strong>Aprueba o rechaza</strong><span>Selecciona las evidencias y explica el motivo. La organización solo se verifica si cumple las reglas.</span></li></ol>
+    </details>}
     {!administrativa && !modo && <div className="acciones"><button type="button" className="secundario" aria-pressed={vista === "consultar"} onClick={() => elegirOpcion("consultar")}>Consultar una solicitud</button><button type="button" className="secundario" aria-pressed={vista === "solicitar"} onClick={() => elegirOpcion("solicitar")}>Registrar una organización</button></div>}
     {error && <p role="alert" className="error">{error}</p>}
     {mensaje && <p role="status" className="aviso">{mensaje}</p>}
     <form onSubmit={consultar} hidden={!administrativa && vista !== "consultar"}>
-      {!administrativa && <p>Usa el código que recibiste al enviar la solicitud. Aquí podrás ver si está pendiente, verificada o suspendida.</p>}
-      <label>{administrativa ? "Consultar expediente por identificador" : "Código de la solicitud"}<input name="id" required aria-describedby={!administrativa ? "ayuda-codigo-solicitud" : undefined} placeholder="Pega el identificador de la organización" pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
+      {!administrativa && <p>Usa el código que recibiste al enviar la solicitud. Para consultar después debes tener representación activa en esa organización o una cuenta administrativa; enviar la solicitud no asigna ese permiso.</p>}
+      <label>{administrativa ? "Consultar expediente por identificador" : "Código de la solicitud"}<input name="id" defaultValue={organizacionInicial?.id} required aria-describedby={!administrativa ? "ayuda-codigo-solicitud" : undefined} placeholder="Pega el identificador de la organización" pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
       {!administrativa && <p id="ayuda-codigo-solicitud" className="ayuda-campo">El código de la solicitud es el mismo UUID de la organización. No ingreses aquí tu NIT.</p>}
       <button disabled={ocupado}>{ocupado ? "Consultando…" : administrativa ? "Consultar expediente" : "Ver estado de mi solicitud"}</button>
     </form>
     {!administrativa && <form onSubmit={solicitar} hidden={vista !== "solicitar"} className="organizacion-formulario">
-        <p>Cuéntanos a quién representas. Después de enviar la solicitud, recibirás un código para consultar la revisión.</p>
+        <p>Cuéntanos a quién representas. Después de enviar la solicitud, recibirás un código para compartir con quien realizará la revisión.</p>
+        <p className="ayuda-campo">Si la organización ya existe, no la registres de nuevo: usa «Entrar a mi organización». El tipo de participación describe a la organización, no te asigna un rol personal.</p>
         <fieldset><legend>1. Datos de la organización</legend>
         <label>Nombre de la organización<input name="nombre" required maxLength={255} placeholder="Nombre del establecimiento o entidad" autoComplete="organization" /></label>
-        <label>¿Cómo participará?<select name="perfil"><option value="DONANTE">Donante — quiero compartir excedentes</option><option value="RECEPTORA">Receptora — quiero recibir alimentos</option></select></label>
+        <label>¿Cómo participará?<select name="perfil" required defaultValue=""><option value="" disabled>Selecciona cómo participará</option><option value="DONANTE">Donante — quiero compartir excedentes</option><option value="RECEPTORA">Receptora — quiero recibir alimentos</option></select></label>
         <label>Tipo de identificación<select name="tipo" required value={tipoIdentificacion} onChange={evento => elegirTipo(evento.target.value)}><option value="" disabled>Selecciona el tipo de identificación</option><option value="NIT">NIT — Identificación tributaria</option><option value="CC">CC — Cédula de ciudadanía</option><option value="CE">CE — Cédula de extranjería</option><option value="OTRO">Otro tipo de identificación</option></select></label>
         {tipoIdentificacion === "OTRO" && <label>Indica el tipo de identificación<input name="tipoOtro" required maxLength={255} /></label>}
         <label>Número de identificación<input name="identificacion" required maxLength={255} placeholder="Número del documento seleccionado" /></label>
@@ -115,14 +123,22 @@ export function Organizaciones({ token, administrativa = false, modo }: { token:
         <button disabled={ocupado}>{ocupado ? "Enviando…" : "Enviar solicitud de registro"}</button>
       </form>}
     {org && <div className="solo-lectura">
-      <h3>{org.nombre} · {org.estado}</h3><p>{org.perfil} · {org.municipio} · Versión {org.version}</p>
+      <h3>{org.nombre} · {org.estado}</h3>
+      <dl className="organizacion-datos"><div><dt>Participación</dt><dd>{org.perfil === "DONANTE" ? "Donante" : "Organización receptora"}</dd></div><div><dt>Municipio</dt><dd>{org.municipio}</dd></div><div><dt>Identificación</dt><dd>{org.identificacionTipo} {org.identificacionValor}</dd></div><div><dt>Contacto</dt><dd>{org.contacto}</dd></div></dl>
       <Identificador etiqueta="Identificador de organización" valor={org.id} />
+      <p className="siguiente-paso"><strong>Siguiente paso: </strong>{org.estado === "Pendiente" ? administrativa ? "Revisa las evidencias y la representación antes de registrar la decisión." : "Comparte el código con quien realiza la revisión. La verificación y la representación se gestionan por separado." : org.estado === "Verificada" ? "La organización está verificada. Cada usuario necesita además su representación activa para operar." : org.estado === "Suspendida" ? "No se permiten nuevas operaciones. Las entregas en curso siguen las reglas de cierre acordadas." : "Contacta a quien realizó la revisión para conocer las correcciones necesarias antes de reenviar."}</p>
       <h4>Evidencias registradas</h4>
       {!org.evidencias.length && <p>No hay evidencias registradas.</p>}
       <ul>{org.evidencias.map(e => <li key={e.id}>{e.criterio} · {e.resultado} · {e.tipo} · {e.emisor}<br /><small>Referencia: {e.referencia}</small></li>)}</ul>
       {administrativa && <>
-        <details><summary>Registrar revisión documental</summary><form onSubmit={evidencia}>
-          <label>Criterio<select name="criterio">{["IDENTIDAD", "REPRESENTACION", "ESAL", "OBJETO_SOCIAL", "LOGISTICA"].map(c => <option key={c}>{c}</option>)}</select></label>
+        <div className="revision-etapas" role="group" aria-label="Pasos de revisión">
+          {([['documentos', '1. Documentos'], ['representante', '2. Representante'], ['decision', '3. Decisión']] as const).map(([paso, titulo]) => <button key={paso} type="button" className="secundario" aria-pressed={pasoRevision === paso} onClick={() => elegirPaso(paso)}>{titulo}</button>)}
+        </div>
+        <section id="iam-documentos" className="revision-paso" hidden={pasoRevision !== "documentos"}><h4>1. Revisa y registra los documentos</h4>
+        <p className="ayuda-campo">Donante: identidad y representación. Receptora: ESAL, objeto social y logística; para asignar un representante también necesitas identidad y representación. Registra el UUID del usuario en la evidencia de representación.</p>
+        {!(["Pendiente", "Rechazada"].includes(org.estado)) && <p className="aviso">El registro documental está disponible en estado Pendiente o Rechazada.</p>}
+        <form onSubmit={evidencia}><fieldset disabled={ocupado || !["Pendiente", "Rechazada"].includes(org.estado)}><legend>Documento y resultado de su revisión</legend>
+          <label>Criterio<select name="criterio">{Object.entries({IDENTIDAD: "Identidad de la persona", REPRESENTACION: "Facultad para representar a la organización", ESAL: "Constitución de entidad sin ánimo de lucro", OBJETO_SOCIAL: "Objeto social", LOGISTICA: "Capacidad y certificación logística"}).map(([c, texto]) => <option value={c} key={c}>{c} — {texto}</option>)}</select></label>
           <label>Referencia documental<input name="referencia" required maxLength={2048} /></label>
           <label>Tipo de documento<input name="tipo" required maxLength={255} /></label>
           <label>Emisor<input name="emisor" required maxLength={255} /></label>
@@ -131,25 +147,28 @@ export function Organizaciones({ token, administrativa = false, modo }: { token:
           <label>Identificador del representante (si aplica)<input name="usuario" pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
           <label>Resultado<select name="resultado"><option>Pendiente</option><option>Aceptada</option><option>Rechazada</option></select></label>
           <button disabled={ocupado}>Registrar evidencia</button>
-        </form></details>
-        <form key={org.id + ":" + org.version} onSubmit={decidir}>
-          <h4>Decisión administrativa</h4>
-          <p className="muted">Selecciona las evidencias que respaldan la decisión. IAM verifica su suficiencia y el conflicto de interés.</p>
-          {org.evidencias.map(e => <label key={e.id}><span><input type="checkbox" name="evidencia" value={e.id} /> {e.criterio} · {e.resultado}</span></label>)}
-          <label>Decisión<select name="decision"><option value="aprobar">Aprobar</option><option value="rechazar">Rechazar</option></select></label>
-          <label>Motivo<textarea name="motivo" required maxLength={2048} /></label>
-          <button disabled={ocupado}>Registrar decisión</button>
-        </form>
-        <details><summary>Asignar representante</summary>
-          <p className="muted">Prepara las evidencias de identidad y representación aceptadas para ese usuario antes de verificar la organización.</p>
-          <form onSubmit={representar}>
-            <label>Identificador del usuario<input name="usuario" required pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" /></label>
+        </fieldset></form></section>
+        <section className="revision-paso" hidden={pasoRevision !== "representante"}><h4>2. Asigna al representante</h4>
+          <p className="ayuda-campo">Verificar la organización no crea una representación. Selecciona exactamente dos documentos aceptados: uno de IDENTIDAD y uno de REPRESENTACION. El documento de representación debe corresponder al usuario indicado.</p>
+          {!["Pendiente", "Verificada"].includes(org.estado) && <p className="aviso">La representación se asigna con la organización Pendiente o Verificada.</p>}
+          <form onSubmit={representar}><fieldset disabled={ocupado || !["Pendiente", "Verificada"].includes(org.estado)}><legend>Usuario que operará por esta organización</legend>
+            <label>Identificador del usuario<input name="usuario" required pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" placeholder="UUID recibido al registrar su cuenta" /></label>
+            {!org.evidencias.some(e => e.resultado === "Aceptada" && e.criterio === "REPRESENTACION") && <p className="ayuda-campo">Primero registra y acepta las evidencias de identidad y representación en el paso 1.</p>}
             {org.evidencias.filter(e => e.resultado === "Aceptada" && ["IDENTIDAD", "REPRESENTACION"].includes(e.criterio)).map(e =>
               <label key={e.id}><span><input type="checkbox" name="evidencia" value={e.id} /> {e.criterio} · Usuario {e.usuarioRepresentadoId || "sin vínculo indicado"}</span></label>)}
-            <label>Motivo del alta<textarea name="motivo" required maxLength={2048} /></label>
+            <label>Motivo de la representación<textarea name="motivo" required maxLength={2048} /></label>
             <button disabled={ocupado}>Asignar representante</button>
-          </form>
-        </details>
+          </fieldset></form>
+        </section>
+        <section className="revision-paso" hidden={pasoRevision !== "decision"}><h4>3. Registra la decisión</h4>
+        {org.estado !== "Pendiente" && <p className="aviso">La decisión ya no está disponible: la organización está {org.estado.toLowerCase()}. No se enviará otra aprobación.</p>}
+        <form key={org.id + ":" + org.version} onSubmit={decidir}><fieldset disabled={ocupado || org.estado !== "Pendiente"}><legend>Decisión administrativa</legend>
+          <p className="muted">Selecciona las evidencias que respaldan la decisión. IAM verifica su suficiencia y el conflicto de interés.</p>
+          {org.evidencias.map(e => <div key={e.id}><label><span><input type="checkbox" name="evidencia" value={e.id} /> {e.criterio} · {e.resultado}</span></label><small className="ayuda-campo">{e.tipo} · {e.emisor} · Referencia: {e.referencia}</small></div>)}
+          <label>Decisión<select name="decision" required defaultValue=""><option value="" disabled>Selecciona una decisión</option><option value="aprobar">Aprobar — verificar organización</option><option value="rechazar">Rechazar — requiere correcciones</option></select></label>
+          <label>Motivo<textarea name="motivo" required maxLength={2048} /></label>
+          <button disabled={ocupado}>Registrar decisión</button>
+        </fieldset></form></section>
       </>}
     </div>}
   </section>;

@@ -29,6 +29,7 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, acciones,
   const boton = (destino: Vista) => <button key={destino} type="button" aria-current={vista === destino ? "page" : undefined}
     onClick={() => navegar(destino)}><Icono vista={destino} /><span>{etiquetas[destino]}</span>{vista === destino && <i aria-hidden="true" />}</button>;
   return <div className="app espacio">
+    <a className="salto-contenido" href="#contenido-principal">Ir al contenido</a>
     <aside className="espacio-lateral">
       <div className="marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
       <nav aria-label="Espacio de trabajo"><p>Espacio de trabajo</p>{principales.map(boton)}</nav>
@@ -39,25 +40,26 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, acciones,
       <header className="espacio-cabecera">
         <div className="espacio-ruta">Espacio de trabajo <span aria-hidden="true">›</span> <strong>{etiquetas[vista]}</strong></div>
         <div className="espacio-cuenta"><span className="espacio-avatar" aria-hidden="true">{organizacion?.nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("") || "RA"}</span>
-          <div><strong>{organizacion?.nombre ?? (perfil === "ADMINISTRADOR" ? "Revisión administrativa" : "Tu cuenta")}</strong><small>{perfil === "DONANTE" ? "Donante" : perfil === "RECEPTORA" ? "Organización receptora" : perfil === "ADMINISTRADOR" ? "Administración" : "Selecciona una organización"}</small></div>
+          <div><strong>{organizacion?.nombre ?? (perfil === "ADMINISTRADOR" ? "Revisión administrativa" : "Tu cuenta")}</strong><small>{perfil === "DONANTE" ? "Donante" : perfil === "RECEPTORA" ? "Organización receptora" : perfil === "ADMINISTRADOR" ? "Acceso de revisión" : "Selecciona una organización"}</small></div>
           {organizacion && <span className="espacio-estado">{organizacion.estado}</span>}
           <div className="espacio-controles">{acciones}</div>
         </div>
       </header>
-      <main className="espacio-contenido">{children}</main>
+      <main id="contenido-principal" className="espacio-contenido" tabIndex={-1}>{children}</main>
     </div>
   </div>;
 }
 
 export function InicioTrabajo({ organizacion, perfil, navegar }: { organizacion?: Organizacion; perfil?: string; navegar: (vista: Vista) => void }) {
   const donante = perfil === "DONANTE";
+  const requiereRevision = organizacion && organizacion.estado !== "Verificada";
   return <section className="espacio-inicio">
     <h1>{organizacion ? `Hola, ${organizacion.nombre}` : perfil ? "Revisión administrativa" : "Bienvenido a tu espacio de trabajo"}</h1>
-    <p className="muted">{donante ? "Este es tu espacio para donar excedentes y coordinar sus recogidas." : perfil === "RECEPTORA" ? "Encuentra alimentos disponibles y acompaña las reservas de tu organización." : "Selecciona una organización o consulta tus solicitudes para continuar."}</p>
+    <p className="muted">{donante ? "Este es tu espacio para donar excedentes y coordinar sus recogidas." : perfil === "RECEPTORA" ? "Encuentra alimentos disponibles y acompaña las reservas de tu organización." : perfil === "ADMINISTRADOR" ? "Revisa organizaciones, registra evidencias y toma decisiones justificadas con tu cuenta administrativa." : "Selecciona una organización o consulta tus solicitudes para continuar."}</p>
     <section className="espacio-destacado">
-      <Cosecha /><div><span>Rescate de alimentos</span><h2>{donante ? "Dale una segunda vida a tus alimentos" : "Conectamos alimentos con nuevas oportunidades"}</h2>
-        <p>{donante ? "Publica tus excedentes para que una organización verificada pueda reservarlos y recogerlos directamente." : "Cada publicación, reserva y entrega tiene un lugar en este espacio de trabajo."}</p>
-        <button onClick={() => navegar(perfil && perfil !== "ADMINISTRADOR" ? "donaciones" : "organizacion")}>{donante ? "+ Publicar donación" : perfil === "RECEPTORA" ? "Explorar alimentos" : "Gestionar mi organización"}</button>
+      <Cosecha /><div><span>Rescate de alimentos</span><h2>{requiereRevision ? `Tu organización está ${organizacion.estado.toLowerCase()}` : donante ? "Dale una segunda vida a tus alimentos" : "Conectamos alimentos con nuevas oportunidades"}</h2>
+        <p>{requiereRevision ? "Las nuevas publicaciones y reservas requieren una organización verificada. Consulta su estado; las entregas ya iniciadas conservan sus reglas de cierre." : donante ? "Publica tus excedentes para que una organización verificada pueda reservarlos y recogerlos directamente." : "Cada publicación, reserva y entrega tiene un lugar en este espacio de trabajo."}</p>
+        <button onClick={() => navegar(!requiereRevision && perfil && perfil !== "ADMINISTRADOR" ? "donaciones" : "organizacion")}>{requiereRevision ? "Ver estado de mi organización" : donante ? "+ Publicar donación" : perfil === "RECEPTORA" ? "Explorar alimentos" : perfil === "ADMINISTRADOR" ? "Revisar una organización" : "Gestionar mi organización"}</button>
       </div>
     </section>
     {perfil && perfil !== "ADMINISTRADOR" && <div className="espacio-atajos">

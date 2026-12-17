@@ -60,3 +60,15 @@ it("un 401 en una petición autenticada vuelve al acceso", async () => {
   expect(screen.getByRole("button", { name: "Ingresar" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull();
 });
+
+it("el acceso administrativo abre revisión sin selector de organizaciones ni vistas de donante", async () => {
+  red(); render(<App />); const usuario = userEvent.setup();
+  await usuario.click(screen.getByRole("button", { name: "Acceso para revisión administrativa" }));
+  await usuario.type(screen.getByLabelText("Correo electrónico"), "admin@example.org");
+  await usuario.type(screen.getByLabelText("Contraseña"), "fixture");
+  await usuario.click(screen.getByRole("button", { name: "Ingresar a revisión" }));
+  expect(await screen.findByRole("heading", { name: "Revisión de organizaciones" })).toBeTruthy();
+  expect(screen.getByLabelText("Consultar expediente por identificador")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Mis donaciones" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull();
+});

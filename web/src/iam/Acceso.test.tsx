@@ -6,6 +6,21 @@ import { Acceso } from "./Acceso";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+it("el acceso administrativo elige la vista pero no envía roles ni concede permisos", async () => {
+  const sesion = { accessToken: "fixture-token", tokenType: "bearer", expiraEn: "2026-12-20T00:00:00Z" };
+  const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(sesion), { status: 201 }));
+  vi.stubGlobal("fetch", fetch);
+  const recibir = vi.fn(); const usuario = userEvent.setup();
+  render(<Acceso alIngresar={recibir} />);
+  await usuario.click(screen.getByRole("button", { name: "Acceso para revisión administrativa" }));
+  expect(screen.queryByRole("button", { name: "Registrarme" })).toBeNull();
+  await usuario.type(screen.getByLabelText("Correo electrónico"), "admin@example.org");
+  await usuario.type(screen.getByLabelText("Contraseña"), "fixture");
+  await usuario.click(screen.getByRole("button", { name: "Ingresar a revisión" }));
+  expect(recibir).toHaveBeenCalledWith(sesion, true);
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ correo: "admin@example.org", contrasena: "fixture" });
+});
+
 it("mantiene visible el UUID del registro al alternar entre acceso y registro", async () => {
   const id = "566e94fb-ac92-42ab-b4b6-295793bdc5dd";
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ id }), { status: 201 })));

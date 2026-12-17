@@ -10,7 +10,7 @@ export function OrganizacionInicial({ token, alElegir, alAdministrar }: {
   const opciones = [
     { id: "entrar" as const, titulo: "Entrar a mi organización", descripcion: "Ya represento a una organización y tengo su código de organización." },
     { id: "solicitar" as const, titulo: "Registrar mi organización", descripcion: "Quiero solicitar el registro de un donante o una organización receptora." },
-    { id: "consultar" as const, titulo: "Consultar mi solicitud", descripcion: "Ya envié una solicitud y quiero revisar su estado." },
+    { id: "consultar" as const, titulo: "Consultar mi solicitud", descripcion: "Tengo el código y ya cuento con representación activa o permisos administrativos." },
   ];
   return <section className="organizacion-inicial" aria-labelledby="titulo-organizacion">
     <div className="espacio-titulo"><h2 id="titulo-organizacion">Comencemos con tu organización</h2><p className="muted">Elige la opción que corresponda a tu caso. Crear una cuenta y registrar una organización son pasos diferentes.</p></div>
