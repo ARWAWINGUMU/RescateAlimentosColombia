@@ -25,8 +25,8 @@ Se conservan permisos y registro por UUID. La corrección de visibilidad adminis
 
 ## Revisión administrativa
 
-1. Elegir el acceso de revisión e iniciar sesión con la cuenta administrativa habilitada.
-2. Elegir una tarjeta de la bandeja administrativa, con nombre, perfil y estado. La bandeja se puede actualizar y recorrer en páginas de 50. La entrada por código queda como alternativa secundaria.
+1. Iniciar sesión en el formulario único; el permiso administrativo confirmado abre revisión.
+2. Buscar por nombre o filtrar por estado en la lista administrativa; ordenar por fecha y pulsar Revisar. El filtrado y la paginación de 50 se ejecutan en el servidor. La entrada por código queda como alternativa secundaria.
 3. Registrar documentos y su resultado de revisión. Para un donante se revisan identidad y representación; para receptora, ESAL, objeto social y logística. La asignación de representante usa además identidad y representación aceptadas.
 4. Asignar el usuario representante con dos evidencias adecuadas. No se autoasigna al solicitante ni al administrador.
 5. Elegir expresamente aprobar o rechazar, seleccionar las evidencias y explicar el motivo. El servidor controla suficiencia, versión y conflicto de interés.
@@ -59,6 +59,11 @@ La autoría no concede membresía: este seguimiento es de solo lectura. Las evid
 
 ## Bandeja administrativa
 
-El administrador global confirmado por el servidor entra directamente a revisión, incluso con el botón común Ingresar. La bandeja muestra tarjetas de todas las organizaciones para revisar y consultar decisiones previas, en páginas de hasta 50. Una tarjeta abre el expediente autorizado y enfoca su encabezado; las acciones de documentos, representación y decisión siguen siendo las existentes. Actualizar bandeja renueva los estados. No hay aprobaciones automáticas ni permisos nuevos para cuentas comunes. Las solicitudes propias siguen siendo una lista privada distinta.
+El administrador global confirmado por el servidor entra directamente a revisión, incluso con el botón común Ingresar. La bandeja muestra una lista de organizaciones para revisar y consultar decisiones previas, con búsqueda literal por nombre, filtros y orden por fecha. Revisar abre el expediente autorizado y enfoca su encabezado; las acciones de documentos, representación y decisión siguen siendo las existentes. Actualizar bandeja renueva los estados. No hay aprobaciones automáticas ni permisos nuevos para cuentas comunes. Las solicitudes propias siguen siendo una lista privada distinta.
 
 Comprobación real local: admin ve cinco organizaciones; las cuentas donante y receptora reciben 403 al intentar leer la bandeja. Navegador: ingreso común administrativo y apertura de una solicitud pendiente correctos, sin modificarla.
+## Lista extensa y menú de cuenta
+
+La bandeja inicia en Pendientes; Aprobadas corresponde al estado Verificada del dominio. Ofrece también Rechazadas, Suspendidas y Todas. Buscar se envía al servidor junto al estado y orden, reiniciando la página. El total determina las páginas; no se descarga la colección completa para filtrar en el navegador. La fecha procede de SolicitudCreada; los registros sin fecha se muestran como tales y al final. Solicitud anterior/siguiente permite recorrer los resultados de la página.
+
+El ingreso es único. Nombre y avatar abren las acciones de sesión y contexto, ocultas hasta desplegar el perfil. Se cierra con Escape, clic fuera o al elegir una acción. No se guardan tokens en almacenamiento del navegador. En móvil, solo la tabla tiene desplazamiento horizontal, no la página completa.
