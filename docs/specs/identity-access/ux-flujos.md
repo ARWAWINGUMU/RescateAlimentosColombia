@@ -26,7 +26,7 @@ Se conservan permisos y registro por UUID. La corrección de visibilidad adminis
 ## Revisión administrativa
 
 1. Elegir el acceso de revisión e iniciar sesión con la cuenta administrativa habilitada.
-2. Consultar el código que comparte el solicitante. No existe bandeja de todas las solicitudes en el contrato actual.
+2. Elegir una tarjeta de la bandeja administrativa, con nombre, perfil y estado. La bandeja se puede actualizar y recorrer en páginas de 50. La entrada por código queda como alternativa secundaria.
 3. Registrar documentos y su resultado de revisión. Para un donante se revisan identidad y representación; para receptora, ESAL, objeto social y logística. La asignación de representante usa además identidad y representación aceptadas.
 4. Asignar el usuario representante con dos evidencias adecuadas. No se autoasigna al solicitante ni al administrador.
 5. Elegir expresamente aprobar o rechazar, seleccionar las evidencias y explicar el motivo. El servidor controla suficiencia, versión y conflicto de interés.
@@ -43,7 +43,7 @@ Las acciones incompatibles con el estado aparecen deshabilitadas junto a una exp
 
 ## Lo que requiere otro alcance
 
-Las lecturas propias y la identificación del permiso administrativo se incorporan de forma aditiva para revisión conjunta de API y SPA. La bandeja administrativa de solicitudes ajenas continúa fuera del contrato actual. Mis organizaciones exige membresía; Mis solicitudes usa la autoría del registro, aunque no exista membresía. Ninguna lista se amplía por tener administración global. Se conservan sesiones, revisión y autorización por operación.
+Las lecturas propias y la identificación del permiso administrativo se incorporan de forma aditiva para revisión conjunta de API y SPA. La bandeja administrativa usa un contrato separado, exclusivo de administración global activa. Mis organizaciones exige membresía; Mis solicitudes usa la autoría del registro, aunque no exista membresía. Ninguna lista propia se amplía por tener administración global. Se conservan sesiones, revisión y autorización por operación.
 
 ## Mis organizaciones
 
@@ -56,3 +56,9 @@ Validación de este incremento: 62 pruebas web, 96 IAM sin integración y una pr
 Tras registrar una organización se abre Mis solicitudes. Cada tarjeta muestra nombre, participación y estado; Ver detalles consulta los datos presentados y el último motivo de decisión. Actualizar solicitudes vuelve a consultar el servidor. Sin solicitudes aparece Registrar mi organización; un error no se presenta como lista vacía. El UUID solo queda como opción para compartir con revisión, nunca como entrada obligatoria para consultar lo propio.
 
 La autoría no concede membresía: este seguimiento es de solo lectura. Las evidencias y acciones administrativas mantienen sus permisos anteriores. Validación: 66 pruebas web, 98 de IAM sin integración y una prueba PostgreSQL aislada aprobadas; compilación correcta. Por HTTP real, las cuentas demo donante y receptora consultan una solicitud propia cada una y su detalle; administración sin autoría consulta cero. Se cierran las sesiones de comprobación. RTM: 0 errores, 23 avisos de consolidación; arquitectura: 0 violaciones, 4 avisos existentes.
+
+## Bandeja administrativa
+
+El administrador global confirmado por el servidor entra directamente a revisión, incluso con el botón común Ingresar. La bandeja muestra tarjetas de todas las organizaciones para revisar y consultar decisiones previas, en páginas de hasta 50. Una tarjeta abre el expediente autorizado y enfoca su encabezado; las acciones de documentos, representación y decisión siguen siendo las existentes. Actualizar bandeja renueva los estados. No hay aprobaciones automáticas ni permisos nuevos para cuentas comunes. Las solicitudes propias siguen siendo una lista privada distinta.
+
+Comprobación real local: admin ve cinco organizaciones; las cuentas donante y receptora reciben 403 al intentar leer la bandeja. Navegador: ingreso común administrativo y apertura de una solicitud pendiente correctos, sin modificarla.
