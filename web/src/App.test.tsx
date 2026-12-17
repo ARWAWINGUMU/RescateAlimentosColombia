@@ -22,11 +22,12 @@ async function ingresar() {
   return usuario;
 }
 
-function red() {
+function red(administradorGlobal = false) {
   const fetch = vi.fn(async (ruta: string, opciones?: RequestInit) => {
     if (ruta === "/api/iam/sesiones") return new Response(JSON.stringify({
       accessToken: "fixture-token-no-real", tokenType: "bearer", expiraEn: new Date(Date.now() + 1_800_000).toISOString(),
     }), { status: 201 });
+    if (ruta === "/api/iam/sesiones/actual" && opciones?.method !== "DELETE") return Response.json({ usuarioId: "24b31081-e6d5-4b27-8dd2-81265ab86aa1", nombre: "Fixture", administradorGlobal });
     if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
     if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
     return new Response("{}", { status: 404 });
@@ -62,7 +63,7 @@ it("un 401 en una petición autenticada vuelve al acceso", async () => {
 });
 
 it("el acceso administrativo abre revisión sin selector de organizaciones ni vistas de donante", async () => {
-  red(); render(<App />); const usuario = userEvent.setup();
+  red(true); render(<App />); const usuario = userEvent.setup();
   await usuario.click(screen.getByRole("button", { name: "Acceso para revisión administrativa" }));
   await usuario.type(screen.getByLabelText("Correo electrónico"), "admin@example.org");
   await usuario.type(screen.getByLabelText("Contraseña"), "fixture");
@@ -71,4 +72,11 @@ it("el acceso administrativo abre revisión sin selector de organizaciones ni vi
   expect(screen.getByLabelText("Consultar expediente por identificador")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Mis donaciones" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull();
+});
+
+it("una cuenta normal no ve entradas administrativas después de autenticar", async () => {
+  red(false); render(<App />); await ingresar();
+  expect(screen.queryByRole("button", { name: "Revisión administrativa" })).toBeNull();
+  expect(screen.queryByText("Acceso para administradores de la plataforma")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Abrir revisión administrativa" })).toBeNull();
 });

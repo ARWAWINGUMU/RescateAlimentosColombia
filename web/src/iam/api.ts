@@ -3,6 +3,7 @@ import type { components } from "./contrato";
 export type Esquemas = components["schemas"];
 export type Sesion = Esquemas["SesionPublica"];
 export type Organizacion = Esquemas["OrganizacionRespuesta"];
+export type IdentidadSesion = Esquemas["IdentidadSesionPublica"];
 
 export class ErrorApi extends Error {
     constructor(public estado: number, mensaje: string, public requestId?: string, public codigo?: string) {
@@ -83,6 +84,14 @@ export const registrar = (datos: Esquemas["Registro"], signal?: AbortSignal) =>
 
 export const iniciar = (datos: Esquemas["Credenciales"], signal?: AbortSignal) =>
   pedir<Sesion>("/iam/sesiones", { method: "POST", datos, signal });
+
+export async function consultarSesion(token: string, signal?: AbortSignal): Promise<IdentidadSesion> {
+  const identidad = await pedir<IdentidadSesion>("/iam/sesiones/actual", { token, signal });
+  if (!identidad || typeof identidad.administradorGlobal !== "boolean" || typeof identidad.usuarioId !== "string" || typeof identidad.nombre !== "string") {
+    throw new ErrorApi(0, "No se pudieron verificar los permisos de tu cuenta. Vuelve a ingresar.");
+  }
+  return identidad;
+}
 
 export const cerrar = (token: string) =>
   pedir<void>("/iam/sesiones/actual", { method: "DELETE", token });

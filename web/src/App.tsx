@@ -3,7 +3,7 @@ import { Acceso } from "./iam/Acceso";
 import { Identificador } from "./iam/Identificador";
 import { EspacioTrabajo, InicioTrabajo, type Vista } from "./iam/EspacioTrabajo";
 import { OrganizacionInicial } from "./iam/OrganizacionInicial";
-import { cerrar, type Organizacion, type Sesion } from "./iam/api";
+import { cerrar, type IdentidadSesion, type Organizacion, type Sesion } from "./iam/api";
 import { ProveedorSesion, representar, type SesionTrabajo } from "./iam/sesion";
 import { avisoRecepcion } from "./reservas/aviso";
 import { Reservas } from "./reservas/Reservas";
@@ -13,6 +13,7 @@ import { Cumplimiento } from "./cumplimiento/Cumplimiento";
 
 export function App() {
   const [sesion, autenticar] = useState<Sesion>();
+  const [identidad, identificar] = useState<IdentidadSesion>();
   const [contexto, seleccionar] = useState<SesionTrabajo>();
   const [org, mostrarOrg] = useState<Organizacion>();
   const [lote, elegirLote] = useState<{id:string; alimento:string; disponible:string; unidad:string}>();
@@ -41,7 +42,7 @@ export function App() {
   function limpiar(mensaje: string) {
     abrirExpediente(undefined);
     navegar("inicio");
-    autenticar(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); informar(mensaje);
+    autenticar(undefined); identificar(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); informar(mensaje);
   }
   useEffect(() => {
     if (!sesion) return;
@@ -75,24 +76,24 @@ export function App() {
     finally { bloquear(false); }
   }
 
-  if (!sesion) return <Acceso aviso={aviso} bloqueado={saliendo} alIngresar={(s, administrativa) => {
+  if (!sesion) return <Acceso aviso={aviso} bloqueado={saliendo} alIngresar={(s, cuenta, administrativa) => {
     if (saliendo) return;
-    autenticar(s); seleccionar(undefined); mostrarOrg(undefined); informar("");
-    if (administrativa) { seleccionar({ token: s.accessToken, expiraEn: s.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }
+    autenticar(s); identificar(cuenta); seleccionar(undefined); mostrarOrg(undefined); informar("");
+    if (administrativa && cuenta.administradorGlobal) { seleccionar({ token: s.accessToken, expiraEn: s.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }
   }} />;
 
   const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); navegar("organizacion"); };
   return <EspacioTrabajo vista={vista} navegar={navegar} organizacion={org} perfil={contexto?.perfil} acciones={<>
         <span className="muted">Sesión hasta {new Date(sesion.expiraEn).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</span>
         {contexto && <button className="secundario" onClick={cambiar}>Cambiar organización</button>}
-        {!contexto && <button className="secundario" onClick={() => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }}>Revisión administrativa</button>}
+        {!contexto && identidad?.administradorGlobal && <button className="secundario" onClick={() => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }}>Revisión administrativa</button>}
         <button className="secundario" onClick={salir} disabled={saliendo}>Cerrar sesión</button>
     </>}>
       {vista === "inicio" && contexto && <InicioTrabajo organizacion={org} perfil={contexto.perfil} navegar={navegar} />}
       {vista === "ayuda" && <section className="tarjeta"><h1>Ayuda y recursos</h1><p>Selecciona tu organización usando su UUID. En «Mi organización» puedes consultar y copiar el identificador; el registro no verifica una organización automáticamente.</p><p>Usa el catálogo o tus donaciones para gestionar alimentos, las reservas para la recogida y recepción, y cumplimiento para consultar la trazabilidad. Los permisos de cada operación los comprueba el servidor.</p><button className="secundario" onClick={() => navegar("organizacion")}>Ir a mi organización</button></section>}
       {!contexto ? <div hidden={vista !== "inicio" && vista !== "organizacion"} className="espacio-preparacion"><OrganizacionInicial key={sesion.accessToken} token={sesion.accessToken}
         alElegir={organizacion => { mostrarOrg(organizacion); seleccionar(representar(sesion.accessToken, sesion.expiraEn, organizacion)); navegar("inicio"); }}
-        alAdministrar={() => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }} />
+        alAdministrar={identidad?.administradorGlobal ? () => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); } : undefined} />
         </div> :
       <ProveedorSesion sesion={contexto} key={contexto.organizacion + ":" + contexto.perfil}>
         <div hidden={vista !== "organizacion"}>

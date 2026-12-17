@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { consultarOrganizacion, type Organizacion } from "./api";
 
 export function SeleccionarContexto({ token, alElegir, alAdministrar }: {
-  token: string; alElegir: (org: Organizacion) => void; alAdministrar: () => void;
+  token: string; alElegir: (org: Organizacion) => void; alAdministrar?: () => void;
 }) {
   const [error, fallar] = useState("");
   const [ocupado, bloquear] = useState(false);
@@ -30,10 +30,10 @@ export function SeleccionarContexto({ token, alElegir, alAdministrar }: {
       <p id="ayuda-codigo-organizacion" className="ayuda-campo">Es el identificador (UUID) que se genera al registrar la organización. No es el NIT ni tu identificador de usuario. El sistema comprobará que tengas permiso para representarla.</p>
       <button disabled={ocupado}>{ocupado ? "Consultando…" : "Continuar"}</button>
     </form>
-    <details className="organizacion-admin"><summary>Acceso para administradores de la plataforma</summary>
+    {alAdministrar && <details className="organizacion-admin"><summary>Acceso para administradores de la plataforma</summary>
     <p className="muted">Solo para las personas encargadas de verificar organizaciones.</p>
     <button className="secundario" onClick={alAdministrar}>Abrir revisión administrativa</button>
     <p className="muted">Esta opción abre la vista; los permisos se verifican en cada operación.</p>
-    </details>
+    </details>}
   </section>;
 }

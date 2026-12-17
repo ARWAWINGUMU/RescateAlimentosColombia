@@ -26,6 +26,7 @@ function red() {
     if (ruta === "/api/iam/sesiones") return new Response(JSON.stringify({
       accessToken: "fixture-token-no-real", tokenType: "bearer", expiraEn: new Date(Date.now() + 1_800_000).toISOString(),
     }), { status: 201 });
+    if (ruta === "/api/iam/sesiones/actual" && opciones?.method !== "DELETE") return Response.json({ usuarioId: "24b31081-e6d5-4b27-8dd2-81265ab86aa1", nombre: "Fixture", administradorGlobal: false });
     if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
     if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
     if (ruta.startsWith("/api/lotes/propios?")) return new Response(JSON.stringify({ lotes: [], total: 0 }));

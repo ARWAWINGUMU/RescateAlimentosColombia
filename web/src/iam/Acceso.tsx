@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { iniciar, registrar, type Sesion } from "./api";
+import { cerrar, consultarSesion, iniciar, registrar, type IdentidadSesion, type Sesion } from "./api";
 import { Identificador } from "./Identificador";
 import { Cosecha } from "./Cosecha";
 
-export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (sesion: Sesion, administrativa?: boolean) => void; aviso?: string; bloqueado?: boolean }) {
+export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (sesion: Sesion, identidad: IdentidadSesion, administrativa: boolean) => void; aviso?: string; bloqueado?: boolean }) {
   const [registro, cambiar] = useState(false);
   const [ocupado, bloquear] = useState(false);
   const [error, fallar] = useState("");
@@ -32,9 +32,16 @@ export function Acceso({ alIngresar, aviso, bloqueado = false }: { alIngresar: (
         informar("Cuenta creada. Ya puedes ingresar. Conserva tu identificador para los trámites de representación. Tu organización se verifica por separado.");
       } else {
         const sesion = await iniciar({ correo, contrasena }, controlador.signal);
+        let identidad: IdentidadSesion;
+        try { identidad = await consultarSesion(sesion.accessToken, controlador.signal); }
+        catch (error) { await cerrar(sesion.accessToken).catch(() => undefined); throw error; }
+        if (administrativa && !identidad.administradorGlobal) {
+          await cerrar(sesion.accessToken).catch(() => undefined);
+          if (!controlador.signal.aborted) fallar("Tu cuenta no tiene permisos administrativos. Usa «Volver al acceso de organizaciones» para ingresar como usuario.");
+          return;
+        }
         if (!controlador.signal.aborted) {
-          if (administrativa) alIngresar(sesion, true);
-          else alIngresar(sesion);
+          alIngresar(sesion, identidad, administrativa);
         }
       }
     } catch (e) {

@@ -4,7 +4,7 @@ import { Organizaciones } from "./Organizaciones";
 import type { Organizacion } from "./api";
 
 export function OrganizacionInicial({ token, alElegir, alAdministrar }: {
-  token: string; alElegir: (org: Organizacion) => void; alAdministrar: () => void;
+  token: string; alElegir: (org: Organizacion) => void; alAdministrar?: () => void;
 }) {
   const [accion, elegir] = useState<"entrar" | "solicitar" | "consultar">("entrar");
   const opciones = [
