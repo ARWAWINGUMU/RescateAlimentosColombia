@@ -21,6 +21,9 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, nombreUsu
 }) {
   const nombreCuenta = nombreUsuario?.trim() || "Tu cuenta";
   const [menuAbierto, abrirMenu] = useState(false);
+  const [lateralAbierto, abrirLateral] = useState(false);
+  const controlLateral = useRef<HTMLButtonElement>(null);
+  const lateral = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const disparador = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -30,6 +33,13 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, nombreUsu
     document.addEventListener("pointerdown", fuera); document.addEventListener("keydown", escape);
     return () => { document.removeEventListener("pointerdown", fuera); document.removeEventListener("keydown", escape); };
   }, [menuAbierto]);
+  useEffect(() => {
+    if (!lateralAbierto) return;
+    lateral.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    const cerrar = (e: KeyboardEvent) => { if (e.key === "Escape") { abrirLateral(false); controlLateral.current?.focus(); } };
+    document.addEventListener("keydown", cerrar);
+    return () => document.removeEventListener("keydown", cerrar);
+  }, [lateralAbierto]);
   const etiquetas: Record<Vista, string> = {
     inicio: "Inicio", donaciones: perfil === "DONANTE" ? "Mis lotes" : "Explorar alimentos",
     reservas: perfil === "DONANTE" ? "Registrar recogida" : "Mis reservas",
@@ -43,12 +53,19 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, nombreUsu
     : perfil === "RECEPTORA" && habilitada ? ["donaciones", "reservas", "cumplimiento"]
     : suspendida ? ["organizacion", "reservas", "cumplimiento"] : ["organizacion"];
   const boton = (destino: Vista) => <button key={destino} type="button" aria-current={vista === destino ? "page" : undefined}
-    onClick={() => navegar(destino)}><Icono vista={destino} /><span>{etiquetas[destino]}</span>{vista === destino && <i aria-hidden="true" />}</button>;
-  return <div className="app espacio">
+    onClick={() => { navegar(destino); abrirLateral(false); }}><Icono vista={destino} /><span>{etiquetas[destino]}</span>{vista === destino && <i aria-hidden="true" />}</button>;
+  return <div className={`app espacio espacio-referencia${lateralAbierto ? " lateral-abierto" : ""}`}>
     <a className="salto-contenido" href="#contenido-principal">Ir al contenido</a>
+    <aside ref={lateral} className="espacio-lateral" id="navegacion-lateral">
+      <div className="marca producto-marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div>
+      <nav className="producto-navegacion" aria-label="Navegación principal"><p>Espacio de trabajo</p>{principales.map(boton)}</nav>
+      <nav className="producto-recursos" aria-label="Organización y recursos"><p>Organización</p>{perfil && perfil !== "ADMINISTRADOR" && !principales.includes("organizacion") && boton("organizacion")}{boton("ayuda")}</nav>
+      <div className="espacio-piloto"><strong>Cada alimento cuenta</strong><small>Funza · Mosquera · Madrid</small></div>
+    </aside>
     <div className="espacio-principal">
       <header className="espacio-cabecera">
-        <div className="marca producto-marca">Rescate<span>Alimentos</span><small>COLOMBIA</small></div><nav className="producto-navegacion" aria-label="Navegación principal">{principales.map(boton)}</nav>
+        <button ref={controlLateral} className="secundario control-lateral" aria-expanded={lateralAbierto} aria-controls="navegacion-lateral" onClick={() => abrirLateral(a => !a)}>☰ Menú</button>
+        <div className="espacio-ruta">Espacio de trabajo <span aria-hidden="true">›</span><strong>{etiquetas[vista]}</strong></div>
         <div className="espacio-cuenta perfil-desplegable" ref={menu}><button ref={disparador} type="button" className="perfil-disparador" aria-label={`Menú de cuenta de ${nombreCuenta}`} aria-expanded={menuAbierto} aria-controls="opciones-cuenta" onClick={() => abrirMenu(a => !a)}><span className="espacio-avatar" aria-hidden="true">{nombreCuenta.split(/\s+/).slice(0, 2).map(p => p[0]).join("").toLocaleUpperCase("es-CO")}</span>
           <div><strong>{nombreCuenta}</strong>{organizacion && <small>{organizacion.nombre}</small>}<small>{perfil === "DONANTE" ? "Donante" : perfil === "RECEPTORA" ? "Organización receptora" : perfil === "ADMINISTRADOR" ? "Acceso de revisión" : "Mi cuenta"}</small></div>
           <span aria-hidden="true">⌄</span></button>
