@@ -457,3 +457,9 @@
 - Implementación: tabla bajo el banner para el donante habilitado, alimentada por GET /lotes/propios (primera página de cinco, orden existente de creación). Alimento/categoría con icono, disponible/unidad, plazoAprovechamiento real y estado visual. Ver todos abre Mis lotes; la flecha de cada fila abre la trazabilidad del lote real.
 - Precisión: no se usa fechaLimite como si fuera plazoAprovechamiento. Cero disponible con compromiso muestra Reservada; cero sin compromiso muestra Agotada, no una reserva inexistente. Borrador y vencimiento no se presentan como disponibles. No se copian cantidades o unidades ficticias de Figma.
 - Validación: 10 pruebas enfocadas aprobadas y compilación TypeScript/Vite correcta. Las pruebas comprueban cabeceras de usuario/organización, plazo real, estados, navegación, error no confundido con vacío y reintento. No cambia backend, contratos ni reglas.
+## PL-IAM-51 — Integrar correcciones OpenAPI de develop
+
+- Fecha: 2026-12-17. Herramienta: Codex. Solicitud literal: «dale, integra».
+- Integración: origin/develop f459a2f (PR #61), tres commits de documentación de respuestas de error DON/RES, mediante merge normal 5841a5e en feature/iam-ux-figma. Sin conflictos; se preserva el archivo local no versionado del usuario y no se actualizan ramas de entrega ni tags.
+- Validación: Ruff global correcto, 187 archivos con formato correcto; 209 pruebas DON/RES sin integración aprobadas y 17 deseleccionadas. Web: 81 pruebas en 19 archivos aprobadas y build TypeScript/Vite correcto.
+- Ejecución local: API reiniciada con la misma base y configuración; salud 200. OpenAPI real verifica DON 422 con ErrorDonacion, POST RES 409 con ErrorReserva y GET RES sin 409 heredado. El puerto web 8080 y su preparación para túneles permanecen activos. No se regeneran contratos de otros contextos ni se cambian reglas de negocio.
