@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: rescate-alimentos-api
+    runtime: docker
+    repo: https://github.com/ARWAWINGUMU/RescateAlimentosColombia
+    branch: deploy/render-rescate
+    region: virginia
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /salud/lista
+    envVars:
+      - key: ENTORNO
+        value: produccion
+      - key: AUTENTICACION
+        value: iam
+      - key: IAM_JWT_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rescate-alimentos-db
+          property: connectionString
+      - key: CUM_AGENTE
+        value: "false"
+      - key: OUTBOX_INTERVALO_S
+        value: "2"
+  - type: web
+    name: rescate-alimentos-web
+    runtime: docker
+    repo: https://github.com/ARWAWINGUMU/RescateAlimentosColombia
+    branch: deploy/render-rescate
+    rootDir: web
+    region: virginia
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerCommand: nginx -g 'daemon off;'
+    healthCheckPath: /salud-web
