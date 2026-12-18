@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +15,16 @@ class Configuracion(BaseSettings):
 
     # Sin DATABASE_URL la aplicación usa la unidad de trabajo y el outbox en memoria.
     database_url: str | None = None
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalizar_url_postgres(cls, value: str | None) -> str | None:
+        """Render entrega postgresql://; esta aplicación usa psycopg 3."""
+        if isinstance(value, str) and value.startswith("postgresql://"):
+            return "postgresql+psycopg://" + value[len("postgresql://"):]
+        if isinstance(value, str) and value.startswith("postgres://"):
+            return "postgresql+psycopg://" + value[len("postgres://"):]
+        return value
+
     bd_timeout_conexion_s: float = 2.0
     bd_timeout_sentencia_ms: int = 5000
 
