@@ -8,10 +8,10 @@ vi.mock("./reservas/Reservas",()=>({Reservas:({lote}:{lote?:unknown})=> <p>{lote
 vi.mock("./cumplimiento/Cumplimiento",()=>({Cumplimiento:()=> <p>Historial CUM</p>}));
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 const org={id:"e6f2f96a-21fe-4f5b-9117-f3ed879700c5",nombre:"Organización fixture",perfil:"RECEPTORA",estado:"Verificada",version:1,evidencias:[],municipio:"Funza",contacto:"fixture",identificacionTipo:"NIT",identificacionValor:"fixture"};
-function red(organizaciones:object[],activa=org){
+function red(organizaciones:object[],activa=org, administradorGlobal=false){
  const fetch=vi.fn(async(ruta:string,opciones?:RequestInit)=>{
   if(ruta==="/api/iam/sesiones")return Response.json({accessToken:"fixture",expiraEn:new Date(Date.now()+1800000).toISOString(),tokenType:"bearer"});
-  if(ruta==="/api/iam/sesiones/actual")return Response.json({usuarioId:"fixture",nombre:"Yeiner",administradorGlobal:false});
+  if(ruta==="/api/iam/sesiones/actual")return Response.json({usuarioId:"fixture",nombre:"Yeiner",administradorGlobal});
   if(ruta==="/api/iam/organizaciones/propias")return Response.json({organizaciones});
   if(ruta==="/api/iam/solicitudes/propias")return Response.json({solicitudes:[]});
   if(ruta===`/api/iam/organizaciones/${org.id}`)return Response.json(activa);
@@ -43,4 +43,17 @@ it.each(["Pendiente","Rechazada","Suspendida"])("organización %s no monta publi
  if(estado==="Suspendida")expect(screen.getByText("Cierres RES")).toBeTruthy();
  else expect(screen.queryByText("Cierres RES")).toBeNull();
  expect(screen.queryByRole("button",{name:"Explorar alimentos"})).toBeNull();
+});
+it("un administrador puede entrar a su única organización y volver a revisión",async()=>{
+ red([org],org,true);render(<App/>);const u=await ingresar();
+ const menu=()=>u.click(screen.getByRole("button",{name:"Menú de cuenta de Yeiner"}));
+ const accion=async(name:string)=>u.click(await screen.findByRole("button",{name}));
+ await menu();await accion("Prevalidación de lotes");
+ expect(await screen.findByRole("heading",{name:"Prevalidación de lotes"})).toBeTruthy();
+ await menu();await accion("Mis organizaciones");await accion("Entrar a "+org.nombre);
+ expect(await screen.findByText("Operaciones nuevas DON")).toBeTruthy();
+ await menu();expect(screen.queryByRole("button",{name:"Prevalidación de lotes"})).toBeNull();
+ await accion("Cambiar organización");await menu();await accion("Revisión administrativa");
+ expect(screen.queryByText("Operaciones nuevas DON")).toBeNull();
+ expect(screen.getByRole("button",{name:"Solicitudes"})).toBeTruthy();
 });

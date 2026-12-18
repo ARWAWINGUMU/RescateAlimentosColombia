@@ -13,6 +13,7 @@ type Props = {
   sesion: Sesion;
   alSeleccionarLote?: (lote: LoteElegido) => void;
   revisionCatalogo?: number;
+  soloLectura?: boolean;
   abrirPublicacion?: number;
   alVerExpediente?: (id:string) => void;
 };
@@ -49,18 +50,18 @@ export function Donaciones(props:Props){
   return <Panel key={organizacion+":"+perfil} {...props}/>;
 }
 
-function Panel({sesion,alSeleccionarLote,revisionCatalogo,abrirPublicacion,alVerExpediente}:Props){
+function Panel({sesion,soloLectura,alSeleccionarLote,revisionCatalogo,abrirPublicacion,alVerExpediente}:Props){
   const donante = sesion.perfil==="DONANTE";
   const headers={Authorization:"Bearer "+sesion.token,"X-Organizacion-Id":sesion.organizacion};
   return <section className="don-panel">
     <h2>{donante?"Mis lotes":"Explorar alimentos"}</h2>
-    {donante?<PanelDonante headers={headers} sesion={sesion} abrirPublicacion={abrirPublicacion} alVerExpediente={alVerExpediente}/>:<PanelReceptora headers={headers} alSeleccionarLote={alSeleccionarLote} revisionCatalogo={revisionCatalogo}/>}
+    {donante?<PanelDonante soloLectura={soloLectura} headers={headers} sesion={sesion} abrirPublicacion={abrirPublicacion} alVerExpediente={alVerExpediente}/>:<PanelReceptora headers={headers} alSeleccionarLote={alSeleccionarLote} revisionCatalogo={revisionCatalogo}/>}
   </section>;
 }
 
-function PanelDonante({headers,sesion,abrirPublicacion,alVerExpediente}:{headers:Record<string,string>; sesion:Sesion; abrirPublicacion?:number; alVerExpediente?:(id:string)=>void}){
+function PanelDonante({soloLectura,headers,sesion,abrirPublicacion,alVerExpediente}:{soloLectura?:boolean; headers:Record<string,string>; sesion:Sesion; abrirPublicacion?:number; alVerExpediente?:(id:string)=>void}){
   const [publicando,mostrarFormulario]=useState(false);
-  useEffect(()=>{if(abrirPublicacion)mostrarFormulario(true)},[abrirPublicacion]);
+  useEffect(()=>{mostrarFormulario(!soloLectura && Boolean(abrirPublicacion))},[abrirPublicacion,soloLectura]);
   const [filas,fijarFilas]=useState<string[]>([crypto.randomUUID()]);
   const [resultado,mostrarResultado]=useState<S["ResultadoPublicacion"]>();
   const [errorPublicar,fallarPublicar]=useState("");
@@ -163,6 +164,7 @@ function PanelDonante({headers,sesion,abrirPublicacion,alVerExpediente}:{headers
   }
 
   return <>
+    {!soloLectura && <>
     <div className="producto-acciones"><button type="button" onClick={()=>mostrarFormulario(!publicando)}>{publicando?"Volver a mis lotes":"+ Publicar donación"}</button></div>
     <form hidden={!publicando} className="don-publicacion" onSubmit={publicar} autoComplete="off">
       <h3>Publicar donación</h3>
@@ -201,6 +203,7 @@ function PanelDonante({headers,sesion,abrirPublicacion,alVerExpediente}:{headers
       <button type="button" onClick={()=>fijarFilas([...filas,crypto.randomUUID()])}>+ Agregar otro lote</button>
       <button disabled={ocupado}>{ocupado?"Publicando…":"Publicar donación"}</button>
     </form>
+    </>}
     {errorPublicar&&<p role="alert">{errorPublicar}</p>}
     {resultado&&<aside>
       <strong>Donación {resultado.donacionId}</strong>

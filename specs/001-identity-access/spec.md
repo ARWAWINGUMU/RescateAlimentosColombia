@@ -107,8 +107,7 @@ solo id, nombre, perfil y estado, con `Cache-Control: no-store`.
 
 La web muestra tarjetas por nombre, participación y estado; antes de entrar
 reconsulta el detalle autorizado. Solo en la primera selección de una sesión
-puede entrar automáticamente si existe una sola organización. «Cambiar
-organización» siempre permite elegir, aunque quede una sola. Sin organizaciones
+puede entrar automáticamente si existe una sola organización. Cambiar organización se ofrece con varias organizaciones o para volver al selector desde una cuenta administradora. Sin organizaciones
 asignadas se ofrece registrar una, sin confundir solicitud con representación.
 Un error de listado no se interpreta como una lista vacía ni concede permisos.
 
@@ -138,7 +137,7 @@ La bandeja permite búsqueda literal por nombre, filtro de estado y orden por fe
 
 ### Incremento producto: divulgación progresiva por rol
 
-Rediseño de navegación superior (máximo cuatro destinos), estados semánticos y menú de cuenta. Sin membresía se abre Mis solicitudes; una sola organización se revalida y selecciona; varias requieren elegir. Cambiar organización se ofrece solo si hay varias. Pendiente/Rechazada no montan nuevas operaciones; Suspendida conserva cierres por las reglas actuales, sin nuevas publicaciones ni reservas.
+Rediseño de navegación lateral (máximo cuatro destinos), estados semánticos y menú de cuenta. Sin membresía se abre Mis solicitudes; una sola organización se revalida y selecciona; varias requieren elegir. Cambiar organización se ofrece con varias organizaciones o para volver al selector desde una cuenta administradora. Pendiente/Rechazada no montan nuevas operaciones; Suspendida conserva la consulta de lotes y avisos propios del donante y los cierres por las reglas actuales, sin nuevas publicaciones ni reservas.
 
 La solicitud sigue sin adjuntos. El expediente administrativo separa datos enviados de verificaciones externas: no se simulan documentos aportados. Se añade únicamente una proyección autenticada de lectura para administración (organización, solicitanteId/nombre, conflictoInteres calculado por dominio y existencia de representante activo). Se conserva íntegra la escritura existente de evidencias, representantes, decisiones y suspensiones. La nota no sustituye evidencias exigidas; aprobar se bloquea si faltan y las acciones de revisión propia se bloquean con conflicto. Formularios avanzados aparecen bajo demanda. No se altera ningún criterio de autorización o verificación del servidor.
 
