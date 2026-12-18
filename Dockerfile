@@ -22,4 +22,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/salud', timeout=2)"
 
-CMD ["sh", "-c", "python -m rescate.shared.migraciones && uvicorn --factory rescate.main:create_app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "python -m rescate.shared.migraciones && python -m rescate.shared.demo_seed && uvicorn --factory rescate.main:create_app --host 0.0.0.0 --port 8000"]
