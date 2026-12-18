@@ -216,7 +216,7 @@ function PanelDonante({soloLectura,headers,sesion,abrirPublicacion,alVerExpedien
     <div hidden={publicando} className="don-listado"><h3>Mis lotes</h3>
     <nav aria-label="Actualizar lotes"><button onClick={()=>actualizar(n=>n+1)}>Actualizar</button></nav>
     {errorLotes?<p role="alert">{errorLotes}</p>:!lotes?<p>Cargando tus lotes…</p>:<>
-    {!lotes.total&&<p>Todavía no has publicado lotes. Publica tu primera donación para compartir excedentes.</p>}
+    {!lotes.total&&<p>Todavía no has publicado lotes.{!soloLectura && " Publica tu primera donación para compartir excedentes."}</p>}
     {!!lotes.total&&<div className="producto-metricas"><div><strong>{lotes.total}</strong><span>Lotes registrados</span></div><div><strong>{lotes.lotes.filter(l=>Number(l.disponible)>0).length}</strong><span>Con disponibilidad en esta página</span></div><div><strong>{lotes.lotes.filter(l=>Number(l.comprometida)>0).length}</strong><span>Con reservas en esta página</span></div></div>}
     {lotes.lotes.map(l=><article key={l.loteId}>
       <strong>{l.alimento} · <EstadoBadge estado={l.estado}/></strong>
