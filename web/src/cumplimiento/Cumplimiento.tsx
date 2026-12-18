@@ -9,12 +9,12 @@ import "./cumplimiento.css";
  * `lote` prellena la prevalidación y `expediente` abre el historial de ese identificador,
  * para que DON y RES enlacen desde sus tarjetas sin que el usuario copie ids.
  */
-type Props = { sesion: SesionCum; lote?: LoteDeclarado; expediente?: string };
+type Props = { sesion: SesionCum; lote?: LoteDeclarado; expediente?: string; soloTrazabilidad?: boolean };
 
-export function Cumplimiento({ sesion, lote, expediente }: Props) {
+export function Cumplimiento({ sesion, lote, expediente, soloTrazabilidad = false }: Props) {
   return (
     <div className="cum">
-      {sesion.perfil !== "RECEPTORA" && <Prevalidacion sesion={sesion} lote={lote} />}
+      {!soloTrazabilidad && sesion.perfil !== "RECEPTORA" && <Prevalidacion sesion={sesion} lote={lote} />}
       <Expediente sesion={sesion} identificador={expediente} />
     </div>
   );

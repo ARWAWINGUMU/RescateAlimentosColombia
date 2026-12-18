@@ -1,8 +1,8 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
@@ -100,6 +100,33 @@ class DecisionRespuesta(Estricto):
     decisionId: UUID
 
 
+class OrganizacionPropiaRespuesta(Estricto):
+    id: UUID
+    nombre: str
+    perfil: PerfilOrganizacion
+    estado: Literal["Pendiente", "Verificada", "Rechazada", "Suspendida"]
+
+
+class OrganizacionesPropiasRespuesta(Estricto):
+    organizaciones: list[OrganizacionPropiaRespuesta]
+
+
+class SolicitudPropiaResumen(OrganizacionPropiaRespuesta):
+    pass
+
+
+class SolicitudesPropiasRespuesta(Estricto):
+    solicitudes: list[SolicitudPropiaResumen]
+
+
+class SolicitudPropiaDetalle(SolicitudPropiaResumen):
+    identificacionTipo: str
+    identificacionValor: str
+    municipio: str
+    contacto: str
+    motivoDecision: str | None
+
+
 def _respuesta(org):
     return OrganizacionRespuesta(
         id=org.id,
@@ -129,6 +156,23 @@ def _respuesta(org):
     )
 
 
+class SolicitudRevisionRespuesta(OrganizacionPropiaRespuesta):
+    fechaSolicitud: datetime | None
+
+
+class BandejaRevisionRespuesta(Estricto):
+    organizaciones: list[SolicitudRevisionRespuesta]
+    total: int
+
+
+class ExpedienteRevisionRespuesta(Estricto):
+    organizacion: OrganizacionRespuesta
+    solicitanteId: UUID | None
+    solicitanteNombre: str | None
+    conflictoInteres: bool
+    representanteAsignado: bool
+
+
 def crear_router(servicio, identidad):
     router = APIRouter(prefix="/iam", tags=["IAM"], responses=RESPUESTAS_ERROR)
 
@@ -136,6 +180,57 @@ def crear_router(servicio, identidad):
         if credencial is None:
             raise NoAutenticado("sesion_invalida", "Sesión inválida")
         return identidad.autenticar(credencial.credentials)
+
+    @router.get(
+        "/revision/solicitudes/{id}",
+        response_model=ExpedienteRevisionRespuesta,
+        operation_id="consultarExpedienteRevision",
+    )
+    def consultar_revision(id: UUID, respuesta: Response, actor=Depends(usuario)):
+        org, conflicto, nombre = servicio.consultar_revision(actor.id, str(id))
+        respuesta.headers["Cache-Control"] = "no-store"
+        return ExpedienteRevisionRespuesta(
+            organizacion=_respuesta(org),
+            solicitanteId=org.solicitante_id,
+            solicitanteNombre=nombre,
+            conflictoInteres=conflicto,
+            representanteAsignado=any(m.activa for m in org.membresias),
+        )
+
+    @router.get(
+        "/solicitudes/propias",
+        response_model=SolicitudesPropiasRespuesta,
+        operation_id="listarMisSolicitudes",
+    )
+    def listar_solicitudes(respuesta: Response, actor=Depends(usuario)):
+        propias = servicio.listar_solicitudes_propias(actor.id)
+        respuesta.headers["Cache-Control"] = "no-store"
+        return SolicitudesPropiasRespuesta(
+            solicitudes=[
+                SolicitudPropiaResumen(id=o.id, nombre=o.nombre, perfil=o.perfil, estado=o.estado)
+                for o in propias
+            ]
+        )
+
+    @router.get(
+        "/solicitudes/propias/{id}",
+        response_model=SolicitudPropiaDetalle,
+        operation_id="consultarMiSolicitud",
+    )
+    def consultar_solicitud(id: UUID, respuesta: Response, actor=Depends(usuario)):
+        org, motivo = servicio.consultar_solicitud_propia(actor.id, str(id))
+        respuesta.headers["Cache-Control"] = "no-store"
+        return SolicitudPropiaDetalle(
+            id=org.id,
+            nombre=org.nombre,
+            perfil=org.perfil,
+            estado=org.estado,
+            identificacionTipo=org.datos.identificacion_tipo,
+            identificacionValor=org.datos.identificacion_valor,
+            municipio=org.datos.municipio,
+            contacto=org.datos.contacto,
+            motivoDecision=motivo,
+        )
 
     @router.post(
         "/organizaciones",
@@ -156,6 +251,52 @@ def crear_router(servicio, identidad):
                     datos.contacto,
                 ),
             )
+        )
+
+    @router.get(
+        "/revision/solicitudes",
+        response_model=BandejaRevisionRespuesta,
+        operation_id="listarSolicitudesRevision",
+    )
+    def listar_revision(
+        respuesta: Response,
+        pagina: int = Query(default=0, ge=0, le=100000),
+        busqueda: str = Query(default="", max_length=255),
+        estado: Literal["Pendiente", "Verificada", "Rechazada", "Suspendida"] | None = None,
+        orden: Literal["recientes", "antiguas"] = "recientes",
+        actor=Depends(usuario),
+    ):
+        solicitudes, total = servicio.listar_revision(actor.id, pagina, busqueda, estado, orden)
+        respuesta.headers["Cache-Control"] = "no-store"
+        return BandejaRevisionRespuesta(
+            total=total,
+            organizaciones=[
+                SolicitudRevisionRespuesta(
+                    id=o.id,
+                    nombre=o.nombre,
+                    perfil=o.perfil,
+                    estado=o.estado,
+                    fechaSolicitud=o.fecha_solicitud,
+                )
+                for o in solicitudes
+            ],
+        )
+
+    @router.get(
+        "/organizaciones/propias",
+        response_model=OrganizacionesPropiasRespuesta,
+        operation_id="listarMisOrganizaciones",
+    )
+    def listar_propias(respuesta: Response, actor=Depends(usuario)):
+        propias = servicio.listar_propias(actor.id)
+        respuesta.headers["Cache-Control"] = "no-store"
+        return OrganizacionesPropiasRespuesta(
+            organizaciones=[
+                OrganizacionPropiaRespuesta(
+                    id=o.id, nombre=o.nombre, perfil=o.perfil, estado=o.estado
+                )
+                for o in propias
+            ]
         )
 
     @router.get(

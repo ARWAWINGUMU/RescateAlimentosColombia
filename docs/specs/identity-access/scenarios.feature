@@ -338,3 +338,94 @@ Característica: Identidad y acceso de organizaciones
     Dado un donante Verificado con membresia activa
     Cuando se solicita REGISTRAR_RECOGIDA sin receptora_id
     Entonces IAM devuelve NO_DISPONIBLE sin conceder permiso
+
+  @RF-IAM-03 @ESC-IAM-48
+  Escenario: Mostrar acceso administrativo solo con permiso consultado al servidor
+    Dado una sesión vigente de una cuenta sin administración global
+    Cuando consulta GET /iam/sesiones/actual indicando un perfil administrativo falso
+    Entonces la respuesta informa administradorGlobal falso y no contiene credenciales
+    Y la interfaz no muestra entradas administrativas para esa cuenta
+    Y elegir revisión antes de ingresar no le permite abrir el panel
+
+  @RF-IAM-02 @ESC-IAM-49
+  Escenario: La lectura de permisos requiere una sesión vigente
+    Dado una sesión que fue revocada
+    Cuando consulta GET /iam/sesiones/actual con ese token
+    Entonces recibe 401 y no se presuponen permisos en la interfaz
+
+  @RF-IAM-03 @ESC-IAM-50
+  Escenario: Listar solamente las organizaciones que el usuario representa
+    Dado un usuario con dos membresías activas de rol compatible
+    Y existen organizaciones ajenas y membresías inactivas o de rol incompatible
+    Cuando consulta sus organizaciones con una sesión vigente
+    Entonces recibe solo las dos organizaciones propias con nombre, perfil y estado
+    Y ser administrador global no agrega organizaciones sin membresía a esa lista
+
+  @RF-IAM-03 @ESC-IAM-51
+  Escenario: Elegir una organización sin escribir su identificador
+    Dado una lista de organizaciones propias consultada al servidor
+    Cuando el usuario elige una tarjeta o hay una sola al iniciar sesión
+    Entonces se revalida el detalle de la organización antes de abrir su espacio
+    Y Cambiar organización permite volver al selector sin forzar una entrada automática
+    Y una lista vacía ofrece registrar sin conceder representación
+
+  @RF-IAM-04 @ESC-IAM-52
+  Escenario: Seguir una solicitud propia sin escribir su código
+    Dado una solicitud creada por un usuario sin membresía en la organización
+    Cuando abre Mis solicitudes con una sesión vigente
+    Entonces ve una tarjeta con nombre, participación y estado actual
+    Y al elegir la tarjeta consulta sus datos y el motivo de la última decisión
+    Y no se le concede representación ni acceso operativo
+
+  @RF-IAM-03 @ESC-IAM-53
+  Escenario: No revelar solicitudes de otra cuenta
+    Dado una solicitud cuyo autor es otro usuario
+    Cuando una cuenta ordinaria o administradora usa las rutas de solicitudes propias
+    Entonces no aparece en su listado y el detalle devuelve 404
+    Y la consulta administrativa existente conserva sus reglas separadas
+
+  @RF-IAM-04 @RN-08 @ESC-IAM-54
+  Escenario: Administrador abre solicitudes desde su bandeja
+    Dado un administrador global activo y una solicitud de otra cuenta
+    Cuando consulta la bandeja administrativa autenticada
+    Entonces ve nombre, participación y estado en páginas de hasta 50 registros
+    Y puede abrir el expediente con los permisos de revisión existentes
+    Pero una cuenta común recibe 403 y una sesión ausente o revocada recibe 401
+  @RF-IAM-04 @RN-08 @ESC-IAM-55
+  Escenario: Revisar una bandeja extensa sin cargar todas las solicitudes
+    Dado un administrador activo y 1001 solicitudes con fechas de creación registradas
+    Cuando busca por nombre y filtra un estado y un orden de fecha
+    Entonces el servidor aplica los filtros antes de devolver hasta 50 resultados por página y el total
+    Y la búsqueda trata los caracteres especiales como texto literal
+    Y las solicitudes sin fecha registrada aparecen al final sin inventar su fecha
+
+  @RF-IAM-02 @ESC-IAM-56
+  Escenario: Ingreso único y acciones desde el perfil
+    Dado un usuario que se autentica por el formulario común
+    Cuando IAM confirma su identidad y permisos
+    Entonces la interfaz abre el espacio correspondiente sin pedir escoger un tipo de acceso
+    Y las acciones de cambiar organización y cerrar sesión se abren desde el perfil
+    Y el menú se cierra al elegir una acción, pulsar Escape o hacer clic fuera
+  @RF-IAM-03 @RN-08 @ESC-IAM-57
+  Escenario: Presentar solo operaciones del rol y estado activos
+    Dado un usuario autenticado con organización activa
+    Cuando la organización está Pendiente o Rechazada
+    Entonces no se montan publicaciones ni reservas nuevas
+    Y si está Suspendida conserva cierres autorizados y trazabilidad, y el donante puede consultar lotes y avisos
+    Y cambiar organización se ofrece con varias asignadas o para volver al selector desde una cuenta administradora
+
+  @RF-IAM-04 @RN-08 @ESC-IAM-58
+  Escenario: Verificar una solicitud sin simular documentos adjuntos
+    Dado un administrador y una solicitud que no captura archivos
+    Cuando abre su expediente administrativo
+    Entonces ve los datos enviados separados de las validaciones externas registradas
+    Y una nota no sustituye las evidencias obligatorias para aprobar
+    Y el conflicto de interés se obtiene del dominio y bloquea validar, asignar y decidir
+    Y las escrituras conservan sus contratos, versiones y reglas existentes
+
+  @RF-IAM-01 @ESC-IAM-59
+  Escenario: Guiar una cuenta sin organización asignada
+    Dado un usuario autenticado sin membresías activas
+    Cuando se completa el listado de organizaciones propias
+    Entonces aterriza en Mis solicitudes y puede registrar organización sin adjuntar archivos
+    Y una elección manual de registro no se sustituye al terminar la carga automática

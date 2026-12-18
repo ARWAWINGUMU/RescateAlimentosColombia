@@ -22,18 +22,28 @@ async function ingresar() {
   await usuario.type(screen.getByLabelText("Correo electrónico"), "fixture@example.org");
   await usuario.type(screen.getByLabelText("Contraseña"), "sintetica");
   await usuario.click(screen.getByRole("button", { name: "Ingresar" }));
-  await screen.findByRole("button", { name: "Continuar" });
+  await screen.findByRole("heading", { name: "Mis organizaciones" });
   return usuario;
 }
 
-function red() {
+function red(actual=org, conLotes=true) {
   let consultasCatalogo = 0;
   const fetch = vi.fn(async (ruta: string, opciones?: RequestInit) => {
     if (ruta === "/api/iam/sesiones") return new Response(JSON.stringify({
       accessToken: "fixture-token-no-real", tokenType: "bearer", expiraEn: new Date(Date.now() + 1_800_000).toISOString(),
     }), { status: 201 });
+    if (ruta === "/api/iam/sesiones/actual" && opciones?.method !== "DELETE") return Response.json({ usuarioId: "24b31081-e6d5-4b27-8dd2-81265ab86aa1", nombre: "Fixture", administradorGlobal: false });
+    if (ruta === "/api/iam/organizaciones/propias") return Response.json({ organizaciones: [actual, { ...org, id: "6fe2f96a-21fe-4f5b-9117-f3ed879700c5", nombre: "Otra organización fixture" }] });
     if (opciones?.method === "DELETE") return new Response(null, { status: 204 });
-    if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(org));
+    if (ruta === "/api/iam/organizaciones/" + org.id) return new Response(JSON.stringify(actual));
+    if (ruta.startsWith("/api/lotes/propios?")) return Response.json({
+      total: conLotes ? 1 : 0, lotes: conLotes ? [{ ...lote, estado: "Publicado", motivos: [], vigente: true,
+        cantidadTotal: "10", disponible: "8", comprometida: "2", entregada: "0", faltante: "0", noAprovechada: "0" }] : [],
+    });
+    if (ruta.startsWith("/api/avisos?")) return Response.json({
+      total: conLotes ? 1 : 0, avisos: conLotes ? [{ avisoId: "aviso-1", loteId: lote.loteId, tipo: "alertaVencimiento",
+        disponible: "8", fechaLimite: lote.fechaLimite, creadoEn: "2026-12-18T12:00:00Z" }] : [],
+    });
     if (ruta.startsWith("/api/lotes?")) {
       consultasCatalogo += 1;
       const disponible = consultasCatalogo === 1 ? "10" : "8";
@@ -52,8 +62,8 @@ function red() {
 
 it("al reservar un lote, el catálogo vuelve a consultarse y muestra el disponible actualizado", async () => {
   const fetch = red(); render(<App />); const usuario = await ingresar();
-  await usuario.type(screen.getByLabelText("Identificador de organización"), org.id);
-  await usuario.click(screen.getByRole("button", { name: "Continuar" }));
+  await usuario.click(await screen.findByRole("button", { name: "Entrar a " + org.nombre }));
+  await usuario.click(await screen.findByRole("button", { name: "Explorar alimentos" }));
   await screen.findByText("Disponible 10 kg", { exact: false });
   expect(screen.getByText(/Fecha límite/).textContent).toMatch(/Fecha límite 20\b/);
   await usuario.click(screen.getByRole("button", { name: "Reservar" }));
@@ -63,4 +73,22 @@ it("al reservar un lote, el catálogo vuelve a consultarse y muestra el disponib
   await screen.findByText("Reserva creada.");
   await screen.findByText("Disponible 8 kg", { exact: false });
   expect(fetch.mock.calls.filter(([ruta]) => String(ruta).startsWith("/api/lotes?")).length).toBe(2);
+});
+
+it.each([true, false])("donante suspendido en solo lectura, con lotes %s", async conLotes => {
+  red({...org, perfil:"DONANTE", estado:"Suspendida"}, conLotes);
+  render(<App/>);
+  const u=await ingresar();
+  await u.click(await screen.findByRole("button",{name:"Entrar a "+org.nombre}));
+  await u.click(await screen.findByRole("button",{name:"Mis lotes"}));
+  await u.click(screen.getByText("Avisos de vencimiento"));
+  if (conLotes) {
+    expect(await screen.findByRole("button", { name: "Ver trazabilidad de Arroz" })).toBeTruthy();
+    expect(await screen.findByText("Alerta de vencimiento")).toBeTruthy();
+  } else {
+    expect(await screen.findByText("Todavía no has publicado lotes.")).toBeTruthy();
+    expect(await screen.findByText("No tienes avisos.")).toBeTruthy();
+  }
+  expect(document.querySelector(".don-publicacion")).toBeNull();
+  expect(screen.queryByText(/Publicar donación/)).toBeNull();
 });

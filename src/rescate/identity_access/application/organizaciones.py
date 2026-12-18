@@ -88,6 +88,43 @@ class ServicioOrganizaciones:
             self._visible(actor, org)
         return org
 
+    def consultar_revision(self, usuario_id, id):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            if not actor.administrador_global:
+                raise NoAutorizado("administrador_requerido")
+            org = self._org(uow, id)
+            solicitante = (
+                self.identidades.por_id(uow, org.solicitante_id) if org.solicitante_id else None
+            )
+            return org, org.tiene_conflicto(actor.id), solicitante.nombre if solicitante else None
+
+    def listar_propias(self, usuario_id):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            return self.repositorio.listar_propias(uow, actor.id)
+
+    def listar_revision(self, usuario_id, pagina=0, busqueda="", estado=None, orden="recientes"):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            if not actor.administrador_global:
+                raise NoAutorizado("administrador_requerido")
+            return self.repositorio.listar_revision(uow, pagina, busqueda.strip(), estado, orden)
+
+    def listar_solicitudes_propias(self, usuario_id):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            return self.repositorio.listar_solicitudes_propias(uow, actor.id)
+
+    def consultar_solicitud_propia(self, usuario_id, id):
+        with self.fabrica() as uow:
+            actor = self._actor(uow, usuario_id)
+            org = self.repositorio.obtener(uow, id)
+            if org is None or org.solicitante_id != actor.id:
+                raise NoEncontrado("solicitud_no_encontrada")
+            motivo = self.repositorio.ultimo_motivo(uow, org.id)
+        return org, motivo
+
     def asignar_representante(
         self, usuario_id, id, version, representado_id, motivo, evidencia_ids
     ):

@@ -85,6 +85,29 @@ Contrato IAM–RES (propuesta E2 actualizada por acuerdo E3 2026-12-14): RF-IAM-
 
 Actualización de revisión (2026-12-08): RF-IAM-04/ESC-IAM-42 conserva solicitanteId y trata al solicitante como interesado aunque no tenga membresía; no puede revisar evidencia ni decidir su expediente. RF-IAM-03/ESC-IAM-43 deniega PUBLICAR/RESERVAR a administrador global sin organización antes de consultar una columna UUID. RF-IAM-01/02 limitan la contraseña HTTP a 1024 caracteres antes del hash; es un límite de entrada, no política de fortaleza ni requisito legal.
 
+Incremento UX (2026-12-17): RF-IAM-04/ESC-IAM-52 permite al solicitante autenticado listar sus solicitudes y abrir su estado, datos presentados y último motivo de decisión, sin membresía. RF-IAM-03/ESC-IAM-53 restringe estas lecturas por solicitanteId: una solicitud ajena y una inexistente responden 404, sin ampliación por administración global. Las respuestas no se almacenan en caché ni incluyen evidencias o datos internos de revisores. No se conceden representación, autorización operativa ni potestad de decisión; la consulta operativa anterior conserva sus permisos.
+
 - Diseño completo de política documental, altas de membresía, cambios sensibles, snapshots y límites de serialización: [seguimiento del dominio](./domain.md).
 - BDD en [scenarios.feature](./scenarios.feature), trazabilidad en [traceability.csv](./traceability.csv).
 - Las etiquetas RN se usan solo cuando la regla global aplica. NFR y autenticación no reciben una RN inventada para satisfacer un formato.
+
+## Incremento de visibilidad administrativa (RF-IAM-02/03)
+
+`GET /iam/sesiones/actual` permite consultar exclusivamente `usuarioId`, `nombre`
+y `administradorGlobal` de la sesión Bearer vigente, sin credenciales y sin caché.
+ESC-IAM-48/49 concretan la lectura y el rechazo de sesión revocada. La SPA debe
+usar ese permiso para mostrar entradas administrativas, no un correo ni una
+elección de vista. No se modifican bootstrap, membresías o decisiones; la API
+conserva la autorización vigente de cada operación.
+
+## Mis organizaciones (RF-IAM-03)
+
+ESC-IAM-50/51 añaden la lectura autenticada de organizaciones con membresía
+activa y rol compatible, en `GET /iam/organizaciones/propias`. Devuelve solo id,
+nombre, perfil y estado. Administración global no amplía la lista propia. La
+selección reconsulta el detalle; sin permisos vigentes no abre el contexto.
+La lista no crea representación ni equivale a una bandeja administrativa.
+
+Incremento administrativo (2026-12-17): RF-IAM-04/ESC-IAM-54 añade una bandeja de solo lectura, paginada a 50, para administración global activa. El acceso se verifica en cada petición y no depende del modo de ingreso elegido en la SPA. La selección abre la consulta administrativa existente; no modifica los requisitos de evidencia, representación, versión o conflicto de interés. Una cuenta común recibe 403; las sesiones ausentes o revocadas, 401.
+Incremento UX de revisión extensa (2026-12-17): RF-IAM-04/ESC-IAM-55 incorpora búsqueda literal por nombre, filtros de estado, total de coincidencias y orden reciente/antiguo por SolicitudCreada, antes de paginar. Las fechas ausentes se muestran explícitamente y se ordenan al final. RF-IAM-02/ESC-IAM-56 unifica el ingreso según la identidad confirmada por IAM y agrupa las acciones existentes en el desplegable del perfil, con navegación por teclado y cierre por Escape/clic fuera. No se modifican permisos, decisiones ni duración de sesión.
+Incremento de producto (2026-12-17): RF-IAM-03/ESC-IAM-57 restringe la presentación por rol y estado sin sustituir autorización del servidor. RF-IAM-04/ESC-IAM-58 separa datos enviados y comprobaciones administrativas externas, sin adjuntos ficticios ni aprobación por una nota sola. El GET administrativo de expediente proyecta únicamente datos existentes (solicitante y conflicto de interés del dominio) y no cambia reglas de escritura. RF-IAM-01/ESC-IAM-59 dirige cuentas sin membresía a Mis solicitudes sin interrumpir una elección manual durante la carga.

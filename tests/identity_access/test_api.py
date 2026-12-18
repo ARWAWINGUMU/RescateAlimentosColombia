@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from fastapi.testclient import TestClient
 
 from rescate.main import create_app
@@ -64,3 +66,28 @@ def test_contrasena_excesiva_se_rechaza_antes_del_hash(cfg, monkeypatch):
             ).status_code
             == 422
         )
+
+
+def test_rf_iam_02_03_permiso_administrativo_lectura_autenticada_y_vigente(cfg):
+    deps = construir(cfg)
+    with TestClient(create_app(cfg, deps)) as cliente:
+        identidad = deps.extras["iam_identidad"]
+        usuario = identidad.registrar("admin@example.org", "Nombre no otorga permisos", "fixture")
+        token, _ = identidad.iniciar(usuario.correo, "fixture")
+        ruta = "/iam/sesiones/actual"
+        assert cliente.get(ruta).status_code == 401
+        headers = {"Authorization": f"Bearer {token}", "X-Actor-Perfil": "ADMINISTRADOR"}
+        respuesta = cliente.get(ruta, headers=headers)
+        assert respuesta.status_code == 200
+        assert respuesta.headers["cache-control"] == "no-store"
+        assert respuesta.json() == {
+            "usuarioId": usuario.id,
+            "nombre": usuario.nombre,
+            "administradorGlobal": False,
+        }
+        identidad.repositorio.usuarios[usuario.id] = replace(usuario, administrador_global=True)
+        assert cliente.get(ruta, headers=headers).json()["administradorGlobal"] is True
+        identidad.repositorio.usuarios[usuario.id] = usuario
+        assert cliente.get(ruta, headers=headers).json()["administradorGlobal"] is False
+        identidad.cerrar(token)
+        assert cliente.get(ruta, headers=headers).status_code == 401

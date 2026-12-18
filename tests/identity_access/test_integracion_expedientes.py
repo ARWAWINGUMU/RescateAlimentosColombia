@@ -19,11 +19,49 @@ from rescate.identity_access.domain.organizaciones import (
     PerfilOrganizacion,
 )
 from rescate.shared.contratos.autorizacion import Accion, Actor, Motivo, Perfil, Resultado
-from rescate.shared.errores import Conflicto, NoAutorizado
+from rescate.shared.errores import Conflicto, NoAutorizado, NoEncontrado
 from rescate.shared.migraciones import aplicar
 from rescate.shared.uow import UnidadDeTrabajoSql
 
 pytestmark = pytest.mark.integracion
+
+
+def test_rf_iam_04_esc_iam_52_seguimiento_sql_del_autor_sin_membresia(expediente_sql):
+    servicio, motor, admin, persona, org = expediente_sql
+    with motor.begin() as conexion:
+        conexion.execute(
+            text("DELETE FROM iam.membresias WHERE organizacion_id=:id"), {"id": org.id}
+        )
+    assert [s.id for s in servicio.listar_solicitudes_propias(persona)] == [org.id]
+    assert servicio.listar_solicitudes_propias(admin) == []
+    assert servicio.listar_propias(persona) == []
+    with pytest.raises(NoEncontrado):
+        servicio.consultar(persona, org.id)
+    assert servicio.consultar_solicitud_propia(persona, org.id)[1] is None
+    servicio.decidir(admin, org.id, org.version, False, "Completa el contacto", ())
+    actual, motivo = servicio.consultar_solicitud_propia(persona, org.id)
+    assert actual.estado == "Rechazada"
+    assert motivo == "Completa el contacto"
+    with pytest.raises(NoEncontrado):
+        servicio.consultar_solicitud_propia(admin, org.id)
+
+
+def test_rf_iam_03_esc_iam_50_listado_sql_no_amplia_ni_conserva_membresia_inactiva(expediente_sql):
+    servicio, motor, admin, persona, org = expediente_sql
+    assert [o.id for o in servicio.listar_propias(persona)] == [org.id]
+    assert servicio.listar_propias(admin) == []
+    with motor.begin() as conexion:
+        conexion.execute(
+            text("UPDATE iam.membresias SET rol='DONANTE' WHERE organizacion_id=:id"),
+            {"id": org.id},
+        )
+    assert servicio.listar_propias(persona) == []
+    with motor.begin() as conexion:
+        conexion.execute(
+            text("UPDATE iam.membresias SET rol=:rol, activa=false WHERE organizacion_id=:id"),
+            {"id": org.id, "rol": org.perfil.value},
+        )
+    assert servicio.listar_propias(persona) == []
 
 
 @pytest.fixture
@@ -331,6 +369,27 @@ def test_rf_iam_04_solicitante_persistido_no_revisa_su_expediente(expediente_sql
         servicio.agregar_evidencia(persona, org.id, org.version, prueba)
     with pytest.raises(NoAutorizado, match="conflicto_interes"):
         servicio.decidir(persona, org.id, org.version, False, "Revisión propia", ())
+
+
+def test_rf_iam_04_esc_iam_54_bandeja_sql_solo_administrador(expediente_sql):
+    servicio, _, admin, persona, org = expediente_sql
+    lista, total = servicio.listar_revision(admin)
+    assert org.id in {solicitud.id for solicitud in lista}
+    assert total >= 1
+    filtrada, cantidad = servicio.listar_revision(admin, busqueda=org.nombre, estado="Pendiente")
+    assert cantidad == 1
+    assert filtrada[0].id == org.id
+    assert filtrada[0].fecha_solicitud is not None
+    assert servicio.listar_revision(admin, busqueda="%' OR true --")[1] == 0
+    assert servicio.listar_revision(admin, busqueda=org.nombre, estado="Verificada")[1] == 0
+    detalle, conflicto, nombre = servicio.consultar_revision(admin, org.id)
+    assert detalle.id == org.id
+    assert conflicto is False
+    assert nombre is not None
+    with pytest.raises(NoAutorizado, match="administrador_requerido"):
+        servicio.consultar_revision(persona, org.id)
+    with pytest.raises(NoAutorizado, match="administrador_requerido"):
+        servicio.listar_revision(persona)
 
 
 def test_recepcion_sql_permite_solo_cierre_tras_suspension(expediente_sql):

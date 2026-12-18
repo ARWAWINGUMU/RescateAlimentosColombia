@@ -562,3 +562,47 @@ Errores, inventos y desvíos que cometió la IA al diseñar o programar, y cómo
 - Resultado: grader y Gemini 5/5, aprobación humana 3/5. Pendiente nueva mutación semántica para 04/05; no se declara ejecutada.
 
 Seguimiento RH-IAM-07 (2026-12-14): cuatro mutantes semánticos detectados sin romper símbolos importados. Evidencia en evals/reports/sensibilidad-semantica-iam/. Los controles restaurados y ambas suites IAM pasan (94 por referencia, 21 de integración deseleccionadas). Se conserva la valoración humana inicial; no se recalifica de oficio.
+
+### RH-IAM-08 — Navegación y selectores de prueba ambiguos
+
+- **Fecha / responsable del contexto / herramienta:** 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- **Qué generó la IA:** enlaces de navegación con el mismo texto que los títulos existentes, sin actualizar una consulta por texto de la prueba de integración web.
+- **Detección:** ejecución automática de Vitest, no una revisión humana adicional atribuida al equipo. `App.reservas.test.tsx` falló por dos coincidencias «Mis reservas»; las otras 39 pruebas pasaron.
+- **Corrección:** seleccionar el título por rol `heading` y comprobar por separado el enlace y su destino `#reservas`. Se conserva la aserción de que un 403 mantiene sesión y explica la restricción.
+- **Categoría:** fragilidad de prueba de interfaz.
+- **Límite:** no es un fallo de autorización ni evidencia de aprobación humana de esta adaptación visual. El cambio queda pendiente de revisión cruzada.
+
+### RH-IAM-09 — Trasladar estilos no equivale a trasladar la experiencia
+
+- **Fecha / responsable / herramienta:** 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- **Error de la IA:** concentró la adaptación en estilos y acceso, aunque la referencia del usuario mostraba un espacio de trabajo con barra lateral y vistas separadas. El usuario lo detectó comparando ambas capturas.
+- **Corrección:** revisar la composición `App` del ZIP y trasladar la estructura a un contenedor IAM, sin importar estado ficticio ni cambiar permisos del backend. Los componentes de contexto siguen siendo los reales.
+- **Detección adicional automática:** la IA usó `exact: true` en consultas `getByRole`/`findByRole`. Las 40 pruebas pasaban, pero la compilación TypeScript rechazó la opción inexistente; se eliminó y se repitieron pruebas y compilación.
+- **Validación:** 40 pruebas web aprobadas, compilación correcta y revisión del panel en navegador con respuestas controladas. Comprobación de móvil a 390 px sin desbordamiento horizontal. Se mantienen pruebas de identidad, 401/403, inventario actualizado, aviso de recepción y expediente; se comprueba además conservar el borrador DON al navegar.
+- **Límite:** las tarjetas son accesos, no métricas de demostración; no se atribuye la captura controlada a datos productivos ni a una nueva prueba PostgreSQL.
+
+### RH-IAM-10 — Prometer seguimiento sin comprobar la autorización de consulta
+
+- **Fecha / responsable / herramienta:** 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- **Error:** el texto del registro daba a entender que el solicitante podría consultar su solicitud inmediatamente, aunque solicitar no crea membresía y `ServicioOrganizaciones._visible` exige representación activa o administración global.
+- **Detección:** revisión técnica del código existente durante la petición de mejora UX; no se atribuye a una revisión humana independiente ni a un cambio solicitado del dominio.
+- **Corrección:** indicaciones de guardar y compartir el UUID con quien realiza la revisión, permiso de consulta explicado y mensajes accionables para falta de acceso. Se preserva la política, no se amplían permisos para ocultar la limitación.
+- **Error adicional de inspección:** una consulta local de solo lectura supuso la columna `correo`; la migración usa `correo_normalizado`. Se leyó el esquema y se repitió correctamente. No se consultaron credenciales ni se modificaron cuentas.
+- **Lección:** la UI debe explicar la capacidad realmente disponible, no convertir una intención de experiencia en una promesa de autorización.
+
+### RH-IAM-11 — Exponer la revisión administrativa a una cuenta normal
+
+- **Fecha / responsable / herramienta:** 2026-12-16 / Yeiner / Codex; modelo específico no verificado.
+- **Error:** la IA mejoró la diferenciación visual usando una elección de vista, pero dejó accesos administrativos visibles para cuentas normales. Aunque el backend rechazaba operaciones sin permiso, esa navegación era engañosa.
+- **Detección:** reporte directo del usuario tras probar la interfaz.
+- **Corrección:** lectura mínima autenticada del permiso propio y ocultación de opciones por la respuesta del servidor; ninguna inferencia por correo, cabeceras fake o almacenamiento. El acceso administrativo solicitado antes de login se rechaza sin permiso y se cierra la sesión recién creada. No se amplía autoridad ni se modifica bootstrap.
+- **Evidencia:** reproducción 405 antes de implementar la lectura; 56 pruebas web y 94 IAM aprobadas después, más lectura HTTP real de donante y administrador con cierre de sesiones.
+- **Límite:** visibilidad consultada al ingresar; cada operación administrativa sigue revalidándose en el servidor, incluso si se revocó el rol después. El cambio de contrato es aditivo y se mantiene separado para revisión del equipo.
+
+### RH-IAM-12 — Confundir datos de solicitud con documentos supuestamente adjuntos
+
+- Fecha: 2026-12-17. Herramienta: Codex; identificador exacto del modelo no expuesto en la sesión.
+- Detección humana: Yeiner señaló que el formulario no pide documentos, pero la revisión parecía esperar adjuntos, y solicitó separar la experiencia por rol y estado.
+- Error: la interfaz anterior exponía controles documentales y reglas técnicas sin distinguir qué había enviado el solicitante y qué debía verificar el administrador por fuera de la plataforma. También ofrecía demasiados destinos genéricos.
+- Corrección: solicitud sin archivos; datos enviados separados de verificaciones externas; formularios administrativos bajo demanda; header por rol; bloqueo visual de revisión propia con datos proyectados del dominio. No se crean evidencias ni se eliminan sus requisitos para aparentar una simplificación.
+- Evidencia: pruebas de VerificacionSolicitud, App.producto, identidad y expediente SQL. Las decisiones mantienen sus contratos y 403/409. Una nota sola no habilita aprobar; se conserva la limitación del código de recogida mostrado una vez.

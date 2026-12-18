@@ -314,3 +314,157 @@
 - Fecha / autor / herramienta: 2026-12-15 / Yeiner / Codex (modelo específico no verificado).
 - Detalle: [PL-IAM-37](./prompts/PL-IAM-37.md).
 - Revisiones de cierre #45/#46/#49/#51/#52; balance IAM aportado. No se inventan ejecuciones, notas ni métricas globales pendientes.
+
+## PL-IAM-38 — Adaptación visual incremental desde Figma
+
+- Fecha / autor / herramienta: 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- Instrucción del usuario: «dale, empieza, pero al menos ya tienes una idea de cómo queremos que se vea».
+- Contexto: exportación local `code.zip`, prototipo React 19/Tailwind con datos y autorización simulados. Se adapta presentación a React 18 existente, sin importar su configuración, dependencias, categorías, códigos de recogida ni almacén de demostración.
+- Primera iteración: tokens visuales, superficies y espaciado en una hoja separada; se mantienen DM Sans/Fraunces, fotografías y logo del equipo.
+- Refinamiento: UUID público del registro separado del aviso transitorio y botón de copia, con alternativa manual al denegar el portapapeles; UUID de la organización activa también copiable. Sin almacenamiento local, tokens expuestos ni nuevo endpoint de perfil.
+- Navegación: enlaces a secciones reales por perfil, sin ocultar/desmontar formularios ni sustituir permisos del servidor. No se modifican carpetas de DON, RES o CUM.
+- Validación intermedia: 39 pruebas aprobadas antes de navegación. El primer intento de Vitest no pudo crear procesos por EPERM; repetición fuera del aislamiento. Al agregar navegación, una prueba consultaba «Mis reservas» por texto y encontró enlace y título: se corrigió la consulta por rol y se comprueba también el destino del enlace, sin retirar la verificación del 403.
+- Observación del navegador: el patrón anterior `[0-9a-fA-F-]{36}` no compila con la bandera HTML `v`. Se sustituye en los formularios IAM por la estructura UUID 8-4-4-4-12, manteniendo la validación del servidor y los mismos endpoints.
+- Pendiente de etapas posteriores: distribución detallada de cada contexto y UUID de usuario en perfil autenticado; el contrato de sesión actual no devuelve ese identificador y no se modifica el backend para inventarlo.
+- Cierre de esta iteración: 40 pruebas web aprobadas en 11 archivos y `npm run build` correcto (TypeScript + Vite). La vista previa local se recompiló. La apertura de una pestaña adicional falló en la herramienta de navegador: no se declara una revisión visual completada ni una prueba de punta a punta nueva.
+
+### Seguimiento — La primera adaptación no cambiaba suficientemente el acceso
+
+- Retroalimentación literal: «no veo los cambios, todo está visualmente igual».
+- Corrección: se reemplaza la composición fotográfica del acceso por un panel verde, recorrido de tres pasos y formulario lateral; ilustración SVG `HarvestArt` del ZIP adaptada como `Cosecha`, sin Tailwind ni dependencias nuevas. En móvil el panel se compacta y el formulario queda debajo. Fuentes locales y logo del equipo conservados.
+- La primera iteración era una base visual, no una réplica terminada; el fallo fue presentar un avance demasiado sutil para la pantalla que el usuario estaba observando.
+- Validación posterior: 40 pruebas aprobadas y compilación correcta; navegador recargado y contenido nuevo confirmado en la vista de acceso. HTTP 200 en web y salud de API a través del proxy. Servidores iniciados en segundo plano, sin borrar PostgreSQL ni exponer configuración privada.
+
+### Seguimiento — Trasladar el espacio de trabajo, no solo el acceso
+
+- Retroalimentación: el usuario comparó el panel de donante de Figma con la selección de organización existente y señaló que no se había revisado correctamente la referencia. El cambio anterior se concentró equivocadamente en el acceso, no en esa estructura.
+- Revisión de la exportación: `App` del ZIP usa barra lateral de 248 px, cabecera con organización, vista Inicio, destacado con ilustración y navegación por perfil. Sus métricas, perfiles intercambiables y recogidas son demostrativos y no se importan.
+- Adaptación: `EspacioTrabajo` y `InicioTrabajo` en IAM; navegación real entre Inicio, DON, RES, organización, CUM y ayuda. Nombre, perfil y estado provienen del contexto autorizado por IAM. Antes de elegir organización se conserva el flujo UUID, ahora dentro de la misma estructura visual.
+- Integración: los módulos siguen montados al navegar para conservar formularios y códigos en memoria. Seleccionar lote abre RES y consultar expediente abre CUM; cambiar organización o cerrar sesión sigue desmontando y limpiando el contexto. Ningún archivo interno de DON, RES o CUM fue modificado.
+- Las tarjetas de Inicio son accesos a funciones reales, no conteos de demostración. No se añaden endpoints ni se derivan autorizaciones del menú.
+- Pruebas: se conserva la validación de catálogo actualizado, 401/403, prevalidación sin publicación, recepción con aviso v1, consulta repetida de expediente y limpieza de contexto. El ensayo de publicación verifica además conservar «Arroz» al pasar por Inicio y volver a DON.
+- Corrección de generación: `exact: true` no existe en `ByRoleOptions`; Vitest ejecutaba las pruebas, pero TypeScript lo rechazó. Se retira esa opción (las cadenas de `name` ya son exactas) y se vuelve a compilar.
+- Revisión del navegador: panel del donante capturado en una pestaña de prueba con respuestas HTTP controladas y token ficticio; se revisa composición visual, no se atribuye ese ensayo a una integración real con PostgreSQL ni a una organización autenticada de producción.
+- Cierre: 40 pruebas en 11 archivos aprobadas, TypeScript y compilación Vite correctos. A 390 px el contenido no excede el ancho del navegador y la navegación pasa a disposición móvil. La prueba visual se mantiene separada de la pestaña del usuario y sus rutas controladas se retiran al terminar.
+
+## PL-IAM-39 — Registro y acceso a organizaciones comprensibles
+
+- Fecha / autor / herramienta: 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- Instrucción del usuario: «Me gustaría que en ese formulario el tipo de identificación sea una lista a escoger»; señaló además que la selección por UUID y la mezcla de consulta y registro no resultaban intuitivas.
+- Cambio: tres recorridos excluyentes (entrar, registrar y consultar) con tarjetas descriptivas, sin mostrar todos los formularios al tiempo. El acceso administrativo se separa en un desplegable. Se mantiene el mismo UUID de organización y su comprobación en IAM, explicado como código, distinto del NIT y del UUID del usuario.
+- Registro: grupos de datos y contacto, desplegable de tipo NIT/CC/CE/Otro; Otro permite conservar tipos no listados sin restringir el contrato abierto existente. Estas opciones son ayudas de captura, no nuevos requisitos legales ni aprobación automática de ESAL o donantes.
+- Persistencia y límites: los borradores permanecen en memoria al cambiar de recorrido; no se guarda token ni formulario en almacenamiento del navegador. Sin listado inventado de organizaciones ni modificación del backend.
+- Validación: 45 pruebas web aprobadas en 12 archivos y compilación TypeScript/Vite correcta. Cuatro casos verifican el cuerpo HTTP de NIT, CC, CE y Otro; una prueba verifica la separación de recorridos, conservación de borrador y ausencia de peticiones al navegar.
+- Navegador: inspección de la pantalla de registro y selección de NIT en una pestaña con sesión de prueba controlada; sin enviar una solicitud real. Se conserva la validación administrativa 403/conflicto de versión de las pruebas existentes.
+
+## PL-IAM-40 — Acceso administrativo y acciones sin resultados simulados
+
+- Fecha / autor / herramienta: 2026-12-16 / Yeiner / Codex (modelo específico no verificado).
+- Instrucción del usuario: mejorar mucho la UX, que todo botón visible funcione, distinguir el acceso administrativo y aclarar si una sesión puede representar varias organizaciones, sin contrariar los acuerdos del grupo.
+- Inspección: respuesta de sesión sin rol global; consulta de organización solo para administración o membresía activa; autorización por operación exige membresía, rol y estado. Se conserva el modelo multiorganización y no se inventa un listado.
+- Error corregido: el texto de PL-IAM-39 prometía seguimiento de solicitud al solicitante; `_visible` no concede acceso solo por solicitar. Se explica que el código debe entregarse a la revisión y que el acceso posterior requiere representación o administración. No se modifica esa regla para hacer pasar la interfaz.
+- Implementación: entrada administrativa explícita desde acceso/cabecera, guía por etapas, documentos y representación visibles, decisión obligatoria sin valor de aprobación preseleccionado, estados incompatibles explicados y deshabilitados, errores por códigos conocidos y datos de la organización ya consultada prellenados. Abrir una vista no acredita el rol.
+- Acciones existentes DON/RES/CUM: instrucciones sobre qué hace publicar, prevalidar, elegir lote, reservar, guardar código, confirmar recepción y abrir expediente. Se mantienen las integraciones sin modificar archivos internos de otros contextos.
+- Pruebas: 52 web aprobadas y compilación correcta; 18 de `test_actor_integrado.py`/`test_expedientes.py` aprobadas. Se verifica el cuerpo HTTP de evidencia, representante, aprobación/rechazo y que un 403 no se convierta en éxito.
+- Verificación PostgreSQL de solo lectura: admin demo activo con administración global; donante y receptora demo activos sin ese atributo. La primera consulta usó erróneamente `correo`; al revisar la migración se corrigió a `correo_normalizado`. Sin lectura de hashes ni credenciales, sin cambios en cuentas.
+- Revisión visual: sesión y organización controladas en pestaña aparte para inspeccionar la guía administrativa; no se crea un administrador, ni se aprueba una organización real como parte de esa captura. Matriz de acciones y límites en `ux-flujos.md`.
+- Refinamiento tras inspeccionar la captura: se evita una página con los tres formularios administrativos completos; pasos Documentos/Representante/Decisión conservan sus datos y solo muestran uno. La guía se contrae al abrir el expediente. El foco y el desplazamiento acompañan la navegación; Ver expediente mantiene su foco específico.
+- El Inicio de una organización no verificada conduce a revisar su estado, no invita a una publicación o reserva nueva. No se bloquea globalmente el cierre de entregas tras suspensión: esa decisión sigue en el servidor.
+
+## PL-IAM-41 — No mostrar administración por una elección de vista
+
+- Fecha / autor / herramienta: 2026-12-16 (sesión de trabajo; ejecución UTC del día siguiente) / Yeiner / Codex (modelo específico no verificado).
+- Reporte del usuario: «desde una cuenta normal puedo dar al Acceso para administradores de la plataforma».
+- Diagnóstico: las operaciones ya requerían autorización, pero la UI ofrecía abrir la vista sin conocer el permiso global. El contrato de inicio solo devolvía el token y su expiración. No era suficiente esconder una opción según el correo o un estado inventado en el navegador.
+- Especificación incremental: RF-IAM-02/03, ESC-IAM-48/49 y RTM propia actualizados. Nueva lectura autenticada `GET /iam/sesiones/actual`, sin escrituras ni cambios de reglas, que obtiene usuario actual y permiso de `ServicioIdentidad.autenticar`. OpenAPI y tipos IAM regenerados para el incremento, conservando los demás contratos.
+- Prueba previa: GET devolvía 405 (método aún no implementado); la prueba exigía 401 sin sesión y lectura autorizada con sesión. Tras implementar, verifica también cambio vigente de permiso, cabecera de perfil falsa, correo «admin» sin rol y sesión revocada.
+- UI: consulta el permiso antes de aceptar el ingreso, no muestra las entradas de cabecera/formulario a una cuenta normal y rechaza el acceso administrativo previo al login si el servidor no lo confirma. Ante lectura inválida o permiso denegado se revoca la sesión recién creada; no se abre el panel. La autorización de cada operación sigue en el servidor.
+- Validación: 56 pruebas web, 94 IAM aprobadas (21 de integración deseleccionadas), compilación, Ruff y guard hexagonal sin violaciones. Auditor RTM: 0 errores, 23 avisos de consolidación; no se edita la matriz consolidada ajena.
+- HTTP real: con las cuentas demo existentes, la consulta informa donante=false y admin=true; ambas sesiones de prueba se cerraron. No se mostraron credenciales ni tokens. API local reiniciada conservando BD y claves; desplegar API y SPA juntas.
+
+## PL-IAM-42 — Nombre de la persona autenticada en la cabecera
+
+- Fecha / autor / herramienta: 2026-12-17 / Yeiner / Codex (modelo específico no verificado).
+- Petición: mostrar el nombre de quien se registra y no únicamente «Tu cuenta».
+- Cambio: la cabecera recibe `identidad.nombre` de la lectura autenticada de sesión; el avatar usa las iniciales de esa persona. Al seleccionar organización, su nombre y el perfil aparecen debajo sin sustituir el nombre personal. Se conserva «Tu cuenta» solo como alternativa si no se dispone de un nombre.
+- Alcance: presentación, sin nueva petición ni cambio de contratos, permisos o persistencia. No se deduce el nombre del correo ni se guarda en almacenamiento local.
+
+## PL-IAM-43 — Mis organizaciones, sin copiar UUID
+
+- Fecha / autor / herramienta: 2026-12-17 / Yeiner / Codex (modelo específico no verificado).
+- Petición: «Ingresar → ver Mis organizaciones → elegir una → trabajar»; tarjetas con nombre, participación y estado, entrada automática con una y registro si no hay ninguna.
+- Diseño: proyección mínima en dominio, puerto de lectura propio IAM y adaptadores memoria/SQL. GET `/iam/organizaciones/propias` usa el actor autenticado, membresía activa y rol compatible; sin datos de terceros, sin privilegio global para ampliar el listado, sin escrituras ni migración.
+- UI: tarjetas y estados, caso vacío, reintento de carga, reconsulta de detalle al elegir, automático solo en la primera selección de sesión. Cambiar organización permite quedarse en el selector. El código sigue como opción secundaria; no se simulan membresías ni aprobaciones.
+- Revisión preventiva: cambiar a Registrar durante una consulta pendiente no debe disparar una entrada automática tardía. Referencias de visibilidad y cancelación mantienen esa intención y evitan recargas al alternar los formularios.
+- Validación: 62 pruebas web, 96 IAM aprobadas y 22 de integración deseleccionadas; una prueba PostgreSQL de filtrado real aprobada en base temporal creada y eliminada para el ensayo. Compilación y Ruff correctos. RTM 0 errores/23 avisos consolidados; guard hexagonal 0 violaciones/4 avisos existentes.
+- HTTP real: donante=1, receptora=1, administrador sin membresía=0 organizaciones propias. Sesiones de prueba revocadas, sin credenciales expuestas. API local reiniciada con los datos y claves existentes.
+- Visual: captura separada con dos organizaciones controladas y prueba móvil a 390 px sin desbordamiento. Se retiran las respuestas simuladas al terminar. El listado no es una nueva bandeja administrativa ni resuelve el seguimiento de solicitudes sin membresía.
+
+## PL-IAM-44 — Seguimiento propio sin introducir códigos
+
+- Fecha: 2026-12-17. Herramienta: Codex; modelo de esta sesión no expuesto por la herramienta, no se atribuye una versión concreta.
+- Solicitud del usuario: «solo quiero que aparezca una tarjeta mostrando el estado de la solicitud y ya. Quizas dando clic en la solicitud ahí si mirar los detalles de todo. No quiero que me sigan pidiendo el codigo de la solicitud».
+- Aplicación: separar seguimiento propio y autorización operativa. Especificar primero dos lecturas por solicitante autenticado; implementar puertos, persistencia en memoria/PostgreSQL, API sin caché, tipos y tarjetas. No conceder membresía ni leer evidencias internas. Actualizar ESC-IAM-52/53 y RTM del contexto.
+- Iteración: la prueba de navegación encontró que el nombre accesible del botón incluía su descripción; se añadió una etiqueta explícita. Vitest requirió ejecución con permiso para crear procesos y dos trabajadores. La comprobación HTTP se corrigió para usar accessToken, el campo del contrato, en lugar de token; no se modificó autenticación para acomodar el script.
+- Resultado: 66 pruebas web y build correctos; 98 pruebas IAM sin integración, 23 deseleccionadas; una prueba SQL adicional pasa en base temporal eliminada al terminar; Ruff sin errores. Las pruebas verifican aislamiento entre cuentas, rechazo a solicitudes ajenas incluso con administración, revocación y ausencia de permisos operativos nuevos.
+- HTTP local real: admin sin autoría lista cero; donante y receptora listan una solicitud cada uno y consultan su detalle. Sesiones de comprobación cerradas. API reiniciada y SPA compilada en el despliegue local.
+- Auditorías: RTM 0 errores/23 avisos de consolidación; hexagonal 0 violaciones/4 avisos existentes. No se edita la RTM consolidada ni se presenta esto como revisión cruzada o merge.
+## PL-IAM-45 — Bandeja de revisión y entrada administrativa por identidad
+
+- Fecha: 2026-12-17. Herramienta: Codex. Técnica: diagnóstico por código y pruebas de autorización antes de comprobar el navegador.
+- Solicitud literal: «Pero se supone que el administrador es el que tiene accesoa ver las solicitudes y demás no? y no aparece, aparece como si fuera cualquier otro tipo de usuario».
+- Hallazgo: el permiso administrativo ya existía, pero App requería además escoger el modo administrativo antes de ingresar; la revisión ofrecía consulta individual por UUID, no una bandeja. Se corrige la navegación a partir de administradorGlobal confirmado por el servidor.
+- Implementación: GET /iam/revision/solicitudes exclusivo de administración global activa, resúmenes paginados de 50, sin caché. Tarjetas abren el expediente existente con documentos, representante y decisión; sin aprobar automáticamente, sin ampliar las listas propias ni cambiar conflicto de interés. La alternativa por código queda plegada.
+- Iteración de pruebas: el nuevo GET consumía respuestas secuenciales de las pruebas unitarias antiguas de formularios. Se aísla la bandeja en esas pruebas y se prueba su integración real de componentes en App, además de pruebas propias. Se abren explícitamente las opciones por código en los casos antiguos. Un fallo de arranque de trabajadores motivó repetir Vitest secuencialmente, sin subir timeouts.
+- Validación: 69 pruebas web y build aprobados; 99 IAM sin integración; prueba SQL de bandeja y denegación aprobada en base temporal eliminada al finalizar. Ruff sin errores. RTM 0 errores y 23 avisos de consolidación; hexagonal 0 violaciones y 4 avisos existentes.
+- HTTP local real: admin lee 5 resúmenes; donante y receptora reciben 403. Sesiones de comprobación HTTP cerradas. En navegador, el ingreso común de admin abre la bandeja y una tarjeta pendiente abre documentos, representante y decisión. No se registran evidencias ni se decide sobre datos del usuario durante esta comprobación; se cierra la sesión al terminar.
+## PL-IAM-46 — Lista administrativa, búsqueda y perfil desplegable
+
+- Fecha: 2026-12-17. Herramienta: Codex. Técnica: incremento por contrato y verificación de casos de escala, sin atribuir una prueba funcional a una medición de rendimiento.
+- Solicitud del usuario: «más una lista, incluso un buscador ... solicitudes organizadas por fechas ... botones que me filtren entre peticiones pendientes, las ya aprobadas»; «quitar laparte de Acceso para revisión administrativa»; «Cerrar sesión y cambiar organización ... un menú desplegable ... nombre del perfil o ... bolita».
+- Implementación: búsqueda literal por nombre, filtro de estado y orden por fecha aplicados en memoria y SQL antes de paginar; respuesta con total y fechaSolicitud. Se reutiliza el movimiento SolicitudCreada existente, sin migrar ni inventar fechas. Lista semántica tabular con filtros, búsqueda explícita, páginas y recorrido de expedientes. Default Pendientes; Aprobadas mapea Verificada.
+- Acceso único: se elimina la selección administrativa y su parámetro en Acceso, no la comprobación de identidad. Perfil con nombre/avatar abre acciones; Escape restaura foco, clic fuera o una acción cierran el menú. Sesión y permisos siguen en IAM.
+- Validación: 70 pruebas web aprobadas y compilación TypeScript/Vite correcta; 100 pruebas IAM sin integración, 24 deseleccionadas. Prueba con 1001 registros en memoria comprueba orden, página sin duplicados, filtros previos y búsqueda literal. Una prueba PostgreSQL aislada comprueba consulta filtrada, fecha registrada y entradas especiales; base temporal eliminada. No se presenta como carga de mil usuarios ni certificación de rendimiento.
+- Correcciones durante validación: se retiró exact de dos consultas getByRole porque no pertenece a ByRoleOptions. Inspección visual detectó estilos globales que oscurecían el disparador del perfil: se ajustó especificidad y contraste. La guía administrativa queda plegada para priorizar los resultados.
+- Navegador real: admin ve tres solicitudes pendientes y dos aprobadas al cambiar de filtro, fechas del servidor y menú funcional. Ancho móvil 390 px sin desbordamiento horizontal global. Sin decisiones ni cambios sobre las organizaciones del usuario.
+- Auditorías: RTM 0 errores/23 avisos de consolidación; hexagonal 0 violaciones/4 avisos existentes. Los avisos no se presentan como errores corregidos.
+## PL-IAM-47 — Rediseño de producto por rol, estado y divulgación progresiva
+
+- Fecha: 2026-12-17. Herramienta: Codex; identificador exacto del modelo no expuesto. Técnica: rol Senior Product Designer/Frontend Engineer, invariantes explícitas y refactor incremental con contratos y pruebas.
+- Solicitud literal (extractos): «Cada usuario debe ver ÚNICAMENTE lo que necesita según su rol, su organización activa y sus permisos»; «NO rompas ni elimines la lógica de negocio, validaciones del servidor ni permisos existentes»; «En el flujo del solicitante: NO pidas adjuntar archivos/documentos».
+- Plan comunicado antes de cambios masivos: header/navegación por rol, solicitudes para cuentas sin organización y verificación administrativa; después presentación operativa y comprobación de escritorio/móvil. Se aclaró que una nota no sustituye los respaldos exigidos por el backend.
+- Cambio de lectura mínimo: GET administrativo de expediente proyecta datos existentes y conflicto desde el dominio; no se cambia dominio, persistencia, permisos, eventos ni contratos de escritura. El solicitante no sube archivos. Datos enviados y validaciones externas aparecen separados; formularios avanzados solo bajo demanda, aprobación bloqueada por faltantes/conflicto y justificación obligatoria.
+- Producto: header con máximo cuatro destinos por rol, cero/una/varias organizaciones, estado semántico con texto/color, menú de cuenta con cambio solo si hay varias. Publicación bajo demanda conserva borrador; categorías usan nombres del piloto y códigos originales. Catálogo en tarjetas, código de recogida destacado junto a la reserva, datos técnicos secundarios y trazabilidad accesible desde lotes/reservas. Sin operaciones nuevas en Pendiente/Rechazada; cierres conservados en Suspendida.
+- Error real corregido: al resolverse un listado vacío podía sustituirse el botón de registro durante una interacción. Se usó selección manual estable y claves de botones; la prueba de registro sin membresías vuelve a pasar. La revisión anterior parecía esperar adjuntos nunca pedidos; queda registrada la observación humana como RH-IAM-12. Las pruebas administrativas se trasladaron al nuevo expediente, conservando 403/409, rechazo false, evidencia, representación, suspensión y ausencia de POST duplicado tras refresco fallido.
+- Validación final: 77 pruebas web en 18 archivos; TypeScript/Vite correctos. 100 pruebas IAM sin integración, 24 deseleccionadas. Prueba PostgreSQL aislada de bandeja/proyección, autoría y permiso aprobada; base temporal eliminada. Ruff sin errores; RTM 0 errores y 23 avisos de consolidación; hexagonal 0 violaciones y 4 avisos existentes.
+- Inspección local real: admin abre solicitud pendiente en dos columnas con cero inputs file y solo dos destinos; no se decide ni se registra evidencia sobre datos reales. Donante entra automáticamente, ve cuatro destinos, lotes y resúmenes reales de página, sin confirmación de recepción. Receptora entra al catálogo con tres destinos. Menú no ofrece cambio cuando solo tiene una organización. Móvil a 390 px sin desbordamiento horizontal global en la vista comprobada. Sesiones de comprobación cerradas.
+- Límites preservados: código de recogida solo en creación; no se fabrican códigos antiguos ni métricas globales a partir de una página. La integración requiere API y SPA juntas y revisión cruzada; no se modifican tags publicados ni informes/evals de entregas anteriores. Diseño documentado en ux-producto.md.
+## PL-IAM-48 — Explicar bloqueo y sugerir la validación que falta
+
+- Fecha: 2026-12-17. Herramienta: Codex. Solicitud literal: «No me deja Guardar representante ni aprobar».
+- Diagnóstico de lectura, sin modificar solicitudes: había registros de Identidad aceptada, pero ninguno de Representación. El selector regresaba a Identidad, facilitando repetir el mismo criterio. Los requisitos de representación y aprobación del servidor seguían siendo los existentes.
+- Corrección UX: el selector sugiere el siguiente criterio faltante (Identidad, Representación y luego los del perfil). No registra nada automáticamente ni inventa respaldos. El panel explica que dos identidades no sustituyen representación y muestra por qué Aprobar permanece bloqueado.
+- Validación: 10 pruebas enfocadas de verificación aprobadas y build TypeScript/Vite correcto. La prueba nueva confirma que se sugiere Representación tras aceptar Identidad y que no se envía ningún POST al sugerirla. Se conservan conflicto de interés, justificación y requisitos de evidencia.
+## PL-IAM-49 — Retomar el estilo lateral de la referencia
+
+- Fecha: 2026-12-17. Herramienta: Codex. Solicitud literal: «creo que me gustaba un poquito más esta interfaz», acompañada de la captura del prototipo.
+- Ajuste: vuelve el menú lateral contextual, la ruta en cabecera, el fondo cálido y el hero verde oscuro con ilustración y CTA claro. Se conservan los permisos, filtros, solicitudes y verificación simplificada. No se copian contadores, reservas ni modo demo ficticios.
+- Móvil: menú desplegable con foco inicial, cierre con Escape y al elegir una vista. La captura de revisión detectó una regla responsive heredada que reordenaba los menús; se fijó el orden principal/recursos/piloto y la alineación del perfil.
+- Validación: 13 pruebas enfocadas de menú, navegación y roles aprobadas; TypeScript/Vite correcto. Comprobación de la vista donante real con lateral visible y banner rgb(21,63,46), sin publicar ni alterar alimentos. No cambia backend ni contratos.
+## PL-IAM-50 — Tabla de donaciones recientes en Inicio
+
+- Fecha: 2026-12-17. Herramienta: Codex. Solicitud literal: «En el inicio, quiero que se vea esto», con la tabla de la referencia visual.
+- Implementación: tabla bajo el banner para el donante habilitado, alimentada por GET /lotes/propios (primera página de cinco, orden existente de creación). Alimento/categoría con icono, disponible/unidad, plazoAprovechamiento real y estado visual. Ver todos abre Mis lotes; la flecha de cada fila abre la trazabilidad del lote real.
+- Precisión: no se usa fechaLimite como si fuera plazoAprovechamiento. Cero disponible con compromiso muestra Reservada; cero sin compromiso muestra Agotada, no una reserva inexistente. Borrador y vencimiento no se presentan como disponibles. No se copian cantidades o unidades ficticias de Figma.
+- Validación: 10 pruebas enfocadas aprobadas y compilación TypeScript/Vite correcta. Las pruebas comprueban cabeceras de usuario/organización, plazo real, estados, navegación, error no confundido con vacío y reintento. No cambia backend, contratos ni reglas.
+## PL-IAM-51 — Integrar correcciones OpenAPI de develop
+
+- Fecha: 2026-12-17. Herramienta: Codex. Solicitud literal: «dale, integra».
+- Integración: origin/develop f459a2f (PR #61), tres commits de documentación de respuestas de error DON/RES, mediante merge normal 5841a5e en feature/iam-ux-figma. Sin conflictos; se preserva el archivo local no versionado del usuario y no se actualizan ramas de entrega ni tags.
+- Validación: Ruff global correcto, 187 archivos con formato correcto; 209 pruebas DON/RES sin integración aprobadas y 17 deseleccionadas. Web: 81 pruebas en 19 archivos aprobadas y build TypeScript/Vite correcto.
+- Ejecución local: API reiniciada con la misma base y configuración; salud 200. OpenAPI real verifica DON 422 con ErrorDonacion, POST RES 409 con ErrorReserva y GET RES sin 409 heredado. El puerto web 8080 y su preparación para túneles permanecen activos. No se regeneran contratos de otros contextos ni se cambian reglas de negocio.
+## PL-IAM-52 — Mostrar el bloqueo junto a la decision administrativa
+
+- Fecha: 2026-12-17. Herramienta: Codex. El usuario aporta captura con Guardar validacion aceptada activo y Aprobar deshabilitado pese a una nota escrita.
+- Ajuste de experiencia: se enumeran los criterios faltantes junto a Aprobar y se ofrece abrir el paso correspondiente. Los errores de campos HTML y las respuestas de guardado desplazan la vista al aviso para que no queden fuera de pantalla.
+- Validacion: 11 pruebas del componente aprobadas y compilacion TypeScript/Vite correcta. No se cambia la autorizacion ni se aprueban solicitudes reales. La captura no permite identificar un eventual rechazo del servidor al guardar: queda pendiente observar esa respuesta si el problema persiste.

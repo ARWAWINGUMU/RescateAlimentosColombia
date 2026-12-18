@@ -82,3 +82,63 @@ Usuario, Sesión, Organización, Membresía, EvidenciaVerificacion y DecisionVer
 - [NEEDS CLARIFICATION: acordar con RES/DON la autorización de REGISTRAR_RECOGIDA y CONFIRMAR_RECEPCION en organizaciones suspendidas y el punto de serialización de nuevas operaciones.]
 - La consulta histórica de datos para soportes permanece pendiente con CUM; devolver una versión actual no acredita datos a fecha de recepción.
 - Las decisiones técnicas se desarrollarán en el plan y ADR-006; no se atribuye una aprobación al equipo antes de su revisión.
+
+## Incremento UX — lectura del permiso administrativo propio
+
+RF-IAM-02/03: `GET /iam/sesiones/actual` requiere Bearer de una sesión vigente y
+devuelve únicamente `usuarioId`, `nombre` y `administradorGlobal` del usuario
+autenticado, con `Cache-Control: no-store`. No acepta un usuario, rol o permiso
+declarado por el cliente. No cambia registro, bootstrap, membresías ni decisiones.
+La autorización de cada operación sigue comprobándose en el servidor.
+
+La SPA consulta esa lectura antes de abrir una sesión de trabajo y no muestra
+entradas administrativas a cuentas con `administradorGlobal=false`. Si falla la
+lectura o el formato es inválido, no se presupone permiso. Si una cuenta normal
+elige el acceso administrativo antes de autenticarse, se rechaza esa entrada y
+se revoca la sesión recién creada; no se abre el panel administrativo.
+
+## Incremento UX — Mis organizaciones
+
+RF-IAM-03: `GET /iam/organizaciones/propias` lista exclusivamente las
+organizaciones con membresía activa del usuario autenticado y rol coincidente
+con el perfil de esa organización, incluidas sus condiciones actuales de estado.
+La administración global no amplía esta lista a organizaciones ajenas. Devuelve
+solo id, nombre, perfil y estado, con `Cache-Control: no-store`.
+
+La web muestra tarjetas por nombre, participación y estado; antes de entrar
+reconsulta el detalle autorizado. Solo en la primera selección de una sesión
+puede entrar automáticamente si existe una sola organización. Cambiar organización se ofrece con varias organizaciones o para volver al selector desde una cuenta administradora. Sin organizaciones
+asignadas se ofrece registrar una, sin confundir solicitud con representación.
+Un error de listado no se interpreta como una lista vacía ni concede permisos.
+
+## Incremento UX — seguimiento de solicitudes propias
+
+RF-IAM-01/03/04: el autor autenticado puede listar sus solicitudes en
+`GET /iam/solicitudes/propias` y abrir una por tarjeta en
+`GET /iam/solicitudes/propias/{id}`. Se filtra por `solicitante_id`, no por
+membresía ni por un usuario declarado en la petición. La lista muestra id,
+nombre, participación y estado. El detalle muestra sus datos de solicitud y
+el motivo de la última decisión, si existe; no expone miembros, credenciales,
+identidad de revisores ni referencias documentales de terceros.
+
+Ambas lecturas son sin caché. Otra cuenta, incluso administradora, no accede a
+solicitudes ajenas mediante estas rutas propias. La revisión administrativa
+mantiene sus rutas y permisos existentes. Seguir la solicitud no concede
+representación ni permite operar por la organización. Tras enviar una nueva
+solicitud, la UI abre sus tarjetas sin pedir un código.
+
+### Incremento UX: bandeja administrativa
+
+La identidad administrativa confirmada por el servidor abre revisión al ingresar, también desde el acceso común. GET /iam/revision/solicitudes ofrece resúmenes paginados (50 por página, índice desde cero) de organizaciones para revisión solo a administradores globales activos. La interfaz muestra nombre, perfil y estado, abre el expediente existente por tarjeta y permite actualizar y recorrer páginas. La lectura no modifica estados, evidencias ni reglas de conflicto de interés. Cuentas comunes reciben 403; sesiones ausentes o revocadas, 401. Respuesta sin caché. RF-IAM-04 / ESC-IAM-54.
+
+### Incremento UX: revisión a escala y acceso único
+
+La bandeja permite búsqueda literal por nombre, filtro de estado y orden por fecha de solicitud (más recientes o más antiguas), aplicados en el servidor antes de paginar a 50 resultados, con total de coincidencias. La fecha se obtiene del movimiento SolicitudCreada; si no existe, se muestra sin fecha y se ordena al final, sin inventarla. El acceso HTTP mantiene administración global activa. El login deja de pedir modalidad: usa identidad confirmada por IAM. Acciones de sesión se agrupan en un desplegable de perfil, accesible por teclado, con cierre por Escape y clic fuera. RF-IAM-04/ESC-IAM-55 y RF-IAM-02/ESC-IAM-56.
+
+### Incremento producto: divulgación progresiva por rol
+
+Rediseño de navegación lateral (máximo cuatro destinos), estados semánticos y menú de cuenta. Sin membresía se abre Mis solicitudes; una sola organización se revalida y selecciona; varias requieren elegir. Cambiar organización se ofrece con varias organizaciones o para volver al selector desde una cuenta administradora. Pendiente/Rechazada no montan nuevas operaciones; Suspendida conserva la consulta de lotes y avisos propios del donante y los cierres por las reglas actuales, sin nuevas publicaciones ni reservas.
+
+La solicitud sigue sin adjuntos. El expediente administrativo separa datos enviados de verificaciones externas: no se simulan documentos aportados. Se añade únicamente una proyección autenticada de lectura para administración (organización, solicitanteId/nombre, conflictoInteres calculado por dominio y existencia de representante activo). Se conserva íntegra la escritura existente de evidencias, representantes, decisiones y suspensiones. La nota no sustituye evidencias exigidas; aprobar se bloquea si faltan y las acciones de revisión propia se bloquean con conflicto. Formularios avanzados aparecen bajo demanda. No se altera ningún criterio de autorización o verificación del servidor.
+
+Preferencia visual posterior (2026-12-17): el usuario elige la estructura lateral del prototipo de referencia, el fondo neutro cálido y el hero verde oscuro. Sustituye la ubicación superior de la navegación, no su selección por rol/permisos. Se conservan los flujos simplificados y no se copian métricas, datos ni modo demo ficticios. En móvil el menú lateral se despliega con control explícito, foco y cierre por Escape.

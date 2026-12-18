@@ -22,6 +22,19 @@ class Criterio(StrEnum):
 
 
 @dataclass(frozen=True)
+class ResumenOrganizacion:
+    id: str
+    nombre: str
+    perfil: PerfilOrganizacion
+    estado: str
+
+
+@dataclass(frozen=True)
+class ResumenRevision(ResumenOrganizacion):
+    fecha_solicitud: datetime | None
+
+
+@dataclass(frozen=True)
 class DatosOrganizacion:
     identificacion_tipo: str
     identificacion_valor: str

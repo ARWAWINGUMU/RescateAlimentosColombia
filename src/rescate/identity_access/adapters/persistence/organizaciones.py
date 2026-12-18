@@ -8,6 +8,8 @@ from rescate.identity_access.domain.organizaciones import (
     Membresia,
     Organizacion,
     PerfilOrganizacion,
+    ResumenOrganizacion,
+    ResumenRevision,
 )
 from rescate.shared.errores import Conflicto
 
@@ -28,6 +30,86 @@ def _parametros(org):
 
 
 class RepositorioOrganizacionesSql:
+    def listar_revision(self, uow, pagina, busqueda, estado, orden):
+        parametros = {"desplazamiento": pagina * 50, "busqueda": busqueda, "estado": estado}
+        filtro = (
+            " WHERE strpos(lower(o.nombre), lower(:busqueda)) > 0 "
+            "AND (CAST(:estado AS text) IS NULL OR o.estado = :estado) "
+        )
+        total = uow.conexion.execute(
+            text("SELECT count(*) FROM iam.organizaciones o" + filtro), parametros
+        ).scalar_one()
+        # Dos órdenes SQL constantes: nunca se interpola el valor recibido del navegador.
+        orden_sql = (
+            " ORDER BY fecha_solicitud DESC NULLS LAST, o.id"
+            if orden == "recientes"
+            else " ORDER BY fecha_solicitud ASC NULLS LAST, o.id"
+        )
+        filas = uow.conexion.execute(
+            text(
+                "SELECT o.id, o.nombre, o.perfil, o.estado, "
+                "(SELECT min(m.ocurrido_en) FROM iam.movimientos_organizacion m "
+                "WHERE m.organizacion_id = o.id AND m.tipo = 'SolicitudCreada') "
+                "AS fecha_solicitud FROM iam.organizaciones o"
+                + filtro
+                + orden_sql
+                + " LIMIT 50 OFFSET :desplazamiento"
+            ),
+            parametros,
+        ).mappings()
+        return [
+            ResumenRevision(
+                str(f["id"]),
+                f["nombre"],
+                PerfilOrganizacion(f["perfil"]),
+                f["estado"],
+                f["fecha_solicitud"],
+            )
+            for f in filas
+        ], total
+
+    def listar_solicitudes_propias(self, uow, usuario_id):
+        filas = uow.conexion.execute(
+            text(
+                "SELECT id, nombre, perfil, estado FROM iam.organizaciones "
+                "WHERE solicitante_id = :usuario ORDER BY lower(nombre), id"
+            ),
+            {"usuario": usuario_id},
+        ).mappings()
+        return [
+            ResumenOrganizacion(
+                str(f["id"]), f["nombre"], PerfilOrganizacion(f["perfil"]), f["estado"]
+            )
+            for f in filas
+        ]
+
+    def ultimo_motivo(self, uow, organizacion_id):
+        return uow.conexion.execute(
+            text(
+                "SELECT motivo FROM iam.decisiones WHERE organizacion_id = :id "
+                "ORDER BY ocurrida_en DESC, id DESC LIMIT 1"
+            ),
+            {"id": organizacion_id},
+        ).scalar_one_or_none()
+
+    def listar_propias(self, uow, usuario_id):
+        filas = uow.conexion.execute(
+            text(
+                "SELECT o.id, o.nombre, o.perfil, o.estado FROM iam.organizaciones o "
+                "WHERE EXISTS (SELECT 1 FROM iam.membresias m "
+                "WHERE m.organizacion_id = o.id AND m.usuario_id = :usuario "
+                "AND m.activa = true AND m.rol = o.perfil) "
+                "ORDER BY lower(o.nombre), o.id"
+            ),
+            {"usuario": usuario_id},
+        ).mappings()
+        return [
+            ResumenOrganizacion(
+                str(f["id"]), f["nombre"], PerfilOrganizacion(f["perfil"]), f["estado"]
+            )
+            for f in filas
+        ]
+
     def registrar_alta(self, uow, datos):
         uow.conexion.execute(
             text(
