@@ -4,12 +4,12 @@ Incremento de UI/UX en feature/iam-ux-figma. No altera reglas de verificación, 
 
 ## Componentes y navegación
 
-- Barra lateral: marca y hasta cuatro destinos principales por rol; cabecera con ruta y menú del perfil. Cambiar organización solo aparece cuando hay varias asignadas; Mi organización y Ayuda quedan en el perfil, no en la navegación principal.
+- Barra lateral: marca y hasta cuatro destinos principales por rol; cabecera con ruta y menú del perfil. Cambiar organización se ofrece con varias organizaciones o para volver al selector desde una cuenta administradora. Desde administración se accede por Mis organizaciones. Mi organización y Ayuda quedan en el perfil, no en la navegación principal.
 - Sin organización: Mis solicitudes con lista de estados y registro corto sin archivos. Una organización se revalida y selecciona; varias se eligen antes de operar. La selección manual no se pierde si una respuesta de carga llega después.
 - Donante habilitado: Inicio, Mis lotes, Registrar recogida y Trazabilidad. Publicar se abre bajo demanda, conserva su borrador y no cambia el contrato. Los resúmenes de disponibilidad/reservas identifican explícitamente su alcance de página; no se presentan como indicadores globales.
 - Receptora habilitada: Explorar alimentos, Mis reservas y Trazabilidad. Elegir Reservar abre el formulario real de cantidad parcial con máximo disponible. Confirmar recepción sigue limitado a reservas recogidas y conserva aviso obligatorio y costo cero permitido.
-- Administrador: Solicitudes y Trazabilidad. El expediente es una vista separada con datos enviados a la izquierda y verificación/acciones a la derecha. No se muestran módulos operativos ni prevalidación genérica en el historial.
-- Pendiente/Rechazada: estado y organización, sin montar nuevas publicaciones o reservas. Suspendida: alerta, organización, cierres de reservas y trazabilidad; no se pasa un lote nuevo a Reservas. La autorización final sigue en el servidor.
+- Administrador: Solicitudes y Trazabilidad. El expediente es una vista separada con datos enviados a la izquierda y verificación/acciones a la derecha. El menú de cuenta abre la prevalidación en una vista separada para administradores y donantes verificados. No se muestran módulos operativos ni prevalidación genérica en el historial.
+- Pendiente/Rechazada: estado y organización, sin montar nuevas publicaciones o reservas. Suspendida: consulta de lotes y avisos propios para donantes, alerta, organización, cierres de reservas y trazabilidad; no se pasa un lote nuevo a Reservas. La autorización final sigue en el servidor.
 
 ## Registro y verificación no son adjuntos
 

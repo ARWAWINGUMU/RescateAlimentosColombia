@@ -5,7 +5,7 @@ import { MisSolicitudes } from "./MisSolicitudes";
 import type { Organizacion } from "./api";
 
 export function OrganizacionInicial({ token, alElegir, seleccionarUnica = true, alContar }: {
-  token: string; alElegir: (org: Organizacion) => void; alAdministrar?: () => void; seleccionarUnica?: boolean; alContar?: (cantidad: number) => void;
+  token: string; alElegir: (org: Organizacion) => void; seleccionarUnica?: boolean; alContar?: (cantidad: number) => void;
 }) {
   const [accion, cambiarAccion] = useState<"entrar" | "solicitar" | "consultar">("entrar");
   const [cantidad, contar] = useState<number>();

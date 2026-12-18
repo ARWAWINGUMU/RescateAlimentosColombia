@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Organizacion } from "./api";
 import { Cosecha } from "./Cosecha";
 
-export type Vista = "inicio" | "donaciones" | "reservas" | "organizacion" | "cumplimiento" | "ayuda";
+export type Vista = "inicio" | "donaciones" | "reservas" | "organizacion" | "cumplimiento" | "prevalidacion" | "ayuda";
 const iconos = {
   inicio: "m3 10 9-7 9 7v10H3z M9 20v-7h6v7",
   donaciones: "m3 7 9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4M12 11v10",
   reservas: "M5 5h14v16H5zM8 2v6m8-6v6M5 11h14",
   organizacion: "M4 21h16M6 21V5l10-2v18m0-12h3v12M9 8h4m-4 4h4m-4 4h4",
   cumplimiento: "M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10m-3-10 2 2 4-4",
+  prevalidacion: "M4 12l5 5L20 6",
   ayuda: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20m-3-13a3 3 0 1 1 4 2.8c-.7.3-1 .7-1 1.7m0 3.5h.01",
 };
 function Icono({ vista }: { vista: Vista }) {
@@ -44,13 +45,14 @@ export function EspacioTrabajo({ vista, navegar, organizacion, perfil, nombreUsu
     inicio: "Inicio", donaciones: perfil === "DONANTE" ? "Mis lotes" : "Explorar alimentos",
     reservas: perfil === "DONANTE" ? "Registrar recogida" : "Mis reservas",
     organizacion: perfil === "ADMINISTRADOR" ? "Solicitudes" : perfil ? "Mi organización" : "Mis solicitudes",
-    cumplimiento: "Trazabilidad", ayuda: "Ayuda y recursos",
+    cumplimiento: "Trazabilidad", prevalidacion: "Prevalidación", ayuda: "Ayuda y recursos",
   };
   const habilitada = organizacion?.estado === "Verificada";
   const suspendida = organizacion?.estado === "Suspendida";
   const principales: Vista[] = perfil === "ADMINISTRADOR" ? ["organizacion", "cumplimiento"]
     : perfil === "DONANTE" && habilitada ? ["inicio", "donaciones", "reservas", "cumplimiento"]
     : perfil === "RECEPTORA" && habilitada ? ["donaciones", "reservas", "cumplimiento"]
+    : suspendida && perfil === "DONANTE" ? ["organizacion", "donaciones", "reservas", "cumplimiento"]
     : suspendida ? ["organizacion", "reservas", "cumplimiento"] : ["organizacion"];
   const boton = (destino: Vista) => <button key={destino} type="button" aria-current={vista === destino ? "page" : undefined}
     onClick={() => { navegar(destino); abrirLateral(false); }}><Icono vista={destino} /><span>{etiquetas[destino]}</span>{vista === destino && <i aria-hidden="true" />}</button>;

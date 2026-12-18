@@ -55,21 +55,22 @@ it.each([403,409])("respeta el rechazo %s del servidor sin simular una aprobaci�
   await usuario.type(screen.getByLabelText("Nota / justificación de verificación"),"Validado por canales del piloto");
   await usuario.click(screen.getByRole("button",{name:"Aprobar"}));
   expect(await screen.findByRole("alert")).toBeTruthy();
-  expect(screen.queryByText("Organización habilitada.")).toBeNull();
+  expect(screen.queryByText("Organización verificada.")).toBeNull();
   expect(JSON.parse(String(fetch.mock.calls[1][1]?.body)).evidenciaIds).toEqual(validaciones.map(e=>e.id));
 });
-it("registra una validación externa real con los campos exigidos y sin pedir archivos", async () => {
+it.each(["Aceptada", "Pendiente", "Rechazada"])("registra una validación %s", async resultado => {
   const fetch=red();const usuario=await abrir();await usuario.click(screen.getByRole("button",{name:"Registrar validación"}));
+  await usuario.selectOptions(screen.getByLabelText("Resultado de la validación"),resultado);
   await usuario.selectOptions(screen.getByLabelText("Aspecto verificado"),"REPRESENTACION");
   await usuario.type(screen.getByLabelText("Referencia de la comprobación"),"ref-fixture");
   await usuario.type(screen.getByLabelText("Tipo de respaldo"),"Autorización");
   await usuario.type(screen.getByLabelText("Emisor o fuente"),"Fuente fixture");
   await usuario.type(screen.getByLabelText("Fecha del respaldo"),"2026-12-01");
-  await usuario.click(screen.getByRole("button",{name:"Guardar validación aceptada"}));
+  await usuario.click(screen.getByRole("button",{name:"Guardar validación"}));
   await screen.findByText(/registrada/);
   const post=fetch.mock.calls.find(([,o])=>o?.method==="POST")!;
   expect(post[0]).toBe(`/api/iam/organizaciones/${id}/evidencias`);
-  expect(JSON.parse(String(post[1]?.body))).toEqual({versionEsperada:4,criterio:"REPRESENTACION",referencia:"ref-fixture",tipo:"Autorización",emisor:"Fuente fixture",fechaEmision:"2026-12-01",resultado:"Aceptada",usuarioRepresentadoId:usuarioId});
+  expect(JSON.parse(String(post[1]?.body))).toEqual({versionEsperada:4,criterio:"REPRESENTACION",referencia:"ref-fixture",tipo:"Autorización",emisor:"Fuente fixture",fechaEmision:"2026-12-01",resultado,usuarioRepresentadoId:usuarioId});
 });
 it("asigna representación con dos validaciones aceptadas y el solicitante prellenado", async () => {
   const evidencias=validaciones.slice(0,2).map((e,i)=>({...e,criterio:i?"REPRESENTACION":"IDENTIDAD"}));
@@ -109,5 +110,5 @@ it("explica junto a Aprobar los criterios pendientes y permite abrir su formular
   expect(pendientes.textContent).toContain("Constitución ESAL");
   expect(pendientes.textContent).toContain("Capacidad logística");
   await usuario.click(screen.getByRole("button", {name:"Completar validaciones pendientes"}));
-  expect(screen.getByRole("button", {name:"Guardar validación aceptada"})).toBeTruthy();
+  expect(screen.getByRole("button", {name:"Guardar validación"})).toBeTruthy();
 });

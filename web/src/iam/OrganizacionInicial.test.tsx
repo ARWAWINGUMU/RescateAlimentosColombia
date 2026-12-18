@@ -12,7 +12,7 @@ it("separa entrar, registrar y consultar y mantiene el borrador sin enviar solic
     { id: "o-2", nombre: "Fixture 2", perfil: "RECEPTORA", estado: "Pendiente" },
   ] })); vi.stubGlobal("fetch", fetch);
   const usuario = userEvent.setup();
-  render(<OrganizacionInicial token="fixture-token" alElegir={vi.fn()} alAdministrar={vi.fn()} />);
+  render(<OrganizacionInicial token="fixture-token" alElegir={vi.fn()} />);
   expect(await screen.findByRole("button", { name: "Entrar a Fixture 1" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Enviar solicitud de registro" })).toBeNull();
   await usuario.click(screen.getByRole("button", { name: /Registrar organización/ }));

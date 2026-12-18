@@ -341,41 +341,41 @@ Característica: Identidad y acceso de organizaciones
 
   @RF-IAM-03 @ESC-IAM-48
   Escenario: Mostrar acceso administrativo solo con permiso consultado al servidor
-    Dado una sesion vigente de una cuenta sin administracion global
+    Dado una sesión vigente de una cuenta sin administración global
     Cuando consulta GET /iam/sesiones/actual indicando un perfil administrativo falso
     Entonces la respuesta informa administradorGlobal falso y no contiene credenciales
     Y la interfaz no muestra entradas administrativas para esa cuenta
-    Y elegir revision antes de ingresar no le permite abrir el panel
+    Y elegir revisión antes de ingresar no le permite abrir el panel
 
   @RF-IAM-02 @ESC-IAM-49
-  Escenario: La lectura de permisos requiere una sesion vigente
-    Dado una sesion que fue revocada
+  Escenario: La lectura de permisos requiere una sesión vigente
+    Dado una sesión que fue revocada
     Cuando consulta GET /iam/sesiones/actual con ese token
     Entonces recibe 401 y no se presuponen permisos en la interfaz
 
   @RF-IAM-03 @ESC-IAM-50
   Escenario: Listar solamente las organizaciones que el usuario representa
-    Dado un usuario con dos membresias activas de rol compatible
-    Y existen organizaciones ajenas y membresias inactivas o de rol incompatible
-    Cuando consulta sus organizaciones con una sesion vigente
+    Dado un usuario con dos membresías activas de rol compatible
+    Y existen organizaciones ajenas y membresías inactivas o de rol incompatible
+    Cuando consulta sus organizaciones con una sesión vigente
     Entonces recibe solo las dos organizaciones propias con nombre, perfil y estado
-    Y ser administrador global no agrega organizaciones sin membresia a esa lista
+    Y ser administrador global no agrega organizaciones sin membresía a esa lista
 
   @RF-IAM-03 @ESC-IAM-51
-  Escenario: Elegir una organizacion sin escribir su identificador
+  Escenario: Elegir una organización sin escribir su identificador
     Dado una lista de organizaciones propias consultada al servidor
-    Cuando el usuario elige una tarjeta o hay una sola al iniciar sesion
-    Entonces se revalida el detalle de la organizacion antes de abrir su espacio
-    Y Cambiar organizacion permite volver al selector sin forzar una entrada automatica
-    Y una lista vacia ofrece registrar sin conceder representacion
+    Cuando el usuario elige una tarjeta o hay una sola al iniciar sesión
+    Entonces se revalida el detalle de la organización antes de abrir su espacio
+    Y Cambiar organización permite volver al selector sin forzar una entrada automática
+    Y una lista vacía ofrece registrar sin conceder representación
 
   @RF-IAM-04 @ESC-IAM-52
-  Escenario: Seguir una solicitud propia sin escribir su codigo
-    Dado una solicitud creada por un usuario sin membresia en la organizacion
-    Cuando abre Mis solicitudes con una sesion vigente
-    Entonces ve una tarjeta con nombre, participacion y estado actual
-    Y al elegir la tarjeta consulta sus datos y el motivo de la ultima decision
-    Y no se le concede representacion ni acceso operativo
+  Escenario: Seguir una solicitud propia sin escribir su código
+    Dado una solicitud creada por un usuario sin membresía en la organización
+    Cuando abre Mis solicitudes con una sesión vigente
+    Entonces ve una tarjeta con nombre, participación y estado actual
+    Y al elegir la tarjeta consulta sus datos y el motivo de la última decisión
+    Y no se le concede representación ni acceso operativo
 
   @RF-IAM-03 @ESC-IAM-53
   Escenario: No revelar solicitudes de otra cuenta
@@ -411,8 +411,8 @@ Característica: Identidad y acceso de organizaciones
     Dado un usuario autenticado con organización activa
     Cuando la organización está Pendiente o Rechazada
     Entonces no se montan publicaciones ni reservas nuevas
-    Y si está Suspendida conserva únicamente el acceso a cierres autorizados y trazabilidad
-    Y cambiar organización solo se ofrece cuando tiene varias asignadas
+    Y si está Suspendida conserva cierres autorizados y trazabilidad, y el donante puede consultar lotes y avisos
+    Y cambiar organización se ofrece con varias asignadas o para volver al selector desde una cuenta administradora
 
   @RF-IAM-04 @RN-08 @ESC-IAM-58
   Escenario: Verificar una solicitud sin simular documentos adjuntos

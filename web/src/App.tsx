@@ -9,6 +9,7 @@ import { Reservas } from "./reservas/Reservas";
 import { Donaciones } from "./donaciones/Donaciones";
 import { DonacionesRecientes } from "./donaciones/DonacionesRecientes";
 import { Organizaciones } from "./iam/Organizaciones";
+import { Prevalidacion } from "./cumplimiento/Prevalidacion";
 import { Cumplimiento } from "./cumplimiento/Cumplimiento";
 
 export function App() {
@@ -43,7 +44,7 @@ export function App() {
   }, [expediente]);
 
   function limpiar(mensaje: string) {
-    abrirExpediente(undefined);
+    abrirExpediente(undefined); abrirPublicacion(0);
     navegar("inicio");
     autenticar(undefined); identificar(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); informar(mensaje);
   }
@@ -86,10 +87,12 @@ export function App() {
     if (cuenta.administradorGlobal) { seleccionar({ token: s.accessToken, expiraEn: s.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }
   }} />;
 
-  const cambiar = () => { abrirExpediente(undefined); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); permitirAutomatica(false); navegar("organizacion"); };
+  const puedePrevalidar = contexto?.perfil === "ADMINISTRADOR" || (contexto?.perfil === "DONANTE" && org?.estado === "Verificada");
+  const cambiar = () => { abrirExpediente(undefined); abrirPublicacion(0); seleccionar(undefined); mostrarOrg(undefined); elegirLote(undefined); permitirAutomatica(false); navegar("organizacion"); };
   return <EspacioTrabajo vista={vista} navegar={navegar} organizacion={org} perfil={contexto?.perfil} nombreUsuario={identidad?.nombre} acciones={<>
         <span className="muted">Sesión hasta {new Date(sesion.expiraEn).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</span>
-        {contexto && cantidadOrganizaciones > 1 && <button className="secundario" onClick={cambiar}>Cambiar organización</button>}
+        {contexto && (cantidadOrganizaciones > 1 || identidad?.administradorGlobal) && <button className="secundario" onClick={cambiar}>{contexto.perfil === "ADMINISTRADOR" ? "Mis organizaciones" : "Cambiar organización"}</button>}
+        {puedePrevalidar && <button className="secundario" onClick={() => navegar("prevalidacion")}>Prevalidación de lotes</button>}
         {contexto && contexto.perfil !== "ADMINISTRADOR" && <button className="secundario" onClick={() => navegar("organizacion")}>Mi organización</button>}
         <button className="secundario" onClick={() => navegar("ayuda")}>Ayuda</button>
         {!contexto && identidad?.administradorGlobal && <button className="secundario" onClick={() => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); }}>Revisión administrativa</button>}
@@ -100,7 +103,7 @@ export function App() {
       {vista === "ayuda" && <section className="tarjeta"><h1>Ayuda y recursos</h1><p>Elige tu organización al ingresar. Consulta sus datos desde el menú de tu cuenta; si todavía no tienes una asignada, sigue el estado en Mis solicitudes.</p><p>Usa el catálogo o tus donaciones para gestionar alimentos, las reservas para la recogida y recepción, y cumplimiento para consultar la trazabilidad. Los permisos de cada operación los comprueba el servidor.</p><button className="secundario" onClick={() => navegar("organizacion")}>Ir a mi organización</button></section>}
       {!contexto ? <div hidden={vista !== "inicio" && vista !== "organizacion"} className="espacio-preparacion"><OrganizacionInicial key={sesion.accessToken} token={sesion.accessToken} seleccionarUnica={seleccionAutomatica} alContar={contarOrganizaciones}
         alElegir={organizacion => { mostrarOrg(organizacion); seleccionar(representar(sesion.accessToken, sesion.expiraEn, organizacion)); navegar(organizacion.estado !== "Verificada" ? "organizacion" : organizacion.perfil === "RECEPTORA" ? "donaciones" : "inicio"); }}
-        alAdministrar={identidad?.administradorGlobal ? () => { seleccionar({ token: sesion.accessToken, expiraEn: sesion.expiraEn, organizacion: "", perfil: "ADMINISTRADOR" }); navegar("organizacion"); } : undefined} />
+        />
         </div> :
       <ProveedorSesion sesion={contexto} key={contexto.organizacion + ":" + contexto.perfil}>
         <div hidden={vista !== "organizacion"}>
@@ -109,7 +112,7 @@ export function App() {
         {contexto.perfil !== "ADMINISTRADOR" && <>
           <div id="donaciones" hidden={vista !== "donaciones"}>
 
-          {org?.estado === "Verificada" && <Donaciones sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
+          {(org?.estado === "Verificada" || (org?.estado === "Suspendida" && contexto.perfil === "DONANTE")) && <Donaciones soloLectura={org.estado === "Suspendida"} sesion={{ token: contexto.token, organizacion: contexto.organizacion, perfil: contexto.perfil }}
             alSeleccionarLote={contexto.perfil === "RECEPTORA" ? seleccionado => { elegirLote(seleccionado); navegar("reservas"); } : undefined} revisionCatalogo={revisionCatalogo} abrirPublicacion={publicacion} alVerExpediente={id => { abrirExpediente(prev => ({ id, visita: (prev?.visita ?? 0) + 1 })); navegar("cumplimiento"); }} />}
           </div>
           <div id="reservas" hidden={vista !== "reservas"}>
@@ -123,6 +126,7 @@ export function App() {
           </div>
         </>}
       </ProveedorSesion>}
+      {contexto && puedePrevalidar && vista === "prevalidacion" && <div className="cum"><Prevalidacion sesion={contexto} /></div>}
       {contexto && <div id="cumplimiento" hidden={vista !== "cumplimiento"}><Cumplimiento key={"cum:" + contexto.organizacion + ":" + contexto.perfil + ":" + (expediente?.visita ?? 0)}
         expediente={expediente?.id} sesion={contexto} soloTrazabilidad /></div>}
   </EspacioTrabajo>;
