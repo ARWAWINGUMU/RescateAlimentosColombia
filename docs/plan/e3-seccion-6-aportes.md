@@ -136,9 +136,9 @@ y las mutaciones detectaban pruebas que no ejercitaban el comportamiento real (f
 ocultos por `ImportError`, dobles del SDK, o aserciones que no distinguían un caso de
 otro). Quedan además riesgos declarados y no resueltos: el corpus del módulo de IA mezcla
 citas literales con resúmenes, la cadena de auditoría no resiste que quien controle la
-base de datos la reescriba completa, y la interfaz de IAM conserva pasos con
-identificadores manuales que funcionan pero no son sencillos para quien no conoce el
-sistema.
+base de datos la reescriba completa, y la interfaz conserva dos pasos con identificadores
+manuales (la reserva al registrar una recogida y el expediente de auditoría); el cierre
+los eliminó de la selección de organización, las solicitudes y la revisión administrativa.
 
 **Prácticas recomendadas.** Revisar por qué pasa o falla una prueba, no solo si queda en
 verde. Ejecutar cada adaptador y cada flujo contra el sistema real levantado al menos una
