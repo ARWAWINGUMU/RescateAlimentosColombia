@@ -64,9 +64,9 @@ confirma una ejecución.
 
 ## 5.3 Revisión humana: qué generó mal la IA y cómo se corrigió
 
-El registro `skills/revision-humana.md` tiene 45
-entradas del proyecto. Veintidós son de E3 (del 13 al 15 de diciembre): 17 de CUM, 3 de
-DON, 1 de RES y 1 de IAM. Cada una indica herramienta, qué se pidió, qué salió mal, cómo se
+El registro `skills/revision-humana.md` tiene 50
+entradas del proyecto. Veintisiete son de E3 (del 13 al 17 de diciembre): 17 de CUM, 3 de
+DON, 1 de RES y 6 de IAM. Cada una indica herramienta, qué se pidió, qué salió mal, cómo se
 detectó y la corrección, que también genera la IA.
 
 ### Pruebas engañosas o insuficientes
@@ -94,6 +94,7 @@ vacía) explican las dos notas de 4 en «pruebas no engañosas», donde Gemini d
 | RH-CUM-12 | El servidor MCP escribía logs en stdout, que con transporte stdio es el canal del protocolo | Revisión del arranque antes de la primera sesión real | Redirigir a stderr y una prueba que lo verifica |
 | RH-DON-06 | Nueve avisos S608 de inyección SQL en consultas de DON | `ruff --select S` | Revisados uno por uno: eran constantes concatenadas con parámetros ligados. Se reescribieron como literales; no hubo inyección |
 | RH-CUM-09 | `date.fromisoformat` acepta `20261215` y semanas ISO: una salida del modelo fuera del esquema se aceptaba como dato | Al ejecutar la función con esos valores en Python 3.12 | Patrón `AAAA-MM-DD` antes de convertir (tarea T-CUM-05) |
+| RH-IAM-11 | Al rediseñar la web, la IA distinguió la revisión administrativa con una elección de vista y dejó sus accesos visibles para cuentas normales. El servidor rechazaba las operaciones, pero la navegación era engañosa | Yeiner, al probar la interfaz con una cuenta sin permisos | Lectura autenticada del permiso propio (`GET /iam/sesiones/actual`) y entradas administrativas solo cuando el servidor lo confirma |
 
 Riesgo que queda abierto y declarado: quien controle la base puede reescribir completa
 la cadena de auditoría (SEG-CUM-08 se mantiene como fallo esperado).
@@ -129,4 +130,7 @@ la cadena de auditoría (SEG-CUM-08 se mantiene como fallo esperado).
    adoptamos es buscar el identificador en el dataset y en el registro antes de corregir,
    y ejecutar el generador de un reporte en lugar de leer su última salida.
 5. **La revisión cruzada encuentra lo que el autor y su IA no ven.** RH-CUM-18 y RH-DON-08
-   los detectó el revisor de otro contexto.
+   los detectó el revisor de otro contexto. En el rediseño de la web, la revisión de David
+   encontró siete problemas que las 82 pruebas de la rama no cubrían (un administrador sin
+   salida hacia su organización, la prevalidación de CUM fuera de la navegación, textos
+   con caracteres corruptos) y Jose los corrigió con pruebas en el PR #62.

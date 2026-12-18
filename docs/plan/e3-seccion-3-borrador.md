@@ -112,6 +112,10 @@ Verificación del mismo commit con el sistema levantado desde cero en un proyect
 
 Se verificó el listado de reservas activas por nginx, IAM y PostgreSQL con dos receptoras verificadas. La titular vio su reserva sin código y la segunda recibió lista vacía y total cero. Para reproducir, usar las variables de tests/security/README.md con RESCATE_API_URL apuntando a la URL web seguida de /api y ejecutar `python -m pytest tests/security/test_res_listado.py -m seguridad`. Las pruebas de React usan HTTP simulado y cubren filtro, cambio de organización, 401 y 403. No se midió rendimiento en este recorrido.
 
+### Verificación tras el rediseño de la web
+
+El rediseño de la web por rol y sus correcciones (PR #62 y #63) se integraron después del corte anterior. La integración continua de ese cambio registró 580 pruebas sin integración; 51 de integración con PostgreSQL y 2 omitidas de IAM que requieren HTTP; 60 de seguridad por HTTP y 1 fallo esperado (SEG-CUM-08); 13 de evals; 87 de la web con build y tipos generados al día con el OpenAPI. El grader determinista aprobó y la cobertura fue 1.594/1.658 (96,14 %). IAM pasó a 452/478 (94,56 %) por las lecturas nuevas; DON (481/492), RES (185/195) y CUM (476/493) conservan sus valores. Las selecciones se solapan y no deben sumarse. No se repitieron las mediciones de carga ni la calibración: el cambio no toca sus rutas.
+
 ### Reintentos de Reservas
 
 En el entorno local con nginx, IAM y PostgreSQL, la prueba
