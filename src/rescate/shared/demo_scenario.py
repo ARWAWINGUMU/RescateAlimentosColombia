@@ -164,7 +164,7 @@ def main():
     motor = crear_motor(configuracion())
     try:
         with motor.begin() as db:
-            db.execute(text("SELECT pg_advisory_xact_lock(727004)"))
+            db.execute(text("SELECT pg_advisory_xact_lock(9700471)"))
             db.execute(text(
                 "INSERT INTO shared.demo_escenarios(id, iniciado_en) "
                 "VALUES (:id, :inicio) ON CONFLICT(id) DO NOTHING"
