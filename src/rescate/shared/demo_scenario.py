@@ -118,8 +118,13 @@ def preparar(client, inicio):
             pedir(client, "POST", f"/reservas/{reserva_id}/recogidas", donante,
                   {"codigo": respuesta["codigo"], "cantidadEntregada": 2,
                    "condicionesConfirmadas": True}, f"recogida-{i}")
-        elif respuesta.get("estado") == "activa":
-            raise RuntimeError("La reserva activa ya existe pero el codigo de un solo uso no esta disponible")
+        else:
+            # La respuesta de idempotencia puede reflejar el estado inicial aunque
+            # la reserva ya haya avanzado a Recogida/Cerrada.
+            lista = pedir(client, "GET", "/reservas", receptora)["reservas"]
+            actual = next((r for r in lista if r["reservaId"] == reserva_id), None)
+            if not actual or actual["estado"] not in ("recogida", "cerrada"):
+                raise RuntimeError("Reserva previa sin codigo recuperable ni recogida confirmada")
         if i == 1:
             pedir(client, "POST", f"/reservas/{reserva_id}/confirmaciones", receptora,
                   {"cantidadRecibida": 2, "costoTransporte": 0,
