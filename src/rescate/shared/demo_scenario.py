@@ -165,10 +165,22 @@ def main():
     try:
         with motor.begin() as db:
             db.execute(text("SELECT pg_advisory_xact_lock(9700471)"))
+            # Si una ejecución previa quedó incompleta, recuperar el instante
+            # original desde la donación ya registrada. Así la misma clave de
+            # idempotencia conserva exactamente el mismo cuerpo JSON.
+            fecha_previa = db.execute(text(
+                "SELECT l.plazo_aprovechamiento "
+                "FROM don.solicitud_publicacion s "
+                "JOIN don.lote l ON l.donacion_id = s.donacion_id "
+                "WHERE s.clave = :clave LIMIT 1"
+            ), {"clave": f"e3-{ESCENARIO}-don-0"}).scalar_one_or_none()
+            inicio = (fecha_previa - timedelta(days=6)) if fecha_previa else (
+                datetime.now(UTC).replace(microsecond=0)
+            )
             db.execute(text(
                 "INSERT INTO shared.demo_escenarios(id, iniciado_en) "
                 "VALUES (:id, :inicio) ON CONFLICT(id) DO NOTHING"
-            ), {"id": ESCENARIO, "inicio": datetime.now(UTC).replace(microsecond=0)})
+            ), {"id": ESCENARIO, "inicio": inicio})
             estado = db.execute(text(
                 "SELECT iniciado_en, completado_en FROM shared.demo_escenarios WHERE id=:id"
             ), {"id": ESCENARIO}).one()
